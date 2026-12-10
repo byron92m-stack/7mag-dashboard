@@ -369,7 +369,7 @@ The dashboard was tested with Chrome headless and the network blocked:
 google-chrome --headless=new --no-sandbox --disable-gpu \
   --host-resolver-rules="MAP * ~NOTFOUND" \
   --virtual-time-budget=15000 --dump-dom \
-  "file:///home/linux/proyectos/nvda-dashboard/nvda_dashboard.html" \
+  "file:///home/linux/Projects/nvda-dashboard/nvda_dashboard.html" \
   > /tmp/nvda_dom.html
 ```
 
