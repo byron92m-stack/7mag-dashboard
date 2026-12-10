@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.8 — 2026-12-10
+
+- Added `mag7/companies/base.py` with shared SEC client, fiscal, instance
+  parsing and quarterly fact helpers.
+- Migrated the six generic annual/quarterly adapters to the shared base;
+  removed ~1,300 duplicated lines while keeping JSON/HTML outputs unchanged.
+- NVIDIA keeps its custom adapter and NVDA-specific parsing.
+
 ## 0.9.7 — 2026-12-10
 
 - Removed the eight generated dashboard HTML files from git tracking.

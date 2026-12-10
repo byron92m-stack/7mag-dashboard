@@ -29,6 +29,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.base import CompanyAdapter
 from mag7.config import get_company
 from mag7.normalize.periods import (
     compact_quarter_label,
@@ -49,6 +50,7 @@ COMPANYFACTS_URL = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{CIK}.json"
 SUBMISSIONS_URL = f"https://data.sec.gov/submissions/CIK{CIK}.json"
 ARCHIVE_BASE = f"https://www.sec.gov/Archives/edgar/data/{CIK_INT}"
 CLIENT = SecClient()
+ADAPTER = CompanyAdapter("META", client=CLIENT)
 
 XBRL_NS = "{http://www.xbrl.org/2003/instance}"
 
@@ -72,65 +74,12 @@ GEO_AXIS = COMPANY.quarterly.get("geography", {}).get(
 )
 
 
-def log(msg: str = "") -> None:
-    print(msg, flush=True)
-
-
-def http_get(url: str, cache: Path, refresh: bool = False) -> bytes:
-    """Cached download through the shared SEC client."""
-    return CLIENT.get(url, cache, refresh)
-
-
-def _days(start: str | None, end: str | None) -> int | None:
-    if not start or not end:
-        return None
-    return (date.fromisoformat(end) - date.fromisoformat(start)).days
-
-
-def pick(
-    facts: dict,
-    tags: list[str],
-    end: str,
-    duration: bool,
-    unit: str = "USD",
-    days: tuple[int, int] = (80, 100),
-) -> tuple[float | None, str | None]:
-    """Pick the most recent fact for a given close and duration."""
-    for tag in tags:
-        node = facts.get(tag, {}).get("units", {}).get(unit, [])
-        candidates = [x for x in node if x.get("end") == end]
-        if duration:
-            candidates = [
-                x
-                for x in candidates
-                if x.get("start") and days[0] <= (_days(x.get("start"), x.get("end")) or 0) <= days[1]
-            ]
-        else:
-            candidates = [x for x in candidates if not x.get("start")]
-        if candidates:
-            chosen = max(
-                candidates,
-                key=lambda x: (x.get("filed", ""), x.get("accn", "")),
-            )
-            return chosen.get("val"), tag
-    return None, None
-
-
-def series(
-    facts: dict,
-    tags: list[str],
-    ends: list[str],
-    duration: bool,
-    unit: str = "USD",
-    days: tuple[int, int] = (80, 100),
-) -> list[float | None]:
-    return [pick(facts, tags, end, duration, unit, days)[0] for end in ends]
-
-
-def derive(total, *parts):
-    if total is None or any(p is None for p in parts):
-        return None
-    return total - sum(parts)
+log = ADAPTER.log
+http_get = ADAPTER.http_get_bytes
+_days = ADAPTER.days
+pick = ADAPTER.pick
+series = ADAPTER.series
+derive = ADAPTER.derive
 
 
 def build_income(facts: dict, ends: list[str], days=(80, 100)) -> dict:
@@ -407,71 +356,9 @@ def build_cashflow(
     }
 
 
-def get_instance(accn: str, label: str, refresh: bool) -> bytes:
-    accn_path = accn.replace("-", "")
-    base = f"{ARCHIVE_BASE}/{accn_path}"
-    index = json.loads(http_get(f"{base}/index.json", DATA_DIR / f"index_{label}.json", refresh))
-    files = [
-        item["name"]
-        for item in index.get("directory", {}).get("item", [])
-        if item["name"].endswith("_htm.xml")
-    ]
-    if not files:
-        raise SystemExit(f"10-Q XBRL instance not found: {accn}")
-    return http_get(f"{base}/{files[0]}", DATA_DIR / f"10q_{label}.xml", refresh)
-
-
-def parse_instance(xml_bytes: bytes) -> list[dict]:
-    root = ET.fromstring(xml_bytes)
-    contexts: dict[str, dict] = {}
-    for ctx in root.findall(XBRL_NS + "context"):
-        period = ctx.find(XBRL_NS + "period")
-        if period is None:
-            continue
-        start = period.findtext(XBRL_NS + "startDate")
-        end = period.findtext(XBRL_NS + "endDate") or period.findtext(XBRL_NS + "instant")
-        dims: dict[str, str] = {}
-        for member in ctx.iter():
-            if member.tag.endswith("explicitMember"):
-                dim = (member.get("dimension") or "").split(":")[-1]
-                val = (member.text or "").split(":")[-1]
-                if dim and val:
-                    dims[dim] = val
-        contexts[ctx.get("id", "")] = {"start": start, "end": end, "dims": dims}
-
-    facts = []
-    for fact in root:
-        tag = fact.tag.split("}")[-1]
-        if tag not in (
-            "Revenues",
-            "RevenueFromContractWithCustomerExcludingAssessedTax",
-            "OperatingIncomeLoss",
-        ):
-            continue
-        ctx = contexts.get(fact.get("contextRef", ""))
-        if not ctx:
-            continue
-        try:
-            value = float(fact.text)
-        except (TypeError, ValueError):
-            continue
-        facts.append({"tag": tag, **ctx, "val": value})
-    return facts
-
-
-def find_start(facts: list[dict], end: str, days: tuple[int, int]) -> str:
-    for fact in facts:
-        if (
-            fact["tag"]
-            not in ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax")
-            or fact["end"] != end
-            or fact["dims"]
-            or not fact["start"]
-        ):
-            continue
-        if days[0] <= (_days(fact["start"], end) or 0) <= days[1]:
-            return fact["start"]
-    raise SystemExit(f"Period start not found: {end} in the 10-Q instance")
+get_instance = ADAPTER.get_instance_10q
+parse_instance = ADAPTER.parse_instance
+find_start = ADAPTER.find_start
 
 
 def seg_value(facts: list[dict], tag: str, start: str, end: str, dim: str, member: str):
@@ -588,12 +475,8 @@ def reconcile_segments(segments: dict, totals_rev: dict, totals_op: dict) -> Non
             op[key].append(op_diff.get(key))
 
 
-def check(name: str, ok: bool, detail: str) -> dict:
-    return {"name": name, "ok": bool(ok), "detail": detail}
-
-
-def money(value: float | None) -> str:
-    return "—" if value is None else f"{value / 1e9:,.1f} B"
+check = ADAPTER.check_plain
+money = ADAPTER.money
 
 
 def main(argv: list[str] | None = None) -> int:

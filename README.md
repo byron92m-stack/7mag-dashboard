@@ -593,6 +593,7 @@ Tesla's fiscal year ends on December 31:
 │   ├── normalize/
 │   │   └── periods.py      Fiscal calendars, quarter labels, 10-Q selection
 │   ├── companies/
+│   │   ├── base.py         Shared SEC client, fiscal and quarterly helpers
 │   │   ├── price.py        Shared Nasdaq price fetcher (tenant wrappers)
 │   │   ├── provenance.py   Accession/filed metadata for annual periods
 │   │   ├── nvda/
@@ -698,8 +699,10 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
 - `mag7.sec` knows nothing about a specific company: it downloads, caches and selects SEC facts.
 - `mag7.normalize.periods` owns the generic fiscal calendar, quarter labels and 10-Q selection.
 - `config/companies.yaml` owns CIKs, fiscal calendars, colors and segment mappings.
-- `mag7.companies.{nvda,aapl,msft,googl,amzn,meta,tsla}` only own their tag lists,
-  balance-sheet quirks and segment calendars.
+- `mag7.companies.base` binds the SEC client, fiscal/quarterly helpers and instance parsing
+  for the six generic tenants; `nvda` keeps its custom adapter.
+- `mag7.companies.{aapl,msft,googl,amzn,meta,tsla}` only own tag lists, balance-sheet quirks,
+  segment calendars and company-specific derivations.
 - `mag7.render.nvda` keeps the custom NVIDIA presentation; `mag7.render.company` is the generic
   renderer used by the other six tenants; `mag7.render.compare` builds the cross-company TTM view.
 - `mag7.analytics.compare` owns the TTM formulas, derived ratios and the combined portfolio view.

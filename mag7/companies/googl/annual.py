@@ -26,6 +26,7 @@ from pathlib import Path
 
 from mag7 import paths
 from mag7.companies.provenance import annual_filings
+from mag7.companies.base import CompanyAdapter
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -39,101 +40,18 @@ OUT_PATH = paths.annual_path("GOOGL")
 COMPANYFACTS_URL = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{CIK}.json"
 SUBMISSIONS_URL = f"https://data.sec.gov/submissions/CIK{CIK}.json"
 CLIENT = SecClient()
+ADAPTER = CompanyAdapter("GOOGL", client=CLIENT)
 
 SEGMENT_AXIS = COMPANY.annual_segments.get("axis", "ProductOrServiceAxis")
 SEGMENT_MAP = COMPANY.annual_segments.get("members", {})
 
 
-def log(msg: str = "") -> None:
-    print(msg, flush=True)
-
-
-def http_get(url: str, cache: Path, refresh: bool = False, binary: bool = False):
-    data = CLIENT.get(url, cache, refresh)
-    return data if binary else data.decode("utf-8")
-
-
-def fiscal_ends(facts: dict) -> list[str]:
-    instants: dict[str, dict] = {}
-    for entry in facts.get("Assets", {}).get("units", {}).get("USD", []):
-        if entry.get("form") != "10-K" or entry.get("start"):
-            continue
-        end = entry["end"]
-        if end not in instants or entry.get("filed", "") > instants[end].get("filed", ""):
-            instants[end] = entry
-    ends = sorted(instants)
-    if len(ends) < 5:
-        raise SystemExit(f"Only {len(ends)} fiscal closes found; 5 are required.")
-    return ends[-5:]
-
-
-def get_10k_accessions(
-    submissions: dict,
-    company,
-    raw_dir: Path,
-    client: SecClient,
-    refresh: bool = False,
-) -> dict[str, str]:
-    """Include filings from the paginated submissions files (older 10-Ks)."""
-    arrays = [submissions["filings"]["recent"]]
-    for file_info in submissions["filings"].get("files", []):
-        try:
-            old = client.get_json(
-                f"https://data.sec.gov/submissions/{file_info['name']}",
-                raw_dir / file_info["name"],
-                refresh,
-            )
-            arrays.append(old)
-        except Exception:
-            continue
-    out: dict[str, str] = {}
-    for arr in arrays:
-        for form, report_date, accession in zip(
-            arr.get("form", []),
-            arr.get("reportDate", []),
-            arr.get("accessionNumber", []),
-        ):
-            if form == "10-K":
-                out[report_date] = accession
-    return out
-
-
-def get_public_float(dei: dict, accn_by_end: dict[str, str], ends: list[str]) -> list[float | None]:
-    facts = dei.get("EntityPublicFloat", {}).get("units", {}).get("USD", [])
-    out: list[float | None] = []
-    for end in ends:
-        accn = accn_by_end.get(end)
-        candidates = [x for x in facts if x.get("accn") == accn]
-        if not candidates:
-            dated = [x for x in facts if x.get("form") == "10-K"]
-            dated.sort(
-                key=lambda x: abs(
-                    (date.fromisoformat(x["end"]) - date.fromisoformat(end)).days
-                )
-            )
-            if dated and abs(
-                (date.fromisoformat(dated[0]["end"]) - date.fromisoformat(end)).days
-            ) <= 220:
-                candidates = [dated[0]]
-        out.append(candidates[0]["val"] if candidates else None)
-    return out
-
-
-def get_instance(accession: str, label: str, refresh: bool) -> bytes:
-    accn_path = accession.replace("-", "")
-    base = f"https://www.sec.gov/Archives/edgar/data/{CIK_INT}/{accn_path}"
-    index_path = DATA_DIR / f"index_{label}.json"
-    index = json.loads(http_get(f"{base}/index.json", index_path, refresh))
-    files = [
-        item["name"]
-        for item in index.get("directory", {}).get("item", [])
-        if item["name"].endswith("_htm.xml")
-    ]
-    if not files:
-        raise SystemExit(f"10-K instance not found: {label} ({accession})")
-    return http_get(
-        f"{base}/{files[0]}", DATA_DIR / f"10k_{label}.xml", refresh, binary=True
-    )
+log = ADAPTER.log
+http_get = ADAPTER.http_get_text
+fiscal_ends = ADAPTER.fiscal_ends
+get_10k_accessions = ADAPTER.get_10k_accessions
+get_public_float = ADAPTER.get_public_float
+get_instance = ADAPTER.get_instance_10k
 
 
 def parse_segments(xml_bytes: bytes) -> dict[str, dict[str, float]]:
