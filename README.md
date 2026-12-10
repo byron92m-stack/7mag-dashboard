@@ -909,6 +909,29 @@ The historical commands `python fetch_sec_nvda.py`, `python fetch_sec_nvda_quart
 
 ---
 
+## Quarterly update runbook
+
+For a new 10-Q/10-K:
+
+```bash
+export SEC_USER_AGENT="Your Name your@email.com"
+make update TICKER=AAPL
+```
+
+`make update` forces a fresh SEC download, validates the tenant, rebuilds all dashboards and the
+comparison, refreshes `tests/golden_html.json`, and runs the full test suite. Review the data diff
+before committing:
+
+```bash
+git diff -- data/ tests/golden_html.json
+```
+
+The scheduled **SEC data refresh** workflow (monthly, plus manual dispatch) runs the same pipeline
+for all seven companies and opens a `data/sec-refresh` pull request when something changed. It needs
+the repository secret `SEC_USER_AGENT`; without it the workflow fails with a clear message.
+
+---
+
 ## Optional exact market capitalization
 
 Create `data/nvda_market_cap.csv` to override the SEC public float:

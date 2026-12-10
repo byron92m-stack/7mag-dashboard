@@ -1,0 +1,64 @@
+name: SEC data refresh
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sec-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Require SEC contact
+        run: |
+          if [ -z "$SEC_USER_AGENT" ]; then
+            echo "::error::Set the SEC_USER_AGENT repository secret (name + contact email)."
+            exit 1
+          fi
+      - name: Fetch SEC data
+        run: |
+          for ticker in NVDA AAPL MSFT GOOGL AMZN META TSLA; do
+            python -m mag7 fetch "$ticker" --refresh
+          done
+      - name: Rebuild dashboards and hashes
+        run: |
+          make PYTHON=python build
+          make PYTHON=python hashes
+      - name: Full extraction tests
+        run: make PYTHON=python test-full
+      - name: Open or update data PR
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: data/sec-refresh
+          delete-branch: true
+          commit-message: "Refresh SEC data"
+          title: "Refresh SEC data"
+          body: |
+            Automated SEC data refresh from the scheduled workflow.
+
+            Review:
+            - `data/*_fy.json` and `data/*_quarters.json`
+            - `data/*_price.csv` if prices were refreshed manually
+            - `tests/golden_html.json`
+          add-paths: |
+            data/
+            tests/golden_html.json

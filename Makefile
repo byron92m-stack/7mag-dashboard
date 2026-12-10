@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test test-full hashes check
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test test-full hashes check update
 
 list:
 	$(PYTHON) -m mag7 list
@@ -77,3 +77,11 @@ hashes:
 
 check: test build
 	$(PYTHON) tools/update_golden_hashes.py --check
+
+update:
+	@test -n "$(TICKER)" || (echo "Usage: make update TICKER=AAPL"; exit 1)
+	$(PYTHON) -m mag7 fetch $(TICKER) --refresh
+	$(PYTHON) -m mag7 validate $(TICKER)
+	$(MAKE) build
+	$(PYTHON) tools/update_golden_hashes.py
+	$(PYTHON) -m pytest -q

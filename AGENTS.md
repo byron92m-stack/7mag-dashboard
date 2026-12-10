@@ -26,6 +26,7 @@ make compare              # rebuild the Mag7 comparison only
 make validate             # stored validation checks for all companies
 make hashes               # update tests/golden_html.json after an intentional UI change
 make check                # tests + build + hash verification (local gate)
+make update TICKER=AAPL  # fetch --refresh + validate + rebuild + hashes + tests
 ```
 
 Canonical data refresh:
@@ -45,6 +46,7 @@ export SEC_USER_AGENT="Your Name your@email.com"   # required for network
 - Do not change metric definitions or fiscal logic without updating the relevant `README.md` section and tests.
 - Never commit `data/raw/`, secrets or personal data.
 - Network SEC downloads require `SEC_USER_AGENT`; use `--offline` when caches are present.
+The scheduled `SEC data refresh` workflow needs the `SEC_USER_AGENT` repository secret.
 - Do not mix data updates with structural refactors in the same change.
 - Do not rewrite git history or force-push.
 - Preserve the deployed URLs and the root `index.html` links.

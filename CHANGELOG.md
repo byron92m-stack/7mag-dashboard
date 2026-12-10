@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0 — 2026-12-10
+
+First stable release.
+
+- Seven company dashboards and the Mag7 TTM comparison, all self-contained
+  and English-only.
+- GitHub Pages deployed from a build artifact; generated HTML is not versioned.
+- CI runs tests, dashboard/hash verification, `pip-audit` and `gitleaks`.
+- Shared SEC/fiscal/quarterly base for the generic adapters.
+- Quarterly update runbook (`make update TICKER=...`) and a scheduled SEC data
+  refresh workflow that opens a review PR.
+
 ## 0.9.10 — 2026-12-10
 
 - Documented `make check`, `pip-audit` and `gitleaks` in the README.
