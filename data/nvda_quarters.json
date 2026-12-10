@@ -530,11 +530,11 @@
         "end": "2025-10-26"
       }
     },
-    "note": "En el primer trimestre de FY2027 NVIDIA cambió la presentación de ingresos por mercado y recalculó los periodos comparables. Los segmentos reportables ahora son Compute & Networking y Graphics; Data Center es la suma de Hyperscale y AI Clouds, Industrial & Enterprise, y Edge Computing es la categoría separada."
+    "note": "In Q1 FY2027 NVIDIA changed its presentation of revenue by market and recalculated comparable periods. The reportable segments are now Compute & Networking and Graphics; Data Center is the sum of Hyperscale and AI Clouds, Industrial & Enterprise, and Edge Computing is the separate category."
   },
   "meta": {
     "shares_outstanding": 24000000000,
-    "note_q4_weeks": "El cuarto trimestre de FY2027 será de 14 semanas (año fiscal de 53 semanas).",
+    "note_q4_weeks": "Q4 FY2027 will be a 14-week quarter (53-week fiscal year).",
     "shares_outstanding_as_of": "2026-12-07"
   },
   "validation": {
@@ -543,47 +543,47 @@
       {
         "name": "Balance A=L+E 2026-04-26",
         "ok": true,
-        "detail": "activos 259.5 B vs pasivos+patrimonio 259.5 B"
+        "detail": "assets 259.5 B vs liabilities+equity 259.5 B"
       },
       {
         "name": "Balance A=L+E 2026-07-26",
         "ok": true,
-        "detail": "activos 320.3 B vs pasivos+patrimonio 320.3 B"
+        "detail": "assets 320.3 B vs liabilities+equity 320.3 B"
       },
       {
         "name": "Balance A=L+E 2026-10-25",
         "ok": true,
-        "detail": "activos 372.2 B vs pasivos+patrimonio 372.2 B"
+        "detail": "assets 372.2 B vs liabilities+equity 372.2 B"
       },
       {
-        "name": "Ingresos Q1–Q3 = 9M",
+        "name": "Revenue Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 293.7 B vs 9M 293.7 B"
+        "detail": "quarterly sum 293.7 B vs 9M 293.7 B"
       },
       {
-        "name": "Ganancia neta Q1–Q3 = 9M",
+        "name": "Net income Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 183.3 B vs 9M 183.3 B"
+        "detail": "quarterly sum 183.3 B vs 9M 183.3 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_current)",
+        "name": "Segments sum to revenue (q3_fy_current)",
         "ok": true,
-        "detail": "segmentos 115.8 B vs total 115.8 B"
+        "detail": "segments 115.8 B vs total 115.8 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_prior)",
+        "name": "Segments sum to revenue (q3_fy_prior)",
         "ok": true,
-        "detail": "segmentos 57.0 B vs total 57.0 B"
+        "detail": "segments 57.0 B vs total 57.0 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_current)",
+        "name": "Segments sum to revenue (ytd_current)",
         "ok": true,
-        "detail": "segmentos 293.7 B vs total 293.7 B"
+        "detail": "segments 293.7 B vs total 293.7 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_prior)",
+        "name": "Segments sum to revenue (ytd_prior)",
         "ok": true,
-        "detail": "segmentos 147.8 B vs total 147.8 B"
+        "detail": "segments 147.8 B vs total 147.8 B"
       },
       {
         "name": "Data Center = Hyperscale + ACIE (Q3)",
@@ -591,14 +591,14 @@
         "detail": "Data Center 107.6 B vs Hyperscale+ACIE 107.6 B"
       },
       {
-        "name": "Mercado (sin doble conteo) = ingresos Q3",
+        "name": "Market (no double counting) = Q3 revenue",
         "ok": true,
-        "detail": "mercado 115.8 B vs total 115.8 B"
+        "detail": "market 115.8 B vs total 115.8 B"
       },
       {
-        "name": "Geografía suma ingresos Q3",
+        "name": "Geography sums to Q3 revenue",
         "ok": true,
-        "detail": "geografía 115.8 B vs total 115.8 B"
+        "detail": "geography 115.8 B vs total 115.8 B"
       }
     ],
     "warnings": []

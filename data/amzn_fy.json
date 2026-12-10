@@ -414,7 +414,7 @@
     "market_cap_source": "EntityPublicFloat (SEC, fiscal Q2 end)",
     "tax_rate_statutory": 0.21
   },
-  "segments_note": "Amazon reporta North America, International y AWS. La desagregación por producto (online stores, physical stores, third-party seller services, advertising, subscriptions, AWS y otros) suma el total.",
+  "segments_note": "Amazon reports North America, International and AWS. The product breakdown (online stores, physical stores, third-party seller services, advertising, subscriptions, AWS and other) sums to the consolidated total.",
   "segments": {
     "North America": [
       279833000000.0,
@@ -444,8 +444,8 @@
       "other_noncurrent_assets"
     ],
     "notes": [
-      "Los pasivos totales y otros activos no corrientes se derivan como residuales.",
-      "Las comprobaciones marcadas como no independientes no validan el filing."
+      "Total liabilities and other non-current assets are derived as residuals.",
+      "Checks marked as non-independent do not validate the filing."
     ]
   },
   "filings": {
@@ -489,61 +489,61 @@
     "ok": true,
     "checks": [
       {
-        "name": "serie completa",
+        "name": "complete series",
         "ok": true,
-        "detail": "5/5 años completos",
+        "detail": "5/5 years complete",
         "independent": true
       },
       {
-        "name": "activos = pasivos + patrimonio",
+        "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "informativo: pasivos derivados como activos − patrimonio",
+        "detail": "informational: liabilities derived as assets − equity",
         "independent": false
       },
       {
-        "name": "ganancia bruta = ingresos - costo",
+        "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "activo corriente reconcilia",
+        "name": "current assets reconcile",
         "ok": true,
-        "detail": "efectivo + valores + inventario + cobrar + otros",
+        "detail": "cash + securities + inventory + receivables + other",
         "independent": true
       },
       {
-        "name": "pasivo corriente reconcilia",
+        "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "proveedores + gastos acumulados + ingresos diferidos",
+        "detail": "payables + accrued expenses + deferred revenue",
         "independent": true
       },
       {
-        "name": "activos no corrientes reconcilian",
+        "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "PP&E + arrendamientos + goodwill + otros",
+        "detail": "PP&E + leases + goodwill + other",
         "independent": false
       },
       {
-        "name": "pasivos no corrientes reconcilian",
+        "name": "non-current liabilities reconcile",
         "ok": true,
-        "detail": "arrendamientos + deuda + otros",
+        "detail": "leases + debt + other",
         "independent": false
       },
       {
-        "name": "segmentos suman ingresos",
+        "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "CFO + CFI + CFF + FX = cambio en efectivo",
+        "name": "CFO + CFI + CFF + FX = change in cash",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)",
+        "detail": "USD 5M tolerance (includes FX effect)",
         "independent": true
       },
       {
-        "name": "capitalización de mercado",
+        "name": "market capitalization",
         "ok": true,
         "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
         "independent": true

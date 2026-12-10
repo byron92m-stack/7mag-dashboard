@@ -414,7 +414,7 @@
     "market_cap_source": "EntityPublicFloat (SEC, fiscal Q2 end)",
     "tax_rate_statutory": 0.21
   },
-  "segments_note": "Meta reporta Family of Apps y Reality Labs. La desagregación geográfica (US & Canada, Europa, Asia-Pacífico y resto del mundo) suma el ingreso consolidado.",
+  "segments_note": "Meta reports Family of Apps and Reality Labs. The geographic breakdown (US & Canada, Europe, Asia-Pacific and rest of world) sums to consolidated revenue.",
   "segments": {
     "Family of Apps": [
       115655000000.0,
@@ -437,9 +437,9 @@
       "long_term_income_taxes"
     ],
     "notes": [
-      "Otros activos no corrientes e impuestos no corrientes se derivan como residuales.",
-      "Las comprobaciones marcadas como no independientes no validan el filing.",
-      "La caja neta suma deuda corriente y no corriente; excluye inversiones no negociables."
+      "Other non-current assets and non-current taxes are derived as residuals.",
+      "Checks marked as non-independent do not validate the filing.",
+      "Net cash adds current and non-current debt; excludes non-marketable investments."
     ]
   },
   "filings": {
@@ -483,61 +483,61 @@
     "ok": true,
     "checks": [
       {
-        "name": "serie completa",
+        "name": "complete series",
         "ok": true,
-        "detail": "5/5 años completos",
+        "detail": "5/5 years complete",
         "independent": true
       },
       {
-        "name": "activos = pasivos + patrimonio",
+        "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "ganancia bruta = ingresos - costo",
+        "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "activo corriente reconcilia",
+        "name": "current assets reconcile",
         "ok": true,
-        "detail": "efectivo + valores + cobrar + prepagos",
+        "detail": "cash + securities + receivables + prepaids",
         "independent": true
       },
       {
-        "name": "pasivo corriente reconcilia",
+        "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "proveedores + arrendamientos corrientes + gastos",
+        "detail": "payables + current leases + expenses",
         "independent": true
       },
       {
-        "name": "activos no corrientes reconcilian",
+        "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "inversiones no negociables + PP&E + arrendamientos + goodwill + otros",
+        "detail": "non-marketable investments + PP&E + leases + goodwill + other",
         "independent": false
       },
       {
-        "name": "pasivos no corrientes reconcilian",
+        "name": "non-current liabilities reconcile",
         "ok": true,
-        "detail": "arrendamientos + deuda + impuestos + otros",
+        "detail": "leases + debt + taxes + other",
         "independent": false
       },
       {
-        "name": "segmentos suman ingresos",
+        "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "CFO + CFI + CFF + FX = cambio en efectivo",
+        "name": "CFO + CFI + CFF + FX = change in cash",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)",
+        "detail": "USD 5M tolerance (includes FX effect)",
         "independent": true
       },
       {
-        "name": "capitalización de mercado",
+        "name": "market capitalization",
         "ok": true,
         "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
         "independent": true

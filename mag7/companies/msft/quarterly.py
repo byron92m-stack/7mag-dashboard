@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Descarga y normaliza los trimestres recientes de Microsoft Corporation (MSFT).
+"""Download and normalize the latest quarters for Microsoft Corporation (MSFT).
 
-El adaptador es independiente del anual: no reescribe ``data/nvda_fy.json`` y
-solo genera ``data/nvda_quarters.json`` con los últimos tres 10-Q y su
-comparativo del año anterior.
+The adapter is independent from the annual dataset: it does not rewrite
+``data/msft_fy.json`` and only writes ``data/msft_quarters.json``
+with the latest three 10-Qs and the prior-year comparison.
 
-Fuentes:
-  - companyfacts: https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json
-  - submissions:  https://data.sec.gov/submissions/CIK0001045810.json
-  - instancia XBRL del 10-Q más reciente (segmentos y mercado)
+Sources:
+  - companyfacts: https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json
+  - submissions:  https://data.sec.gov/submissions/CIK0000789019.json
+  - latest 10-Q XBRL instance (segments and market)
 
-Uso:
-  python -m mag7 fetch NVDA --quarters-only
-  python -m mag7 fetch NVDA --quarters-only --refresh
-  python -m mag7 fetch NVDA --quarters-only --offline
+Usage:
+  python -m mag7 fetch MSFT --quarters-only
+  python -m mag7 fetch MSFT --quarters-only --refresh
+  python -m mag7 fetch MSFT --quarters-only --offline
 
-La SEC exige declarar el tráfico automatizado. Configura tu contacto real:
-  export SEC_USER_AGENT="Tu Nombre tu@correo.com"
+The SEC requires a declared automated-traffic contact. Set a real contact:
+  export SEC_USER_AGENT="Your Name your@email.com"
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def log(msg: str = "") -> None:
 
 
 def http_get(url: str, cache: Path, refresh: bool = False) -> bytes:
-    """Descarga con caché a través del cliente SEC compartido."""
+    """Cached download through the shared SEC client."""
     return CLIENT.get(url, cache, refresh)
 
 
@@ -95,7 +95,7 @@ def pick(
     unit: str = "USD",
     days: tuple[int, int] = (80, 100),
 ) -> tuple[float | None, str | None]:
-    """Elige el hecho más reciente para un cierre y una duración dados."""
+    """Pick the most recent fact for a given close and duration."""
     for tag in tags:
         node = facts.get(tag, {}).get("units", {}).get(unit, [])
         candidates = [x for x in node if x.get("end") == end]
@@ -271,7 +271,7 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         (dc or 0) + (cp or 0) + (dn or 0)
         for dc, cp, dn in zip(debt_current, commercial_paper, debt_noncurrent)
     ]
-    # Caja neta comparable: efectivo + inversiones a corto plazo - deuda total.
+    # Cash net comparable: cash + investments a corto plazo - debt total.
     net_cash = [
         (c or 0) + (sti or 0) - (td or 0)
         for c, sti, td in zip(cash, short_term_investments, total_debt)
@@ -321,11 +321,11 @@ def build_cashflow(
     days=(80, 100),
     quarterly: bool = True,
 ) -> dict:
-    """Construye el flujo de caja.
+    """Build the cash flow statement.
 
-    Los 10-Q de NVDA reportan el flujo de caja solo de forma acumulada (3M, 6M,
-    9M), no trimestre a trimestre. Con ``quarterly=True`` se derivan Q2 y Q3
-    restando los acumulados: Q2 = 6M − Q1, Q3 = 9M − 6M.
+    10-Qs report cash flow only cumulatively (3M, 6M,
+    9M), not quarter by quarter. With ``quarterly=True``, Q2 and Q3 are derived
+    by subtracting the cumulative figures: Q2 = 6M − Q1, Q3 = 9M − 6M.
     """
 
     def flow(tags: list[str]) -> list[float | None]:
@@ -382,9 +382,9 @@ def build_cashflow(
 def build_cashflow_sequence(
     facts: dict, ytd_ends: list[str], annual_end: str
 ) -> dict:
-    """Deriva Q2, Q3, Q4 y Q1-next desde acumulados 3M/6M/9M y el 10-K.
+    """Derive Q2, Q3, Q4 and Q1-next from 3M/6M/9M cumulative figures and the 10-K.
 
-    ``ytd_ends`` debe ser [Q1, Q2, Q3, Q1-next]. Q4 = anual − 9M.
+    ``ytd_ends`` must be [Q1, Q2, Q3, Q1-next]. Q4 = annual − 9M.
     """
     specs = {
         "cfo": ["NetCashProvidedByUsedInOperatingActivities"],
@@ -433,7 +433,7 @@ def get_instance(accn: str, label: str, refresh: bool) -> bytes:
         if item["name"].endswith("_htm.xml")
     ]
     if not files:
-        raise SystemExit(f"No se encontró la instancia XBRL del 10-Q {accn}")
+        raise SystemExit(f"10-Q XBRL instance not found: {accn}")
     return http_get(f"{base}/{files[0]}", DATA_DIR / f"10q_{label}.xml", refresh)
 
 
@@ -487,7 +487,7 @@ def find_start(facts: list[dict], end: str, days: tuple[int, int]) -> str:
             continue
         if days[0] <= (_days(fact["start"], end) or 0) <= days[1]:
             return fact["start"]
-    raise SystemExit(f"No se encontró el inicio del periodo {end} en la instancia 10-Q")
+    raise SystemExit(f"Period start not found: {end} in the 10-Q instance")
 
 
 def find_ytd_start(facts: list[dict], end: str) -> str:
@@ -497,7 +497,7 @@ def find_ytd_start(facts: list[dict], end: str) -> str:
             return find_start(facts, end, window)
         except SystemExit:
             continue
-    raise SystemExit(f"No se encontró un periodo YTD para {end}")
+    raise SystemExit(f"No YTD period found for {end}")
 
 
 def seg_value(facts: list[dict], tag: str, start: str, end: str, dim: str, member: str):
@@ -583,7 +583,7 @@ def build_segments(xml_bytes: bytes, q3_end: str, prior_end: str) -> dict:
         },
         "note": COMPANY.quarterly.get(
             "note",
-            "Segmentos reportables según la última presentación de la compañía.",
+            "Reportable segments from the company's latest filing.",
         ),
     }
 
@@ -609,7 +609,7 @@ def main(argv: list[str] | None = None) -> int:
     if warning:
         log(f"⚠️  {warning}\n")
 
-    log("Descargando companyfacts y submissions…")
+    log("Downloading companyfacts and submissions…")
     companyfacts = json.loads(
         http_get(COMPANYFACTS_URL, DATA_DIR / "companyfacts.json", args.refresh)
     )
@@ -620,10 +620,10 @@ def main(argv: list[str] | None = None) -> int:
 
     rows = latest_10qs(submissions, 4)
     if len(rows) < 4:
-        raise SystemExit("No hay suficientes 10-Q para construir el comparativo.")
+        raise SystemExit("Not enough 10-Qs to build the comparison.")
 
-    # El último 10-Q de Microsoft puede ser Q1 del nuevo año fiscal. En ese caso
-    # derivamos Q4 desde el 10-K para mantener una serie continua.
+    # Microsoft's latest 10-Q may be Q1 of the new fiscal year. In that case we
+    # derive Q4 from the 10-K to keep the series continuous.
     latest = rows[-1]
     prior_row = rows[0]
     all_ends = [row["report"] for row in rows]
@@ -649,10 +649,10 @@ def main(argv: list[str] | None = None) -> int:
             }
             break
     if not annual_row:
-        raise SystemExit("No se encontró el 10-K más reciente.")
+        raise SystemExit("Latest 10-K not found.")
 
-    log(f"Trimestres: {', '.join(f'{l} ({e})' for l, e in zip(labels_all, all_ends))}")
-    log(f"Q4 derivado desde el 10-K: {annual_row['report']}")
+    log(f"Quarters: {', '.join(f'{l} ({e})' for l, e in zip(labels_all, all_ends))}")
+    log(f"Q4 derived from the 10-K: {annual_row['report']}")
 
     income_all = build_income(gaap, all_ends)
     balance_all = build_balance(gaap, all_ends)
@@ -700,7 +700,7 @@ def main(argv: list[str] | None = None) -> int:
     ytd_income = {key: value[0] for key, value in ytd_income_full.items()}
     ytd_cashflow = {key: value[0] for key, value in ytd_cashflow_full.items()}
 
-    log("Descargando la instancia XBRL del 10-Q más reciente…")
+    log("Downloading the latest 10-Q XBRL instance…")
     label = compact_quarter_label(
         latest["report"], COMPANY.fiscal_year_end_month
     )
@@ -727,7 +727,7 @@ def main(argv: list[str] | None = None) -> int:
                 and liab is not None
                 and eq is not None
                 and abs(assets - (liab + eq)) < 1e6,
-                f"activos {money(assets)} vs pasivos+patrimonio {money((liab or 0) + (eq or 0))}",
+                f"assets {money(assets)} vs liabilities+equity {money((liab or 0) + (eq or 0))}",
             )
         )
 
@@ -741,9 +741,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     checks.append(
         check(
-            "Q1+Q2+Q3+Q4 = ingresos FY del 10-K",
+            "Q1+Q2+Q3+Q4 = FY revenue from the 10-K",
             annual_rev is not None and abs(sum_rev - annual_rev) < tol,
-            f"suma {money(sum_rev)} vs 10-K {money(annual_rev)}",
+            f"sum {money(sum_rev)} vs 10-K {money(annual_rev)}",
         )
     )
     annual_cfo = annual_cashflow["cfo"][0]
@@ -755,9 +755,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     checks.append(
         check(
-            "Q1+Q2+Q3+Q4 = CFO FY del 10-K",
+            "Q1+Q2+Q3+Q4 = FY CFO from the 10-K",
             annual_cfo is not None and abs(sum_cfo - annual_cfo) < 5e6,
-            f"suma {money(sum_cfo)} vs 10-K {money(annual_cfo)}",
+            f"sum {money(sum_cfo)} vs 10-K {money(annual_cfo)}",
         )
     )
 
@@ -768,10 +768,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     checks.append(
         check(
-            "Segmentos reportables suman ingresos",
+            "Reportable segments sum to revenue",
             segments["reportable"]["revenue"]["q3_fy_current"]
             and abs(seg_rev - income["revenue"][-1]) < tol,
-            f"segmentos {money(seg_rev)} vs total {money(income['revenue'][-1])}",
+            f"segments {money(seg_rev)} vs total {money(income['revenue'][-1])}",
         )
     )
     seg_op = sum(
@@ -785,16 +785,16 @@ def main(argv: list[str] | None = None) -> int:
     ):
         checks.append(
             check(
-                "Segmentos reportables suman resultado operativo",
+                "Reportable segments sum to operating income",
                 abs(seg_op - income["operating_income"][-1]) < tol,
-                f"segmentos {money(seg_op)} vs total {money(income['operating_income'][-1])}",
+                f"segments {money(seg_op)} vs total {money(income['operating_income'][-1])}",
             )
         )
 
     warnings = []
     if any(c["ok"] is False for c in checks):
         warnings.append(
-            "Una o más validaciones fallaron; revisa los checks antes de publicar."
+            "One or more validations failed; review the checks before publishing."
         )
 
     output = {
@@ -870,8 +870,8 @@ def main(argv: list[str] | None = None) -> int:
         "meta": {
             "shares_outstanding": None,
             "note_q4_weeks": (
-                "Q4 FY2026 se deriva del 10-K (no hay 10-Q de Q4); "
-                "Q1 FY2027 es el último 10-Q presentado."
+                "Q4 FY2026 is derived from the 10-K (there is no Q4 10-Q); "
+                "Q1 FY2027 is the latest 10-Q filed."
             ),
         },
         "validation": {
@@ -893,7 +893,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
 
     log("")
-    log(f"{'Trimestre':<18}{'Ingresos':>14}{'Ganancia neta':>16}{'EPS':>8}")
+    log(f"{'Quarter':<18}{'Revenue':>14}{'Net income':>16}{'EPS':>8}")
     for i, period in enumerate(output["periods"]):
         eps = income["eps_diluted"][i]
         log(
@@ -907,7 +907,7 @@ def main(argv: list[str] | None = None) -> int:
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")
-    log(f"Guardado: {out_path}")
+    log(f"Saved: {out_path}")
     return 0 if output["validation"]["ok"] else 1
 
 

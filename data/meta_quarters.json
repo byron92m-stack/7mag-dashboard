@@ -511,11 +511,11 @@
         "end": "2025-09-30"
       }
     },
-    "note": "Meta reporta Family of Apps y Reality Labs como segmentos. La desagregación geográfica (US & Canada, Europa, Asia-Pacífico y resto del mundo) suma el ingreso consolidado."
+    "note": "Meta reports Family of Apps and Reality Labs as segments. The geographic breakdown (US & Canada, Europe, Asia-Pacific and rest of world) sums to consolidated revenue."
   },
   "meta": {
     "shares_outstanding": null,
-    "note_q4_weeks": "Q1–Q3 FY2026 son los últimos 10-Q; Q4 FY2026 se reportará en el 10-K."
+    "note_q4_weeks": "Q1–Q3 FY2026 are the latest 10-Qs; Q4 FY2026 will be reported in the 10-K."
   },
   "validation": {
     "ok": true,
@@ -523,52 +523,52 @@
       {
         "name": "Balance A=L+E 2026-03-31",
         "ok": true,
-        "detail": "activos 395.2 B vs pasivos+patrimonio 395.2 B"
+        "detail": "assets 395.2 B vs liabilities+equity 395.2 B"
       },
       {
         "name": "Balance A=L+E 2026-06-30",
         "ok": true,
-        "detail": "activos 450.0 B vs pasivos+patrimonio 450.0 B"
+        "detail": "assets 450.0 B vs liabilities+equity 450.0 B"
       },
       {
         "name": "Balance A=L+E 2026-09-30",
         "ok": true,
-        "detail": "activos 478.8 B vs pasivos+patrimonio 478.8 B"
+        "detail": "assets 478.8 B vs liabilities+equity 478.8 B"
       },
       {
-        "name": "Ingresos Q1–Q3 = 9M",
+        "name": "Revenue Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 181.7 B vs 9M 181.7 B"
+        "detail": "quarterly sum 181.7 B vs 9M 181.7 B"
       },
       {
-        "name": "Ganancia neta Q1–Q3 = 9M",
+        "name": "Net income Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 52.5 B vs 9M 52.5 B"
+        "detail": "quarterly sum 52.5 B vs 9M 52.5 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_current)",
+        "name": "Segments sum to revenue (q3_fy_current)",
         "ok": true,
-        "detail": "segmentos 64.6 B vs total 64.6 B"
+        "detail": "segments 64.6 B vs total 64.6 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_prior)",
+        "name": "Segments sum to revenue (q3_fy_prior)",
         "ok": true,
-        "detail": "segmentos 51.2 B vs total 51.2 B"
+        "detail": "segments 51.2 B vs total 51.2 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_current)",
+        "name": "Segments sum to revenue (ytd_current)",
         "ok": true,
-        "detail": "segmentos 181.7 B vs total 181.7 B"
+        "detail": "segments 181.7 B vs total 181.7 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_prior)",
+        "name": "Segments sum to revenue (ytd_prior)",
         "ok": true,
-        "detail": "segmentos 141.1 B vs total 141.1 B"
+        "detail": "segments 141.1 B vs total 141.1 B"
       },
       {
-        "name": "Geografía reconcilia con ingresos Q3",
+        "name": "Geography reconciles with Q3 revenue",
         "ok": true,
-        "detail": "geografía 64.6 B vs total 64.6 B (diferencia 0.0 B)"
+        "detail": "geography 64.6 B vs total 64.6 B (difference 0.0 B)"
       }
     ],
     "warnings": []

@@ -456,7 +456,7 @@
     "market_cap_source": "EntityPublicFloat (SEC, fiscal Q2 end)",
     "tax_rate_statutory": 0.21
   },
-  "segments_note": "En FY2027 Microsoft cambió sus segmentos reportables a Agents & Infrastructure y Devices & Consumer; las series anuales FY2022–FY2026 usan la estructura anterior y no son directamente comparables.",
+  "segments_note": "In FY2027 Microsoft changed its reportable segments to Agents & Infrastructure and Devices & Consumer; the FY2022–FY2026 annual series uses the previous structure and is not directly comparable.",
   "segments": {
     "Productivity & Business Processes": [
       63364000000.0,
@@ -521,52 +521,52 @@
     "ok": true,
     "checks": [
       {
-        "name": "serie completa",
+        "name": "complete series",
         "ok": true,
-        "detail": "5/5 años completos"
+        "detail": "5/5 years complete"
       },
       {
-        "name": "activos = pasivos + patrimonio",
+        "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
-        "name": "ganancia bruta = ingresos - costo",
+        "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
-        "name": "activo corriente reconcilia",
+        "name": "current assets reconcile",
         "ok": true,
-        "detail": "efectivo + inversiones + cobrar + inventario + otros"
+        "detail": "cash + investments + receivables + inventory + other"
       },
       {
-        "name": "pasivo corriente reconcilia",
+        "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "proveedores + deuda + compensación + impuestos + diferido + otros"
+        "detail": "payables + debt + compensation + taxes + deferred + other"
       },
       {
-        "name": "activos no corrientes reconcilian",
+        "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "PP&E + arrendamientos + inversiones + goodwill + intangibles + otros"
+        "detail": "PP&E + leases + investments + goodwill + intangibles + other"
       },
       {
-        "name": "pasivos no corrientes reconcilian",
+        "name": "non-current liabilities reconcile",
         "ok": true,
-        "detail": "deuda + impuestos + diferido + arrendamientos + otros"
+        "detail": "debt + taxes + deferred + leases + other"
       },
       {
-        "name": "segmentos suman ingresos",
+        "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
-        "name": "CFO + CFI + CFF + FX = cambio en efectivo",
+        "name": "CFO + CFI + CFF + FX = change in cash",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)"
+        "detail": "USD 5M tolerance (includes FX effect)"
       },
       {
-        "name": "capitalización de mercado",
+        "name": "market capitalization",
         "ok": true,
         "detail": "EntityPublicFloat (SEC, fiscal Q2 end)"
       }

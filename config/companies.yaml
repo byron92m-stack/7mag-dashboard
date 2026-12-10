@@ -96,31 +96,31 @@ companies:
           CN: China
           OtherCountriesMember: Other countries
     balance_rows:
-      - {key: cash, label: Efectivo y equivalentes}
-      - {key: marketable_securities_current, label: Valores negociables corrientes}
-      - {key: accounts_receivable, label: Cuentas por cobrar}
-      - {key: nontrade_receivables, label: Cuentas por cobrar a proveedores}
-      - {key: inventory, label: Inventarios}
-      - {key: other_current_assets, label: Otros activos corrientes}
-      - {key: current_assets, label: Total activo corriente}
-      - {key: marketable_securities_noncurrent, label: Valores negociables no corrientes}
-      - {key: ppe, label: PP&E neto}
-      - {key: intangibles, label: Intangibles netos}
-      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
-      - {key: total_assets, label: TOTAL ACTIVOS}
-      - {key: accounts_payable, label: Cuentas por pagar}
-      - {key: other_current_liabilities, label: Otros pasivos corrientes}
-      - {key: deferred_revenue_current, label: Ingresos diferidos}
-      - {key: commercial_paper, label: Papel comercial}
-      - {key: debt_current, label: Deuda corriente}
-      - {key: current_liabilities, label: Total pasivo corriente}
-      - {key: debt_noncurrent, label: Deuda no corriente}
-      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
-      - {key: total_liabilities, label: TOTAL PASIVOS}
-      - {key: equity, label: Patrimonio neto}
-      - {key: retained_earnings, label: Ganancias retenidas}
-      - {key: total_debt, label: Deuda total}
-      - {key: net_cash, label: Caja neta}
+      - {key: cash, label: Cash and equivalents}
+      - {key: marketable_securities_current, label: Marketable securities, current}
+      - {key: accounts_receivable, label: Accounts receivable}
+      - {key: nontrade_receivables, label: Nontrade receivables}
+      - {key: inventory, label: Inventories}
+      - {key: other_current_assets, label: Other current assets}
+      - {key: current_assets, label: Total current assets}
+      - {key: marketable_securities_noncurrent, label: Marketable securities, non-current}
+      - {key: ppe, label: Net PP&E}
+      - {key: intangibles, label: Net intangibles}
+      - {key: other_noncurrent_assets, label: Other non-current assets}
+      - {key: total_assets, label: TOTAL ASSETS}
+      - {key: accounts_payable, label: Accounts payable}
+      - {key: other_current_liabilities, label: Other current liabilities}
+      - {key: deferred_revenue_current, label: Deferred revenue}
+      - {key: commercial_paper, label: Commercial paper}
+      - {key: debt_current, label: Current debt}
+      - {key: current_liabilities, label: Total current liabilities}
+      - {key: debt_noncurrent, label: Non-current debt}
+      - {key: other_noncurrent_liabilities, label: Other non-current liabilities}
+      - {key: total_liabilities, label: TOTAL LIABILITIES}
+      - {key: equity, label: Total equity}
+      - {key: retained_earnings, label: Retained earnings}
+      - {key: total_debt, label: Total debt}
+      - {key: net_cash, label: Net cash}
 
   MSFT:
     name: Microsoft Corporation
@@ -152,42 +152,42 @@ companies:
           US: United States
           NonUsMember: Non-US
       note: >-
-        En FY2027 Microsoft cambió sus segmentos reportables a Agents &
-        Infrastructure y Devices & Consumer; las series anuales FY2022–FY2026
-        usan la estructura anterior y no son directamente comparables.
+        In FY2027 Microsoft changed its reportable segments to Agents &
+        Infrastructure and Devices & Consumer; the FY2022–FY2026 annual series
+        uses the previous structure and is not directly comparable.
     balance_rows:
-      - {key: cash, label: Efectivo y equivalentes}
-      - {key: short_term_investments, label: Inversiones a corto plazo}
-      - {key: accounts_receivable, label: Cuentas por cobrar}
-      - {key: inventory, label: Inventarios}
-      - {key: other_current_assets, label: Otros activos corrientes}
-      - {key: current_assets, label: Total activo corriente}
-      - {key: ppe, label: PP&E neto}
-      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
-      - {key: long_term_investments, label: Inversiones y participaciones}
+      - {key: cash, label: Cash and equivalents}
+      - {key: short_term_investments, label: Short-term investments}
+      - {key: accounts_receivable, label: Accounts receivable}
+      - {key: inventory, label: Inventories}
+      - {key: other_current_assets, label: Other current assets}
+      - {key: current_assets, label: Total current assets}
+      - {key: ppe, label: Net PP&E}
+      - {key: operating_lease_assets, label: Operating lease assets}
+      - {key: long_term_investments, label: Long-term investments}
       - {key: goodwill, label: Goodwill}
-      - {key: intangibles, label: Intangibles netos}
-      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
-      - {key: total_assets, label: TOTAL ACTIVOS}
-      - {key: accounts_payable, label: Cuentas por pagar}
-      - {key: debt_current, label: Deuda corriente}
-      - {key: commercial_paper, label: Papel comercial}
-      - {key: accrued_compensation, label: Compensación acumulada}
-      - {key: short_term_income_taxes, label: Impuestos corrientes}
-      - {key: short_term_unearned_revenue, label: Ingresos diferidos corrientes}
-      - {key: other_current_liabilities, label: Otros pasivos corrientes}
-      - {key: current_liabilities, label: Total pasivo corriente}
-      - {key: debt_noncurrent, label: Deuda no corriente}
-      - {key: long_term_income_taxes, label: Impuestos no corrientes}
-      - {key: long_term_unearned_revenue, label: Ingresos diferidos no corrientes}
-      - {key: deferred_income_taxes, label: Impuestos diferidos}
-      - {key: operating_lease_liabilities, label: Pasivos por arrendamiento operativo}
-      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
-      - {key: total_liabilities, label: TOTAL PASIVOS}
-      - {key: equity, label: Patrimonio neto}
-      - {key: retained_earnings, label: Ganancias retenidas}
-      - {key: total_debt, label: Deuda total}
-      - {key: net_cash, label: Caja neta}
+      - {key: intangibles, label: Net intangibles}
+      - {key: other_noncurrent_assets, label: Other non-current assets}
+      - {key: total_assets, label: TOTAL ASSETS}
+      - {key: accounts_payable, label: Accounts payable}
+      - {key: debt_current, label: Current debt}
+      - {key: commercial_paper, label: Commercial paper}
+      - {key: accrued_compensation, label: Accrued compensation}
+      - {key: short_term_income_taxes, label: Current income taxes}
+      - {key: short_term_unearned_revenue, label: Current deferred revenue}
+      - {key: other_current_liabilities, label: Other current liabilities}
+      - {key: current_liabilities, label: Total current liabilities}
+      - {key: debt_noncurrent, label: Non-current debt}
+      - {key: long_term_income_taxes, label: Non-current income taxes}
+      - {key: long_term_unearned_revenue, label: Non-current deferred revenue}
+      - {key: deferred_income_taxes, label: Deferred income taxes}
+      - {key: operating_lease_liabilities, label: Operating lease liabilities}
+      - {key: other_noncurrent_liabilities, label: Other non-current liabilities}
+      - {key: total_liabilities, label: TOTAL LIABILITIES}
+      - {key: equity, label: Total equity}
+      - {key: retained_earnings, label: Retained earnings}
+      - {key: total_debt, label: Total debt}
+      - {key: net_cash, label: Net cash}
 
   GOOGL:
     name: Alphabet Inc.
@@ -222,41 +222,41 @@ companies:
           AsiaPacificMember: Asia Pacific
           AmericasExcludingUnitedStatesMember: Americas ex-US
       note: >-
-        Alphabet reporta Google Services, Google Cloud y Other Bets como
-        segmentos. La desagregación por producto (Search, YouTube, Network,
-        suscripciones) se incluye en el 10-K pero no suma el total porque
-        Google Cloud y Other Bets quedan fuera de Google Services.
+        Alphabet reports Google Services, Google Cloud and Other Bets as
+        segments. The product breakdown (Search, YouTube, Network,
+        subscriptions) is included in the 10-K but does not sum to the total
+        because Google Cloud and Other Bets sit outside Google Services.
     balance_rows:
-      - {key: cash, label: Efectivo y equivalentes}
-      - {key: marketable_securities_current, label: Valores negociables corrientes}
-      - {key: accounts_receivable, label: Cuentas por cobrar}
-      - {key: inventory, label: Inventarios}
-      - {key: other_current_assets, label: Otros activos corrientes}
-      - {key: current_assets, label: Total activo corriente}
-      - {key: non_marketable_securities, label: Valores no negociables}
-      - {key: deferred_tax_assets, label: Impuesto a la renta diferido}
-      - {key: ppe, label: PP&E neto}
-      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
+      - {key: cash, label: Cash and equivalents}
+      - {key: marketable_securities_current, label: Marketable securities, current}
+      - {key: accounts_receivable, label: Accounts receivable}
+      - {key: inventory, label: Inventories}
+      - {key: other_current_assets, label: Other current assets}
+      - {key: current_assets, label: Total current assets}
+      - {key: non_marketable_securities, label: Non-marketable securities}
+      - {key: deferred_tax_assets, label: Deferred income tax assets}
+      - {key: ppe, label: Net PP&E}
+      - {key: operating_lease_assets, label: Operating lease assets}
       - {key: goodwill, label: Goodwill}
-      - {key: intangibles, label: Intangibles netos}
-      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
-      - {key: total_assets, label: TOTAL ACTIVOS}
-      - {key: accounts_payable, label: Cuentas por pagar}
-      - {key: accrued_compensation, label: Compensación acumulada}
-      - {key: accrued_liabilities, label: Gastos acumulados y otros corrientes}
-      - {key: accrued_revenue_share, label: Ingresos diferidos a socios}
-      - {key: deferred_revenue_current, label: Ingresos diferidos}
-      - {key: current_liabilities, label: Total pasivo corriente}
-      - {key: debt_noncurrent, label: Deuda no corriente}
-      - {key: income_taxes_noncurrent, label: Impuestos no corrientes}
-      - {key: deferred_income_taxes, label: Impuestos diferidos}
-      - {key: operating_lease_liabilities, label: Pasivos por arrendamiento operativo}
-      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
-      - {key: total_liabilities, label: TOTAL PASIVOS}
-      - {key: equity, label: Patrimonio neto}
-      - {key: retained_earnings, label: Ganancias retenidas}
-      - {key: total_debt, label: Deuda total}
-      - {key: net_cash, label: Caja neta}
+      - {key: intangibles, label: Net intangibles}
+      - {key: other_noncurrent_assets, label: Other non-current assets}
+      - {key: total_assets, label: TOTAL ASSETS}
+      - {key: accounts_payable, label: Accounts payable}
+      - {key: accrued_compensation, label: Accrued compensation}
+      - {key: accrued_liabilities, label: Accrued expenses and other current}
+      - {key: accrued_revenue_share, label: Deferred revenue to partners}
+      - {key: deferred_revenue_current, label: Deferred revenue}
+      - {key: current_liabilities, label: Total current liabilities}
+      - {key: debt_noncurrent, label: Non-current debt}
+      - {key: income_taxes_noncurrent, label: Non-current income taxes}
+      - {key: deferred_income_taxes, label: Deferred income taxes}
+      - {key: operating_lease_liabilities, label: Operating lease liabilities}
+      - {key: other_noncurrent_liabilities, label: Other non-current liabilities}
+      - {key: total_liabilities, label: TOTAL LIABILITIES}
+      - {key: equity, label: Total equity}
+      - {key: retained_earnings, label: Retained earnings}
+      - {key: total_debt, label: Total debt}
+      - {key: net_cash, label: Net cash}
 
   AMZN:
     name: Amazon.com, Inc.
@@ -294,33 +294,33 @@ companies:
           OtherServicesMember: Other
       geography: {}
       note: >-
-        Amazon reporta North America, International y AWS como segmentos.
-        La desagregación por producto (online stores, physical stores,
-        third-party seller services, advertising, subscriptions, AWS y otros)
-        suma el total consolidado.
+        Amazon reports North America, International and AWS as segments.
+        The product breakdown (online stores, physical stores, third-party
+        seller services, advertising, subscriptions, AWS and other) sums to
+        the consolidated total.
     balance_rows:
-      - {key: cash, label: Efectivo y equivalentes}
-      - {key: marketable_securities_current, label: Valores negociables corrientes}
-      - {key: inventory, label: Inventarios}
-      - {key: accounts_receivable, label: Cuentas por cobrar y otras}
-      - {key: current_assets, label: Total activo corriente}
-      - {key: ppe, label: PP&E neto}
-      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
+      - {key: cash, label: Cash and equivalents}
+      - {key: marketable_securities_current, label: Marketable securities, current}
+      - {key: inventory, label: Inventories}
+      - {key: accounts_receivable, label: Receivables and other}
+      - {key: current_assets, label: Total current assets}
+      - {key: ppe, label: Net PP&E}
+      - {key: operating_lease_assets, label: Operating lease assets}
       - {key: goodwill, label: Goodwill}
-      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
-      - {key: total_assets, label: TOTAL ACTIVOS}
-      - {key: accounts_payable, label: Cuentas por pagar}
-      - {key: accrued_liabilities, label: Gastos acumulados y otros}
-      - {key: deferred_revenue_current, label: Ingresos diferidos}
-      - {key: current_liabilities, label: Total pasivo corriente}
-      - {key: operating_lease_liabilities, label: Pasivos por arrendamiento}
-      - {key: debt_noncurrent, label: Deuda no corriente}
-      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
-      - {key: total_liabilities, label: TOTAL PASIVOS}
-      - {key: equity, label: Patrimonio neto}
-      - {key: retained_earnings, label: Ganancias retenidas}
-      - {key: total_debt, label: Deuda total}
-      - {key: net_cash, label: Caja neta}
+      - {key: other_noncurrent_assets, label: Other non-current assets}
+      - {key: total_assets, label: TOTAL ASSETS}
+      - {key: accounts_payable, label: Accounts payable}
+      - {key: accrued_liabilities, label: Accrued expenses and other}
+      - {key: deferred_revenue_current, label: Deferred revenue}
+      - {key: current_liabilities, label: Total current liabilities}
+      - {key: operating_lease_liabilities, label: Lease liabilities}
+      - {key: debt_noncurrent, label: Non-current debt}
+      - {key: other_noncurrent_liabilities, label: Other non-current liabilities}
+      - {key: total_liabilities, label: TOTAL LIABILITIES}
+      - {key: equity, label: Total equity}
+      - {key: retained_earnings, label: Retained earnings}
+      - {key: total_debt, label: Total debt}
+      - {key: net_cash, label: Net cash}
 
   META:
     name: Meta Platforms, Inc.
@@ -353,35 +353,35 @@ companies:
           AsiaPacificMember: Asia Pacific
           RestOfWorldMember: Rest of World
       note: >-
-        Meta reporta Family of Apps y Reality Labs como segmentos. La
-        desagregación geográfica (US & Canada, Europa, Asia-Pacífico y resto
-        del mundo) suma el ingreso consolidado.
+        Meta reports Family of Apps and Reality Labs as segments. The
+        geographic breakdown (US & Canada, Europe, Asia-Pacific and rest of
+        world) sums to consolidated revenue.
     balance_rows:
-      - {key: cash, label: Efectivo y equivalentes}
-      - {key: marketable_securities_current, label: Valores negociables corrientes}
-      - {key: accounts_receivable, label: Cuentas por cobrar}
-      - {key: prepaid_other_current, label: Prepagos y otros activos corrientes}
-      - {key: current_assets, label: Total activo corriente}
-      - {key: non_marketable_securities, label: Inversiones no negociables}
-      - {key: ppe, label: PP&E neto}
-      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
+      - {key: cash, label: Cash and equivalents}
+      - {key: marketable_securities_current, label: Marketable securities, current}
+      - {key: accounts_receivable, label: Accounts receivable}
+      - {key: prepaid_other_current, label: Prepaids and other current assets}
+      - {key: current_assets, label: Total current assets}
+      - {key: non_marketable_securities, label: Non-marketable investments}
+      - {key: ppe, label: Net PP&E}
+      - {key: operating_lease_assets, label: Operating lease assets}
       - {key: goodwill, label: Goodwill}
-      - {key: intangibles, label: Intangibles netos}
-      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
-      - {key: total_assets, label: TOTAL ACTIVOS}
-      - {key: accounts_payable, label: Cuentas por pagar}
-      - {key: operating_lease_liabilities_current, label: Arrendamientos corrientes}
-      - {key: accrued_liabilities, label: Gastos acumulados y otros}
-      - {key: current_liabilities, label: Total pasivo corriente}
-      - {key: operating_lease_liabilities, label: Arrendamientos no corrientes}
-      - {key: debt_noncurrent, label: Deuda no corriente}
-      - {key: long_term_income_taxes, label: Impuestos no corrientes}
-      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
-      - {key: total_liabilities, label: TOTAL PASIVOS}
-      - {key: equity, label: Patrimonio neto}
-      - {key: retained_earnings, label: Ganancias retenidas}
-      - {key: total_debt, label: Deuda total}
-      - {key: net_cash, label: Caja neta}
+      - {key: intangibles, label: Net intangibles}
+      - {key: other_noncurrent_assets, label: Other non-current assets}
+      - {key: total_assets, label: TOTAL ASSETS}
+      - {key: accounts_payable, label: Accounts payable}
+      - {key: operating_lease_liabilities_current, label: Current leases}
+      - {key: accrued_liabilities, label: Accrued expenses and other}
+      - {key: current_liabilities, label: Total current liabilities}
+      - {key: operating_lease_liabilities, label: Non-current leases}
+      - {key: debt_noncurrent, label: Non-current debt}
+      - {key: long_term_income_taxes, label: Non-current income taxes}
+      - {key: other_noncurrent_liabilities, label: Other non-current liabilities}
+      - {key: total_liabilities, label: TOTAL LIABILITIES}
+      - {key: equity, label: Total equity}
+      - {key: retained_earnings, label: Retained earnings}
+      - {key: total_debt, label: Total debt}
+      - {key: net_cash, label: Net cash}
 
   TSLA:
     name: Tesla, Inc.
@@ -413,32 +413,32 @@ companies:
           CN: China
           NonUsMember: Other countries
       note: >-
-        Tesla reporta Automotive y Energy Generation & Storage; Services and
-        Other se incluye dentro de Automotive. La desagregación geográfica
-        (US, China y otros países) suma el ingreso consolidado.
+        Tesla reports Automotive and Energy Generation & Storage; Services and
+        Other is included inside Automotive. The geographic breakdown (US,
+        China and other countries) sums to consolidated revenue.
     balance_rows:
-      - {key: cash, label: Efectivo y equivalentes}
-      - {key: short_term_investments, label: Inversiones a corto plazo}
-      - {key: accounts_receivable, label: Cuentas por cobrar}
-      - {key: inventory, label: Inventarios}
-      - {key: prepaid_other_current, label: Prepagos y otros corrientes}
-      - {key: current_assets, label: Total activo corriente}
-      - {key: ppe, label: PP&E neto}
-      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
-      - {key: digital_assets, label: Activos digitales}
-      - {key: deferred_tax_assets, label: Impuesto a la renta diferido}
-      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
-      - {key: total_assets, label: TOTAL ACTIVOS}
-      - {key: accounts_payable, label: Cuentas por pagar}
-      - {key: accrued_liabilities, label: Gastos acumulados y otros}
-      - {key: deferred_revenue_current, label: Ingresos diferidos corrientes}
-      - {key: debt_current, label: Deuda y leases corrientes}
-      - {key: current_liabilities, label: Total pasivo corriente}
-      - {key: debt_noncurrent, label: Deuda y leases no corrientes}
-      - {key: deferred_revenue_noncurrent, label: Ingresos diferidos no corrientes}
-      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
-      - {key: total_liabilities, label: TOTAL PASIVOS}
-      - {key: equity, label: Patrimonio total (incl. NCI)}
-      - {key: retained_earnings, label: Ganancias retenidas}
-      - {key: total_debt, label: Deuda total}
-      - {key: net_cash, label: Caja neta}
+      - {key: cash, label: Cash and equivalents}
+      - {key: short_term_investments, label: Short-term investments}
+      - {key: accounts_receivable, label: Accounts receivable}
+      - {key: inventory, label: Inventories}
+      - {key: prepaid_other_current, label: Prepaids and other current}
+      - {key: current_assets, label: Total current assets}
+      - {key: ppe, label: Net PP&E}
+      - {key: operating_lease_assets, label: Operating lease assets}
+      - {key: digital_assets, label: Digital assets}
+      - {key: deferred_tax_assets, label: Deferred income tax assets}
+      - {key: other_noncurrent_assets, label: Other non-current assets}
+      - {key: total_assets, label: TOTAL ASSETS}
+      - {key: accounts_payable, label: Accounts payable}
+      - {key: accrued_liabilities, label: Accrued expenses and other}
+      - {key: deferred_revenue_current, label: Current deferred revenue}
+      - {key: debt_current, label: Current debt and leases}
+      - {key: current_liabilities, label: Total current liabilities}
+      - {key: debt_noncurrent, label: Non-current debt and leases}
+      - {key: deferred_revenue_noncurrent, label: Non-current deferred revenue}
+      - {key: other_noncurrent_liabilities, label: Other non-current liabilities}
+      - {key: total_liabilities, label: TOTAL LIABILITIES}
+      - {key: equity, label: Total equity (incl. NCI)}
+      - {key: retained_earnings, label: Retained earnings}
+      - {key: total_debt, label: Total debt}
+      - {key: net_cash, label: Net cash}

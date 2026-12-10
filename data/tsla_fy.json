@@ -414,7 +414,7 @@
     "market_cap_source": "EntityPublicFloat (SEC, fiscal Q2 end)",
     "tax_rate_statutory": 0.21
   },
-  "segments_note": "Tesla reporta Automotive y Energy Generation & Storage; Services and Other se incluye dentro de Automotive. La geografía US, China y otros países suma el ingreso consolidado.",
+  "segments_note": "Tesla reports Automotive and Energy Generation & Storage; Services and Other is included inside Automotive. The geographic breakdown (US, China and other countries) sums to consolidated revenue.",
   "segments": {
     "Automotive": [
       51034000000.0,
@@ -438,8 +438,8 @@
       "total_liabilities"
     ],
     "notes": [
-      "El patrimonio total incluye NCI rescatable y se deriva como activos − pasivos.",
-      "Las comprobaciones marcadas como no independientes no validan el filing."
+      "Total equity includes redeemable NCI and is derived as assets − liabilities.",
+      "Checks marked as non-independent do not validate the filing."
     ]
   },
   "filings": {
@@ -483,61 +483,61 @@
     "ok": true,
     "checks": [
       {
-        "name": "serie completa",
+        "name": "complete series",
         "ok": true,
-        "detail": "5/5 años completos",
+        "detail": "5/5 years complete",
         "independent": true
       },
       {
-        "name": "activos = pasivos + patrimonio",
+        "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "informativo: patrimonio derivado como activos − pasivos",
+        "detail": "informational: equity derived as assets − liabilities",
         "independent": false
       },
       {
-        "name": "ganancia bruta = ingresos - costo",
+        "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "activo corriente reconcilia",
+        "name": "current assets reconcile",
         "ok": true,
-        "detail": "efectivo + inversiones + cobrar + inventario + prepagos",
+        "detail": "cash + investments + receivables + inventory + prepaids",
         "independent": true
       },
       {
-        "name": "pasivo corriente reconcilia",
+        "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "proveedores + gastos + diferido + deuda corriente",
+        "detail": "payables + expenses + deferred + current debt",
         "independent": true
       },
       {
-        "name": "activos no corrientes reconcilian",
+        "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "PP&E + arrendamientos + digitales + impuesto diferido + otros",
+        "detail": "PP&E + leases + digital assets + deferred tax + other",
         "independent": false
       },
       {
-        "name": "pasivos no corrientes reconcilian",
+        "name": "non-current liabilities reconcile",
         "ok": true,
-        "detail": "deuda + ingresos diferidos + otros",
+        "detail": "debt + deferred revenue + other",
         "independent": false
       },
       {
-        "name": "segmentos suman ingresos",
+        "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "CFO + CFI + CFF + FX = cambio en efectivo",
+        "name": "CFO + CFI + CFF + FX = change in cash",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)",
+        "detail": "USD 5M tolerance (includes FX effect)",
         "independent": true
       },
       {
-        "name": "capitalización de mercado",
+        "name": "market capitalization",
         "ok": true,
         "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
         "independent": true

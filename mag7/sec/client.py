@@ -38,17 +38,17 @@ class SecClient:
         if self.declared_ua:
             return None
         return (
-            "SEC_USER_AGENT no está definido; las descargas de red están bloqueadas. "
-            "Define SEC_USER_AGENT con un nombre y un correo de contacto."
+            "SEC_USER_AGENT is not set; network downloads are blocked. "
+            "Set SEC_USER_AGENT with a name and contact email."
         )
 
     def _curl(self, url: str, out: Path) -> None:
         if not self.declared_ua:
             raise SystemExit(
-                "SEC_USER_AGENT no está definido. La SEC exige un User-Agent con "
-                "contacto. Define uno antes de descargar:\n"
-                "  export SEC_USER_AGENT='Tu Nombre tu@correo.com'\n"
-                "Mientras tanto puedes usar las cachés locales con --offline."
+                "SEC_USER_AGENT is not set. The SEC requires a User-Agent with "
+                "contact information. Set one before downloading:\n"
+                "  export SEC_USER_AGENT='Your Name your@email.com'\n"
+                "You can keep using local caches with --offline."
             )
         cmd = [
             "curl",
@@ -73,7 +73,7 @@ class SecClient:
         result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode != 0:
             out.unlink(missing_ok=True)
-            raise SystemExit(f"Error descargando {url}: {result.stderr.strip()}")
+            raise SystemExit(f"Error downloading {url}: {result.stderr.strip()}")
 
     def get(self, url: str, cache: Path, refresh: bool = False) -> bytes:
         if cache.exists() and not refresh:
@@ -138,7 +138,7 @@ class SecClient:
         ]
         if not files:
             raise SystemExit(
-                f"No se encontró la instancia XBRL de {company.ticker} {label} ({accession})"
+                f"XBRL instance not found for {company.ticker} {label} ({accession})"
             )
         return self.get(
             f"{base}/{files[0]}",

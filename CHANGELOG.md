@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 — 2026-12-10
+
+- Translated all dashboards, the landing page, README, configuration labels,
+  validation messages and CLI errors to English.
+- Removed the NVDA Spanish-to-English translation layer; the renderer is now
+  written directly in English.
+- Regenerated all normalized JSON files and self-contained dashboards.
+
 ## 0.9.1 — 2026-12-10
 
 Audit remediation.

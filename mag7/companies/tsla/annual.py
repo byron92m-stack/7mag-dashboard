@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Descarga y normaliza los datos XBRL anuales de Tesla, Inc. (TSLA).
+"""Download and normalize annual XBRL data for Tesla, Inc. (TSLA).
 
-Fuentes:
+Sources:
   - companyfacts: https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json
   - submissions:  https://data.sec.gov/submissions/CIK0001318605.json
-  - instancias XBRL de los 10-K (para ingresos por producto)
+  - 10-K XBRL instances (segment/product revenue)
 
-Salida:
-  data/tsla_fy.json  (5 años fiscales normalizados, en USD)
+Output:
+  data/tsla_fy.json  (five normalized fiscal years, in USD)
 
-Uso:
+Usage:
   python -m mag7 fetch TSLA --annual-only
   python -m mag7 fetch TSLA --annual-only --refresh
   python -m mag7 fetch TSLA --annual-only --offline
@@ -63,7 +63,7 @@ def fiscal_ends(facts: dict) -> list[str]:
             instants[end] = entry
     ends = sorted(instants)
     if len(ends) < 5:
-        raise SystemExit(f"Solo se encontraron {len(ends)} cierres fiscales; se necesitan 5.")
+        raise SystemExit(f"Only {len(ends)} fiscal closes found; 5 are required.")
     return ends[-5:]
 
 
@@ -130,7 +130,7 @@ def get_instance(accession: str, label: str, refresh: bool) -> bytes:
         if item["name"].endswith("_htm.xml")
     ]
     if not files:
-        raise SystemExit(f"No se encontró la instancia 10-K {label} ({accession})")
+        raise SystemExit(f"10-K instance not found: {label} ({accession})")
     return http_get(
         f"{base}/{files[0]}", DATA_DIR / f"10k_{label}.xml", refresh, binary=True
     )
@@ -197,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     if warning:
         log(f"⚠️  {warning}\n")
 
-    log("Descargando companyfacts y submissions…")
+    log("Downloading companyfacts and submissions…")
     companyfacts = json.loads(
         http_get(COMPANYFACTS_URL, DATA_DIR / "companyfacts.json", args.refresh)
     )
@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     years = [fiscal_year_label(end, COMPANY.fiscal_year_end_month) for end in ends]
     log(f"Cierres fiscales: {', '.join(years)}")
 
-    # ---------- Estado de resultados ----------
+    # ---------- Income statement ----------
     revenue = build_series(
         gaap,
         [
@@ -365,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         gaap, ["OtherLiabilitiesNoncurrent"], ends, False
     )
     total_liabilities = build_series(gaap, ["Liabilities"], ends, False)
-    # Incluye redeemable NCI, NCI y patrimonio de accionistas.
+    # Includes redeemable NCI, NCI and shareholders' equity.
     equity = [
         (a - l) if a is not None and l is not None else None
         for a, l in zip(total_assets, total_liabilities)
@@ -391,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
         for c, sti, td in zip(cash, short_term_investments, total_debt)
     ]
 
-    # ---------- Flujo de efectivo ----------
+    # ---------- Cash flow ----------
     cfo = build_series(
         gaap, ["NetCashProvidedByUsedInOperatingActivities"], ends, True
     )
@@ -427,13 +427,13 @@ def main(argv: list[str] | None = None) -> int:
         (o - c) if o is not None and c is not None else None
         for o, c in zip(cfo, capex)
     ]
-    # Efecto cambiario implícito: el estado de flujos incluye una línea de FX.
+    # Implied FX effect: the cash flow statement includes an FX line.
     fx_effect = [
         (ch - ((o or 0) + (i or 0) + (f or 0))) if ch is not None else None
         for o, i, f, ch in zip(cfo, cfi, cff, change_in_cash)
     ]
 
-    # ---------- Acciones y capitalización ----------
+    # ---------- Shares and market cap ----------
     shares = build_series(
         gaap,
         ["CommonStockSharesOutstanding", "EntityCommonStockSharesOutstanding"],
@@ -473,14 +473,14 @@ def main(argv: list[str] | None = None) -> int:
         "CSV" if market_cap_csv else "EntityPublicFloat (SEC, fiscal Q2 end)"
     )
 
-    # ---------- Segmentos por producto ----------
-    log("Descargando instancias 10-K para segmentos…")
+    # ---------- Segments by product ----------
+    log("Downloading 10-K instances for segments…")
     segments = {label: [] for label in SEGMENT_MAP.values()}
     segment_warnings: list[str] = []
     for year, end in zip(years, ends):
         accession = accn_by_end.get(end)
         if not accession:
-            segment_warnings.append(f"{year}: no se encontró el 10-K ({end})")
+            segment_warnings.append(f"{year}: 10-K not found ({end})")
             for label in segments:
                 segments[label].append(None)
             continue
@@ -488,17 +488,17 @@ def main(argv: list[str] | None = None) -> int:
             xml_bytes = get_instance(accession, year, args.refresh)
             by_end = parse_segments(xml_bytes)
         except Exception as exc:
-            segment_warnings.append(f"{year}: no se pudieron leer segmentos ({exc})")
+            segment_warnings.append(f"{year}: could not read segments ({exc})")
             for label in segments:
                 segments[label].append(None)
             continue
         data = by_end.get(end)
         if not data:
-            segment_warnings.append(f"{year}: la instancia no tiene {SEGMENT_AXIS}")
+            segment_warnings.append(f"{year}: the instance has no {SEGMENT_AXIS}")
         for member, label in SEGMENT_MAP.items():
             segments[label].append((data or {}).get(member))
 
-    # Reconciliación de segmentos: Alphabet incluye hedging/other en el total.
+    # Segment reconciliation: the company includes hedging/other in the total.
     segment_sum = [
         sum(segments[label][i] or 0 for label in SEGMENT_MAP.values())
         for i in range(len(ends))
@@ -520,30 +520,30 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     check(
-        "serie completa",
+        "complete series",
         all(v is not None for v in revenue + net + total_assets + equity),
-        "5/5 años completos",
+        "5/5 years complete",
     )
     tol = 1e6
     check(
-        "activos = pasivos + patrimonio",
+        "assets = liabilities + equity",
         all(
             a is not None and l is not None and e is not None and abs(a - (l + e)) < tol
             for a, l, e in zip(total_assets, total_liabilities, equity)
         ),
-        "informativo: patrimonio derivado como activos − pasivos",
+        "informational: equity derived as assets − liabilities",
         independent=False,
     )
     check(
-        "ganancia bruta = ingresos - costo",
+        "gross profit = revenue - cost",
         all(
             g is not None and r is not None and c is not None and abs(g - (r - c)) < tol
             for g, r, c in zip(gross, revenue, cogs)
         ),
-        "tolerancia USD 1M",
+        "USD 1M tolerance",
     )
     check(
-        "activo corriente reconcilia",
+        "current assets reconcile",
         all(
             all(v is not None for v in (ca, c, sti, ar, inv, prep))
             and abs(ca - (c + sti + ar + inv + prep)) < tol
@@ -556,10 +556,10 @@ def main(argv: list[str] | None = None) -> int:
                 prepaid_other_current,
             )
         ),
-        "efectivo + inversiones + cobrar + inventario + prepagos",
+        "cash + investments + receivables + inventory + prepaids",
     )
     check(
-        "pasivo corriente reconcilia",
+        "current liabilities reconcile",
         all(
             all(v is not None for v in (cl, ap, ac, dr, dc))
             and abs(cl - (ap + ac + dr + dc)) < tol
@@ -571,10 +571,10 @@ def main(argv: list[str] | None = None) -> int:
                 debt_current,
             )
         ),
-        "proveedores + gastos + diferido + deuda corriente",
+        "payables + expenses + deferred + current debt",
     )
     check(
-        "activos no corrientes reconcilian",
+        "non-current assets reconcile",
         all(
             all(v is not None for v in (a, ca, p, ola, da, dta, on))
             and abs((a - ca) - (p + ola + da + dta + on)) < tol
@@ -588,11 +588,11 @@ def main(argv: list[str] | None = None) -> int:
                 other_noncurrent_assets,
             )
         ),
-        "PP&E + arrendamientos + digitales + impuesto diferido + otros",
+        "PP&E + leases + digital assets + deferred tax + other",
         independent=False,
     )
     check(
-        "pasivos no corrientes reconcilian",
+        "non-current liabilities reconcile",
         all(
             all(v is not None for v in (tl, cl, dn, drn, oncl))
             and abs((tl - cl) - (dn + drn + oncl)) < tol
@@ -604,11 +604,11 @@ def main(argv: list[str] | None = None) -> int:
                 other_noncurrent_liabilities,
             )
         ),
-        "deuda + ingresos diferidos + otros",
+        "debt + deferred revenue + other",
         independent=False,
     )
     check(
-        "segmentos suman ingresos",
+        "segments sum to revenue",
         all(
             r is not None
             and all(v is not None for v in values)
@@ -618,19 +618,19 @@ def main(argv: list[str] | None = None) -> int:
                 zip(*(segments[label] for label in SEGMENT_MAP.values())),
             )
         ),
-        "tolerancia USD 1M",
+        "USD 1M tolerance",
     )
     check(
-        "CFO + CFI + CFF + FX = cambio en efectivo",
+        "CFO + CFI + CFF + FX = change in cash",
         all(
             all(v is not None for v in (o, i, f, fx, ch))
             and abs((o + i + f + fx) - ch) < 5e6
             for o, i, f, fx, ch in zip(cfo, cfi, cff, fx_effect, change_in_cash)
         ),
-        "tolerancia USD 5M (incluye efecto cambiario)",
+        "USD 5M tolerance (includes FX effect)",
     )
     check(
-        "capitalización de mercado",
+        "market capitalization",
         all(v is not None and v > 0 for v in market_cap),
         market_cap_source,
     )
@@ -712,9 +712,9 @@ def main(argv: list[str] | None = None) -> int:
             "tax_rate_statutory": COMPANY.tax_rate,
         },
         "segments_note": (
-            "Tesla reporta Automotive y Energy Generation & Storage; Services "
-            "and Other se incluye dentro de Automotive. La geografía US, China "
-            "y otros países suma el ingreso consolidado."
+            "Tesla reports Automotive and Energy Generation & Storage; Services and "
+            "Other is included inside Automotive. The geographic breakdown (US, China "
+            "and other countries) sums to consolidated revenue."
         ),
         "segments": {label: values for label, values in segments.items()},
         "data_quality": {
@@ -724,8 +724,8 @@ def main(argv: list[str] | None = None) -> int:
                 "total_liabilities",
             ],
             "notes": [
-                "El patrimonio total incluye NCI rescatable y se deriva como activos − pasivos.",
-                "Las comprobaciones marcadas como no independientes no validan el filing.",
+                "Total equity includes redeemable NCI and is derived as assets − liabilities.",
+                "Checks marked as non-independent do not validate the filing.",
             ],
         },
         "filings": annual_filings(gaap, ends),

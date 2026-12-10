@@ -508,12 +508,12 @@
       {
         "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "tolerance USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
         "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerance USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
         "name": "other assets non-negative",
@@ -548,12 +548,12 @@
       {
         "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerance USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
         "name": "CFO + CFI + CFF = change in cash",
         "ok": true,
-        "detail": "tolerance USD 5M"
+        "detail": "USD 5M tolerance"
       },
       {
         "name": "market capitalization",

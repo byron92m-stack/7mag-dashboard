@@ -565,11 +565,11 @@
         "end": "2025-09-30"
       }
     },
-    "note": "Alphabet reporta Google Services, Google Cloud y Other Bets como segmentos. La desagregación por producto (Search, YouTube, Network, suscripciones) se incluye en el 10-K pero no suma el total porque Google Cloud y Other Bets quedan fuera de Google Services."
+    "note": "Alphabet reports Google Services, Google Cloud and Other Bets as segments. The product breakdown (Search, YouTube, Network, subscriptions) is included in the 10-K but does not sum to the total because Google Cloud and Other Bets sit outside Google Services."
   },
   "meta": {
     "shares_outstanding": null,
-    "note_q4_weeks": "Q1–Q3 FY2026 son los últimos 10-Q; Q4 FY2026 se reportará en el 10-K."
+    "note_q4_weeks": "Q1–Q3 FY2026 are the latest 10-Qs; Q4 FY2026 will be reported in the 10-K."
   },
   "validation": {
     "ok": true,
@@ -577,56 +577,56 @@
       {
         "name": "Balance A=L+E 2026-03-31",
         "ok": true,
-        "detail": "activos 703.9 B vs pasivos+patrimonio 703.9 B"
+        "detail": "assets 703.9 B vs liabilities+equity 703.9 B"
       },
       {
         "name": "Balance A=L+E 2026-06-30",
         "ok": true,
-        "detail": "activos 922.0 B vs pasivos+patrimonio 922.0 B"
+        "detail": "assets 922.0 B vs liabilities+equity 922.0 B"
       },
       {
         "name": "Balance A=L+E 2026-09-30",
         "ok": true,
-        "detail": "activos 1,003.3 B vs pasivos+patrimonio 1,003.3 B"
+        "detail": "assets 1,003.3 B vs liabilities+equity 1,003.3 B"
       },
       {
-        "name": "Ingresos Q1–Q3 = 9M",
+        "name": "Revenue Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 357.3 B vs 9M 357.3 B"
+        "detail": "quarterly sum 357.3 B vs 9M 357.3 B"
       },
       {
-        "name": "Ganancia neta Q1–Q3 = 9M",
+        "name": "Net income Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 201.2 B vs 9M 201.2 B"
+        "detail": "quarterly sum 201.2 B vs 9M 201.2 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_current)",
+        "name": "Segments sum to revenue (q3_fy_current)",
         "ok": true,
-        "detail": "segmentos 127.6 B vs total 127.6 B"
+        "detail": "segments 127.6 B vs total 127.6 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_prior)",
+        "name": "Segments sum to revenue (q3_fy_prior)",
         "ok": true,
-        "detail": "segmentos 102.3 B vs total 102.3 B"
+        "detail": "segments 102.3 B vs total 102.3 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_current)",
+        "name": "Segments sum to revenue (ytd_current)",
         "ok": true,
-        "detail": "segmentos 357.3 B vs total 357.3 B"
+        "detail": "segments 357.3 B vs total 357.3 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_prior)",
+        "name": "Segments sum to revenue (ytd_prior)",
         "ok": true,
-        "detail": "segmentos 289.0 B vs total 289.0 B"
+        "detail": "segments 289.0 B vs total 289.0 B"
       },
       {
-        "name": "Geografía reconcilia con ingresos Q3",
+        "name": "Geography reconciles with Q3 revenue",
         "ok": true,
-        "detail": "geografía 127.4 B vs total 127.6 B (diferencia 0.2 B)"
+        "detail": "geography 127.4 B vs total 127.6 B (difference 0.2 B)"
       }
     ],
     "warnings": [
-      "La desagregación geográfica excluye partidas de hedging/other; la tabla reconcilia con una tolerancia de 0.5%."
+      "The geographic breakdown excludes hedging/other items; the table reconciles within a 0.5% tolerance."
     ]
   }
 }

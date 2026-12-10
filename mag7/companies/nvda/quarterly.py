@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Descarga y normaliza los trimestres recientes de NVIDIA (NVDA).
+"""Download and normalize the latest quarters for NVIDIA Corporation (NVDA).
 
-El adaptador es independiente del anual: no reescribe ``data/nvda_fy.json`` y
-solo genera ``data/nvda_quarters.json`` con los últimos tres 10-Q y su
-comparativo del año anterior.
+The adapter is independent from the annual dataset: it does not rewrite
+``data/nvda_fy.json`` and only writes ``data/nvda_quarters.json``
+with the latest three 10-Qs and the prior-year comparison.
 
-Fuentes:
+Sources:
   - companyfacts: https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json
   - submissions:  https://data.sec.gov/submissions/CIK0001045810.json
-  - instancia XBRL del 10-Q más reciente (segmentos y mercado)
+  - latest 10-Q XBRL instance (segments and market)
 
-Uso:
+Usage:
   python -m mag7 fetch NVDA --quarters-only
   python -m mag7 fetch NVDA --quarters-only --refresh
   python -m mag7 fetch NVDA --quarters-only --offline
 
-La SEC exige declarar el tráfico automatizado. Configura tu contacto real:
-  export SEC_USER_AGENT="Tu Nombre tu@correo.com"
+The SEC requires a declared automated-traffic contact. Set a real contact:
+  export SEC_USER_AGENT="Your Name your@email.com"
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def log(msg: str = "") -> None:
 
 
 def http_get(url: str, cache: Path, refresh: bool = False) -> bytes:
-    """Descarga con caché a través del cliente SEC compartido."""
+    """Cached download through the shared SEC client."""
     return CLIENT.get(url, cache, refresh)
 
 
@@ -95,7 +95,7 @@ def pick(
     unit: str = "USD",
     days: tuple[int, int] = (80, 100),
 ) -> tuple[float | None, str | None]:
-    """Elige el hecho más reciente para un cierre y una duración dados."""
+    """Pick the most recent fact for a given close and duration."""
     for tag in tags:
         node = facts.get(tag, {}).get("units", {}).get(unit, [])
         candidates = [x for x in node if x.get("end") == end]
@@ -227,8 +227,8 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         False,
     )
     marketable_equity = series(facts, ["EquitySecuritiesFvNi"], ends, False)
-    # Total de "marketable securities" implícito en el balance: activo corriente
-    # menos efectivo, cuentas por cobrar, inventario y prepagos.
+    # Total "marketable securities" implied by the balance sheet: current assets
+    # less cash, receivables, inventory and prepaids.
     marketable_total = [
         derive(ca, c, a, i, p)
         for ca, c, a, i, p in zip(current_assets, cash, ar, inventory, prepaid)
@@ -313,11 +313,11 @@ def build_cashflow(
     days=(80, 100),
     quarterly: bool = True,
 ) -> dict:
-    """Construye el flujo de caja.
+    """Build the cash flow statement.
 
-    Los 10-Q de NVDA reportan el flujo de caja solo de forma acumulada (3M, 6M,
-    9M), no trimestre a trimestre. Con ``quarterly=True`` se derivan Q2 y Q3
-    restando los acumulados: Q2 = 6M − Q1, Q3 = 9M − 6M.
+    10-Qs report cash flow only cumulatively (3M, 6M,
+    9M), not quarter by quarter. With ``quarterly=True``, Q2 and Q3 are derived
+    by subtracting the cumulative figures: Q2 = 6M − Q1, Q3 = 9M − 6M.
     """
 
     def flow(tags: list[str]) -> list[float | None]:
@@ -381,7 +381,7 @@ def get_instance(accn: str, label: str, refresh: bool) -> bytes:
         if item["name"].endswith("_htm.xml")
     ]
     if not files:
-        raise SystemExit(f"No se encontró la instancia XBRL del 10-Q {accn}")
+        raise SystemExit(f"10-Q XBRL instance not found: {accn}")
     return http_get(f"{base}/{files[0]}", DATA_DIR / f"10q_{label}.xml", refresh)
 
 
@@ -425,7 +425,7 @@ def find_start(facts: list[dict], end: str, days: tuple[int, int]) -> str:
             continue
         if days[0] <= (_days(fact["start"], end) or 0) <= days[1]:
             return fact["start"]
-    raise SystemExit(f"No se encontró el inicio del periodo {end} en la instancia 10-Q")
+    raise SystemExit(f"Period start not found: {end} in the 10-Q instance")
 
 
 def seg_value(facts: list[dict], tag: str, start: str, end: str, dim: str, member: str):
@@ -497,11 +497,11 @@ def build_segments(xml_bytes: bytes, q3_end: str, prior_end: str) -> dict:
             "ytd_prior": {"start": prior_ytd_start, "end": prior_end},
         },
         "note": (
-            "En el primer trimestre de FY2027 NVIDIA cambió la presentación de "
-            "ingresos por mercado y recalculó los periodos comparables. Los "
-            "segmentos reportables ahora son Compute & Networking y Graphics; "
-            "Data Center es la suma de Hyperscale y AI Clouds, Industrial & "
-            "Enterprise, y Edge Computing es la categoría separada."
+            "In Q1 FY2027 NVIDIA changed its presentation of "
+            "revenue by market and recalculated comparable periods. The "
+            "reportable segments are now Compute & Networking and Graphics; "
+            "Data Center is the sum of Hyperscale and AI Clouds, Industrial & "
+            "Enterprise, and Edge Computing is the separate category."
         ),
     }
 
@@ -532,14 +532,14 @@ def main(argv: list[str] | None = None) -> int:
     if warning:
         log(f"⚠️  {warning}\n")
 
-    log("Descargando companyfacts y submissions…")
+    log("Downloading companyfacts and submissions…")
     companyfacts = json.loads(http_get(COMPANYFACTS_URL, DATA_DIR / "companyfacts.json", args.refresh))
     submissions = json.loads(http_get(SUBMISSIONS_URL, DATA_DIR / "submissions.json", args.refresh))
     gaap = companyfacts["facts"]["us-gaap"]
 
     rows = latest_10qs(submissions, 4)
     if len(rows) < 4:
-        raise SystemExit("No hay suficientes 10-Q para construir el comparativo anual.")
+        raise SystemExit("Not enough 10-Qs to build the annual comparison.")
     current_rows = rows[-3:]
     prior_row = min(
         rows,
@@ -555,7 +555,7 @@ def main(argv: list[str] | None = None) -> int:
     prior_end = prior_row["report"]
     labels = [quarter_label(end, COMPANY.fiscal_year_end_month) for end in ends]
 
-    log(f"Trimestres: {', '.join(f'{l} ({e})' for l, e in zip(labels, ends))}")
+    log(f"Quarters: {', '.join(f'{l} ({e})' for l, e in zip(labels, ends))}")
     log(f"Comparativo: {prior_row['report']}")
 
     income = build_income(gaap, ends)
@@ -579,7 +579,7 @@ def main(argv: list[str] | None = None) -> int:
     prior_ytd_income = build_income(gaap, [prior_end], days=(260, 290))
     prior_ytd_cashflow = build_cashflow(gaap, [prior_end], days=(260, 290), quarterly=False)
 
-    log("Descargando la instancia XBRL del 10-Q más reciente…")
+    log("Downloading the latest 10-Q XBRL instance…")
     latest = current_rows[-1]
     label = compact_quarter_label(latest["report"], COMPANY.fiscal_year_end_month)
     instance = get_instance(latest["accn"], label, args.refresh)
@@ -595,26 +595,26 @@ def main(argv: list[str] | None = None) -> int:
             check(
                 f"Balance A=L+E {end}",
                 assets is not None and liab is not None and eq is not None and abs(assets - (liab + eq)) < 1e6,
-                f"activos {money(assets)} vs pasivos+patrimonio {money((liab or 0) + (eq or 0))}",
+                f"assets {money(assets)} vs liabilities+equity {money((liab or 0) + (eq or 0))}",
             )
         )
-    # Tolerancia de USD 2 M: la SEC publica los estados en millones y la suma
-    # de trimestres puede diferir del acumulado por redondeo de 1 unidad.
+    # USD 2M tolerance: the SEC reports statements in millions and the sum
+    # of quarters may differ from the cumulative figure by one unit of rounding.
     tol = 2e6
     q_rev = sum(v for v in income["revenue"] if v is not None)
     checks.append(
         check(
-            "Ingresos Q1–Q3 = 9M",
+            "Revenue Q1–Q3 = 9M",
             ytd_income["revenue"][0] is not None and abs(q_rev - ytd_income["revenue"][0]) < tol,
-            f"suma trimestral {money(q_rev)} vs 9M {money(ytd_income['revenue'][0])}",
+            f"quarterly sum {money(q_rev)} vs 9M {money(ytd_income['revenue'][0])}",
         )
     )
     q_net = sum(v for v in income["net_income"] if v is not None)
     checks.append(
         check(
-            "Ganancia neta Q1–Q3 = 9M",
+            "Net income Q1–Q3 = 9M",
             ytd_income["net_income"][0] is not None and abs(q_net - ytd_income["net_income"][0]) < tol,
-            f"suma trimestral {money(q_net)} vs 9M {money(ytd_income['net_income'][0])}",
+            f"quarterly sum {money(q_net)} vs 9M {money(ytd_income['net_income'][0])}",
         )
     )
     totals_by_key = {
@@ -627,9 +627,9 @@ def main(argv: list[str] | None = None) -> int:
         seg_total = sum(v for v in segments["reportable"]["revenue"][key] if v is not None)
         checks.append(
             check(
-                f"Segmentos suman ingresos ({key})",
+                f"Segments sum to revenue ({key})",
                 total is not None and abs(seg_total - total) < tol,
-                f"segmentos {money(seg_total)} vs total {money(total)}",
+                f"segments {money(seg_total)} vs total {money(total)}",
             )
         )
     mkt = segments["market_platform"]["revenue"]["q3_fy_current"]
@@ -641,30 +641,30 @@ def main(argv: list[str] | None = None) -> int:
             f"Data Center {money(mkt[0])} vs Hyperscale+ACIE {money((mkt[1] or 0) + (mkt[2] or 0))}",
         )
     )
-    mkt_total = sum(v for v in mkt if v is not None) - (mkt[0] or 0)  # evitar doble conteo de Data Center
+    mkt_total = sum(v for v in mkt if v is not None) - (mkt[0] or 0)  # avoid double counting Data Center
     checks.append(
         check(
-            "Mercado (sin doble conteo) = ingresos Q3",
+            "Market (no double counting) = Q3 revenue",
             income["revenue"][-1] is not None and abs(mkt_total - income["revenue"][-1]) < tol,
-            f"mercado {money(mkt_total)} vs total {money(income['revenue'][-1])}",
+            f"market {money(mkt_total)} vs total {money(income['revenue'][-1])}",
         )
     )
     geo_total = sum(v for v in segments["geography"]["revenue"]["q3_fy_current"] if v is not None)
     checks.append(
         check(
-            "Geografía suma ingresos Q3",
+            "Geography sums to Q3 revenue",
             income["revenue"][-1] is not None and abs(geo_total - income["revenue"][-1]) < tol,
-            f"geografía {money(geo_total)} vs total {money(income['revenue'][-1])}",
+            f"geography {money(geo_total)} vs total {money(income['revenue'][-1])}",
         )
     )
 
     warnings = []
     if prior_end != (date.fromisoformat(ends[-1]) - timedelta(days=364)).isoformat():
         warnings.append(
-            f"El comparativo anual usa {prior_end}, que no cae exactamente 364 días antes de {ends[-1]}."
+            f"The annual comparison uses {prior_end}which is not exactly 364 days before {ends[-1]}."
         )
     if any(c["ok"] is False for c in checks):
-        warnings.append("Una o más validaciones fallaron; revisa los checks antes de publicar.")
+        warnings.append("One or more validations failed; review the checks before publishing.")
 
     output = {
         "company": companyfacts.get("entityName", "NVIDIA CORP"),
@@ -714,7 +714,7 @@ def main(argv: list[str] | None = None) -> int:
         "segments": segments,
         "meta": {
             "shares_outstanding": None,
-            "note_q4_weeks": "El cuarto trimestre de FY2027 será de 14 semanas (año fiscal de 53 semanas).",
+            "note_q4_weeks": "Q4 FY2027 will be a 14-week quarter (53-week fiscal year).",
         },
         "validation": {
             "ok": all(c["ok"] for c in checks),
@@ -723,7 +723,7 @@ def main(argv: list[str] | None = None) -> int:
         },
     }
 
-    # Shares outstanding (dei) para valoración y market cap.
+    # Shares outstanding (dei) for valuation and market cap.
     dei = companyfacts.get("facts", {}).get("dei", {})
     shares = dei.get("EntityCommonStockSharesOutstanding", {}).get("units", {}).get("shares", [])
     if shares:
@@ -736,7 +736,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
 
     log("")
-    log(f"{'Trimestre':<14}{'Ingresos':>14}{'Ganancia neta':>16}{'EPS':>8}")
+    log(f"{'Quarter':<14}{'Revenue':>14}{'Net income':>16}{'EPS':>8}")
     for i, label in enumerate(labels):
         eps = income["eps_diluted"][i]
         log(
@@ -750,7 +750,7 @@ def main(argv: list[str] | None = None) -> int:
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")
-    log(f"Guardado: {out_path}")
+    log(f"Saved: {out_path}")
     return 0 if output["validation"]["ok"] else 1
 
 

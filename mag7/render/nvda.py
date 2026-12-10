@@ -18,7 +18,6 @@ import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs
 from plotly.subplots import make_subplots
 
-from translations import translate, translate_obj
 from mag7 import paths
 from mag7.analytics.metrics import (
     cagr,
@@ -64,7 +63,7 @@ def build_dashboard(
 
 
 
-    # ---------- Datos base ----------
+    # ---------- Base data ----------
     revenue = arr("income", "revenue")
     cogs = arr("income", "cost_of_revenue")
     gross = arr("income", "gross_profit")
@@ -143,7 +142,7 @@ def build_dashboard(
     }
     segments = {label: D["segments"].get(label, [None] * N) for label in SEGMENT_LABELS}
 
-    # ---------- Métricas derivadas ----------
+    # ---------- Derived metrics ----------
     ebitda = [safe_add(e, d) for e, d in zip(ebit, da)]
     total_debt = [safe_add(a, b) for a, b in zip(debt_cur, debt_ncur)]
     cash_sec = [safe_add(c, m) for c, m in zip(cash, mkt_cur)]
@@ -427,9 +426,9 @@ def build_dashboard(
     reverse_g = solve_terminal_growth(current_price, 0.138) if current_price else None
     reverse_wacc = solve_wacc(current_price, 0.03) if current_price else None
 
-    # ---------- Proyección FY2027 ----------
-    # Base actualizada: 9M FY2027 reales + Q4 FY2027 estimado (+5% QoQ). Si no
-    # existe data/nvda_quarters.json, se conserva el escenario anual anterior.
+    # ---------- Forecast FY2027 ----------
+    # Updated base: 9M FY2027 actuals + estimated Q4 FY2027 (+5% QoQ). If
+    # data/nvda_quarters.json is missing, the previous annual scenario is kept.
     G_REV = 0.18
     GM_TARGET = 0.715
     OPEX_GROWTH = 0.18
@@ -483,12 +482,12 @@ def build_dashboard(
         PROJ_HEADING = "FY2027E — 9M Actual + Q4E"
         PROJ_TAB = "🔮 FY2027E Base"
         PROJ_ASSUMPTIONS = f"""
-    <li>Base: 9M FY2027 actual + Q4 estimado (+5.0% QoQ).</li>
-    <li>Margen bruto Q4 {fmt_pct(Q4_GM * 100)}; opex {fmt_pct(Q4_OPEX_RATIO * 100)} de los ingresos.</li>
-    <li>Capex y flujo de caja anclados al run-rate de 9M FY2027.</li>
-    <li>Gastos financieros {fmt_b(INTEREST_27)}; tasa impositiva {fmt_pct(TAX * 100)}.</li>
-    <li>Dividendos {fmt_b(DIV_27)}; recompras {fmt_b(BUYBACK_27)}.</li>
-    <li>Deuda {fmt_b(debt27)} al cierre Q3 FY2027; caja neta {fmt_b(net_cash27)}.</li>
+    <li>Base: 9M FY2027 actual + Q4 estimate (+5.0% QoQ).</li>
+    <li>Q4 gross margin {fmt_pct(Q4_GM * 100)}; opex {fmt_pct(Q4_OPEX_RATIO * 100)} of revenue.</li>
+    <li>Capex and cash flow anchored to the 9M FY2027 run-rate.</li>
+    <li>Interest expense {fmt_b(INTEREST_27)}; tax rate {fmt_pct(TAX * 100)}.</li>
+    <li>Dividends {fmt_b(DIV_27)}; buybacks {fmt_b(BUYBACK_27)}.</li>
+    <li>Debt {fmt_b(debt27)} at Q3 FY2027 close; net cash {fmt_b(net_cash27)}.</li>
     """
         SENS_SCENARIOS = [
             ("Q4 growth -5 pp", Q4_QOQ - 0.05, Q4_GM),
@@ -528,9 +527,9 @@ def build_dashboard(
         icr27 = safe_div(ebit27, INTEREST_27)
         net_cash27 = cash27 + mkt_cur[-1] - debt27
         PROJ_LABEL = "FY2027P"
-        PROJ_TITLE = "10. Proyección FY2027 — Escenario Base"
+        PROJ_TITLE = "10. FY2027 Forecast — Base Case"
         PROJ_NOTE = "+18.0% anual"
-        PROJ_GM_NOTE = "Margen bruto 71.5%"
+        PROJ_GM_NOTE = "Gross margin 71.5%"
         PROJ_DEBT_NOTE = "—"
         PROJ_HEADING = "FY2027P — Base Case"
         PROJ_TAB = "🔮 FY2027P Base"
@@ -559,7 +558,7 @@ def build_dashboard(
             return r, e, n
 
 
-    # ---------- Gráficos ----------
+    # ---------- Charts ----------
     def base_layout(title: str, height: int = 380):
         return dict(
             title=dict(text=title, font=dict(size=15, color=NV_DARK)),
@@ -573,34 +572,34 @@ def build_dashboard(
 
     figs = {}
 
-    # 1. Ingresos vs Ganancia Neta
+    # 1. Revenue vs Net Income
     f = make_subplots(specs=[[{"secondary_y": True}]])
     f.add_trace(
-        go.Bar(x=YEARS, y=[v / 1e9 for v in revenue], name="Ingresos", marker_color=NV_GREEN),
+        go.Bar(x=YEARS, y=[v / 1e9 for v in revenue], name="Revenue", marker_color=NV_GREEN),
         secondary_y=False,
     )
     f.add_trace(
         go.Scatter(
             x=YEARS,
             y=[v / 1e9 for v in net],
-            name="Ganancia neta",
+            name="Net income",
             mode="lines+markers",
             line=dict(color=NV_RED, width=3),
         ),
         secondary_y=True,
     )
-    f.update_layout(**base_layout("1. Ingresos vs Ganancia Neta (USD B)"))
-    f.update_yaxes(title_text="Ingresos (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
-    f.update_yaxes(title_text="Ganancia neta (USD B)", secondary_y=True, tickprefix="$", ticksuffix="B")
+    f.update_layout(**base_layout("1. Revenue vs Net Income (USD B)"))
+    f.update_yaxes(title_text="Revenue (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
+    f.update_yaxes(title_text="Net income (USD B)", secondary_y=True, tickprefix="$", ticksuffix="B")
     figs["chart1"] = f
 
-    # 2. Márgenes
+    # 2. Margins
     f = go.Figure()
     for name, series, color in [
-        ("Margen bruto", gross_margin, NV_GREEN),
-        ("Margen operativo", op_margin, NV_BLUE),
-        ("Margen EBITDA", ebitda_margin, NV_ORANGE),
-        ("Margen neto", net_margin, NV_RED),
+        ("Gross margin", gross_margin, NV_GREEN),
+        ("Operating margin", op_margin, NV_BLUE),
+        ("EBITDA margin", ebitda_margin, NV_ORANGE),
+        ("Net margin", net_margin, NV_RED),
     ]:
         f.add_trace(
             go.Scatter(
@@ -611,17 +610,17 @@ def build_dashboard(
                 line=dict(width=3, color=color),
             )
         )
-    f.update_layout(**base_layout("2. Evolución de Márgenes (%)"), yaxis_title="%")
+    f.update_layout(**base_layout("2. Margin Trend (%)"), yaxis_title="%")
     f.update_yaxes(ticksuffix="%")
     figs["chart2"] = f
 
-    # 3. Deuda vs Patrimonio vs Caja
+    # 3. Debt vs Equity vs Cash
     f = go.Figure()
     f.add_trace(
         go.Bar(
             x=YEARS,
             y=[v / 1e9 for v in total_debt],
-            name="Deuda financiera",
+            name="Financial debt",
             marker_color=NV_RED,
         )
     )
@@ -629,7 +628,7 @@ def build_dashboard(
         go.Bar(
             x=YEARS,
             y=[v / 1e9 for v in equity],
-            name="Patrimonio",
+            name="Equity",
             marker_color=NV_GREEN,
         )
     )
@@ -637,15 +636,15 @@ def build_dashboard(
         go.Bar(
             x=YEARS,
             y=[v / 1e9 for v in cash_sec],
-            name="Caja + inversiones",
+            name="Cash + securities",
             marker_color=NV_BLUE,
         )
     )
-    f.update_layout(**base_layout("3. Deuda vs Patrimonio vs Caja (USD B)"), barmode="group")
+    f.update_layout(**base_layout("3. Debt vs Equity vs Cash (USD B)"), barmode="group")
     f.update_yaxes(title_text="USD B", tickprefix="$", ticksuffix="B")
     figs["chart3"] = f
 
-    # 4. EVA y ROIC vs WACC
+    # 4. EVA and ROIC vs WACC
     f = make_subplots(specs=[[{"secondary_y": True}]])
     f.add_trace(
         go.Bar(
@@ -677,7 +676,7 @@ def build_dashboard(
         secondary_y=True,
     )
     f.add_hline(y=0, line_dash="dot", line_color="#777")
-    f.update_layout(**base_layout("4. EVA y ROIC vs WACC"))
+    f.update_layout(**base_layout("4. EVA and ROIC vs WACC"))
     f.update_yaxes(title_text="EVA (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
     f.update_yaxes(title_text="%", secondary_y=True, ticksuffix="%")
     max_roic = max((v for v in roic if v is not None), default=0)
@@ -688,9 +687,9 @@ def build_dashboard(
     # 5. Liquidez
     f = go.Figure()
     for name, series, color in [
-        ("Razón corriente", current_ratio, NV_GREEN),
-        ("Prueba ácida", quick_ratio, NV_BLUE),
-        ("Prueba defensiva", cash_ratio, NV_ORANGE),
+        ("Current ratio", current_ratio, NV_GREEN),
+        ("Quick ratio", quick_ratio, NV_BLUE),
+        ("Cash ratio", cash_ratio, NV_ORANGE),
     ]:
         f.add_trace(
             go.Scatter(
@@ -701,9 +700,9 @@ def build_dashboard(
                 line=dict(width=3, color=color),
             )
         )
-    f.add_hline(y=1.5, line_dash="dash", line_color=NV_GREEN, annotation_text="RC 1.5x")
-    f.add_hline(y=1.0, line_dash="dash", line_color=NV_ORANGE, annotation_text="Ácida 1.0x")
-    f.update_layout(**base_layout("5. Ratios de Liquidez"), yaxis_title="veces")
+    f.add_hline(y=1.5, line_dash="dash", line_color=NV_GREEN, annotation_text="Current 1.5x")
+    f.add_hline(y=1.0, line_dash="dash", line_color=NV_ORANGE, annotation_text="Quick 1.0x")
+    f.update_layout(**base_layout("5. Liquidity Ratios"), yaxis_title="x")
     f.update_yaxes(ticksuffix="x")
     figs["chart5"] = f
 
@@ -713,7 +712,7 @@ def build_dashboard(
         go.Scatter(
             x=YEARS,
             y=liab_assets,
-            name="Pasivos / Activos",
+            name="Liabilities / Assets",
             mode="lines+markers",
             line=dict(width=3, color=NV_RED),
         ),
@@ -723,45 +722,45 @@ def build_dashboard(
         go.Scatter(
             x=YEARS,
             y=debt_ebitda,
-            name="Deuda / EBITDA",
+            name="Debt / EBITDA",
             mode="lines+markers",
             line=dict(width=3, color=NV_ORANGE, dash="dot"),
         ),
         secondary_y=True,
     )
-    f.add_hline(y=60, line_dash="dash", line_color=NV_GREEN, annotation_text="Referencia 60%")
-    f.update_layout(**base_layout("6. Solvencia y Endeudamiento"))
-    f.update_yaxes(title_text="Pasivos / Activos (%)", secondary_y=False, ticksuffix="%")
-    f.update_yaxes(title_text="Deuda / EBITDA (x)", secondary_y=True, ticksuffix="x")
+    f.add_hline(y=60, line_dash="dash", line_color=NV_GREEN, annotation_text="Reference 60%")
+    f.update_layout(**base_layout("6. Solvency and Leverage"))
+    f.update_yaxes(title_text="Liabilities / Assets (%)", secondary_y=False, ticksuffix="%")
+    f.update_yaxes(title_text="Debt / EBITDA (x)", secondary_y=True, ticksuffix="x")
     figs["chart6"] = f
 
     # 7. ROA y ROE
     f = go.Figure()
     f.add_trace(go.Bar(x=YEARS, y=roa, name="ROA", marker_color=NV_BLUE))
     f.add_trace(go.Bar(x=YEARS, y=roe, name="ROE", marker_color=NV_GREEN))
-    f.update_layout(**base_layout("7. ROA y ROE (%)"), barmode="group")
+    f.update_layout(**base_layout("7. ROA and ROE (%)"), barmode="group")
     f.update_yaxes(title_text="%", ticksuffix="%")
     figs["chart7"] = f
 
-    # 8. Ciclo de conversión de efectivo
+    # 8. Cash conversion cycle
     f = go.Figure()
-    f.add_trace(go.Bar(x=YEARS, y=dio, name="DIO (días)", marker_color=NV_BLUE))
-    f.add_trace(go.Bar(x=YEARS, y=dso, name="DSO (días)", marker_color=NV_ORANGE))
-    f.add_trace(go.Bar(x=YEARS, y=dpo, name="DPO (días)", marker_color=NV_GREEN))
+    f.add_trace(go.Bar(x=YEARS, y=dio, name="DIO (days)", marker_color=NV_BLUE))
+    f.add_trace(go.Bar(x=YEARS, y=dso, name="DSO (days)", marker_color=NV_ORANGE))
+    f.add_trace(go.Bar(x=YEARS, y=dpo, name="DPO (days)", marker_color=NV_GREEN))
     f.add_trace(
         go.Scatter(
             x=YEARS,
             y=ccc,
-            name="CCE (días)",
+            name="CCC (days)",
             mode="lines+markers",
             line=dict(color=NV_RED, width=3),
         )
     )
-    f.update_layout(**base_layout("8. Ciclo de Conversión de Efectivo"), barmode="group")
-    f.update_yaxes(title_text="días")
+    f.update_layout(**base_layout("8. Cash Conversion Cycle"), barmode="group")
+    f.update_yaxes(title_text="days")
     figs["chart8"] = f
 
-    # 9. Flujo de efectivo
+    # 9. Cash flow
     f = go.Figure()
     f.add_trace(go.Bar(x=YEARS, y=[v / 1e9 for v in cfo], name="FCO", marker_color=NV_GREEN))
     f.add_trace(go.Bar(x=YEARS, y=[v / 1e9 for v in cfi], name="FCI", marker_color=NV_ORANGE))
@@ -770,31 +769,31 @@ def build_dashboard(
         go.Scatter(
             x=YEARS,
             y=[v / 1e9 for v in fcf],
-            name="FCF libre",
+            name="Free cash flow",
             mode="lines+markers",
             line=dict(color=NV_RED, width=3),
         )
     )
     f.add_hline(y=0, line_dash="dot", line_color="#777")
-    f.update_layout(**base_layout("9. Flujo de Efectivo y FCF (USD B)"), barmode="group")
+    f.update_layout(**base_layout("9. Cash Flow and FCF (USD B)"), barmode="group")
     f.update_yaxes(title_text="USD B", tickprefix="$", ticksuffix="B")
     figs["chart9"] = f
 
-    # 10. Proyección FY2027
+    # 10. Forecast FY2027
     proj_years = [YEARS[-1], PROJ_LABEL]
     f = make_subplots(
         rows=2,
         cols=1,
         shared_xaxes=True,
         vertical_spacing=0.14,
-        subplot_titles=("Ingresos y EBITDA (USD B)", "Deuda e ICR"),
+        subplot_titles=("Revenue and EBITDA (USD B)", "Debt and ICR"),
         specs=[[{"secondary_y": False}], [{"secondary_y": True}]],
     )
     f.add_trace(
         go.Bar(
             x=proj_years,
             y=[revenue[-1] / 1e9, rev27 / 1e9],
-            name="Ingresos",
+            name="Revenue",
             marker_color=NV_GREEN,
         ),
         row=1,
@@ -814,7 +813,7 @@ def build_dashboard(
         go.Bar(
             x=proj_years,
             y=[total_debt[-1] / 1e9, debt27 / 1e9],
-            name="Deuda",
+            name="Debt",
             marker_color=NV_RED,
         ),
         row=2,
@@ -834,11 +833,11 @@ def build_dashboard(
     )
     f.update_layout(**base_layout(PROJ_TITLE, height=520))
     f.update_yaxes(title_text="USD B", row=1, col=1, tickprefix="$", ticksuffix="B")
-    f.update_yaxes(title_text="Deuda (USD B)", row=2, col=1, tickprefix="$", ticksuffix="B")
+    f.update_yaxes(title_text="Debt (USD B)", row=2, col=1, tickprefix="$", ticksuffix="B")
     f.update_yaxes(title_text="ICR (x)", row=2, col=1, secondary_y=True, ticksuffix="x")
     figs["chart10"] = f
 
-    # 11. Segmentos
+    # 11. Segments
     f = make_subplots(specs=[[{"secondary_y": True}]])
     for label in SEGMENT_LABELS:
         f.add_trace(
@@ -854,14 +853,14 @@ def build_dashboard(
         go.Scatter(
             x=YEARS,
             y=dc_share,
-            name="Data Center (% del total)",
+            name="Data Center (% of total)",
             mode="lines+markers",
             line=dict(color="#1a1a1a", width=3, dash="dot"),
         ),
         secondary_y=True,
     )
-    f.update_layout(**base_layout("11. Ingresos por Mercado (USD B)"), barmode="stack")
-    f.update_yaxes(title_text="Ingresos (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
+    f.update_layout(**base_layout("11. Revenue by Market (USD B)"), barmode="stack")
+    f.update_yaxes(title_text="Revenue (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
     f.update_yaxes(title_text="Data Center (%)", secondary_y=True, ticksuffix="%")
     figs["chart11"] = f
 
@@ -908,7 +907,7 @@ def build_dashboard(
     figs["chart12"] = f
 
     # ---------- Tablas ----------
-    def tabla(headers, rows, table_id):
+    def table(headers, rows, table_id):
         th = "".join(f"<th>{h}</th>" for h in headers)
         trs = "".join(
             "<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows
@@ -919,51 +918,51 @@ def build_dashboard(
         )
 
 
-    er_headers = ["Concepto", *YEARS]
+    er_headers = ["Item", *YEARS]
     er_rows = [
-        ["Ingresos", *[fmt_m(v) for v in revenue]],
-        ["Costo de ventas", *[fmt_m(v, paren=True) for v in cogs]],
-        ["Ganancia bruta", *[fmt_m(v) for v in gross]],
-        ["I+D", *[fmt_m(v, paren=True) for v in rd]],
+        ["Revenue", *[fmt_m(v) for v in revenue]],
+        ["Cost of revenue", *[fmt_m(v, paren=True) for v in cogs]],
+        ["Gross profit", *[fmt_m(v) for v in gross]],
+        ["R&D", *[fmt_m(v, paren=True) for v in rd]],
         ["SG&A", *[fmt_m(v, paren=True) for v in sga]],
-        ["Gastos operativos totales", *[fmt_m(v, paren=True) for v in opex]],
+        ["Total operating expenses", *[fmt_m(v, paren=True) for v in opex]],
         ["EBIT", *[fmt_m(v) for v in ebit]],
-        ["Otros ingresos/(gastos)", *[fmt_m(v) for v in nonop]],
-        ["Gastos financieros", *[fmt_m(v, paren=True) for v in interest]],
-        ["Ganancia antes de impuestos", *[fmt_m(v) for v in pretax]],
-        ["Impuesto a la renta", *[fmt_m(v, paren=True) for v in tax]],
-        ["Ganancia neta", *[fmt_m(v) for v in net]],
-        ["EPS diluido (USD)", *[fmt_eps(v) for v in eps]],
+        ["Other income/(expense)", *[fmt_m(v) for v in nonop]],
+        ["Interest expense", *[fmt_m(v, paren=True) for v in interest]],
+        ["Pre-tax income", *[fmt_m(v) for v in pretax]],
+        ["Income tax", *[fmt_m(v, paren=True) for v in tax]],
+        ["Net income", *[fmt_m(v) for v in net]],
+        ["Diluted EPS (USD)", *[fmt_eps(v) for v in eps]],
     ]
-    tabla_er = tabla(er_headers, er_rows, "tabla-er")
+    table_er = table(er_headers, er_rows, "table-er")
 
-    bg_headers = ["Concepto", *YEARS]
+    bg_headers = ["Item", *YEARS]
     bg_rows = [
-        ["Efectivo y equivalentes", *[fmt_m(v) for v in cash]],
-        ["Inversiones corrientes", *[fmt_m(v) for v in mkt_cur]],
-        ["Cuentas por cobrar", *[fmt_m(v) for v in ar]],
-        ["Inventarios", *[fmt_m(v) for v in inventory]],
-        ["Otros activos corrientes", *[fmt_m(v) for v in other_ca]],
-        ["Total activo corriente", *[fmt_m(v) for v in current_assets]],
-        ["PP&E neto", *[fmt_m(v) for v in ppe]],
+        ["Cash and equivalents", *[fmt_m(v) for v in cash]],
+        ["Marketable securities", *[fmt_m(v) for v in mkt_cur]],
+        ["Accounts receivable", *[fmt_m(v) for v in ar]],
+        ["Inventories", *[fmt_m(v) for v in inventory]],
+        ["Other current assets", *[fmt_m(v) for v in other_ca]],
+        ["Total current assets", *[fmt_m(v) for v in current_assets]],
+        ["Net PP&E", *[fmt_m(v) for v in ppe]],
         ["Goodwill", *[fmt_m(v) for v in goodwill]],
         ["Intangibles", *[fmt_m(v) for v in intangibles]],
-        ["Otros activos no corrientes", *[fmt_m(v) for v in other_nca]],
-        ["TOTAL ACTIVOS", *[fmt_m(v) for v in total_assets]],
-        ["Cuentas por pagar", *[fmt_m(v) for v in ap]],
-        ["Gastos acumulados", *[fmt_m(v) for v in accrued]],
-        ["Deuda corriente", *[fmt_m(v) for v in debt_cur]],
-        ["Otros pasivos corrientes", *[fmt_m(v) for v in other_cl]],
-        ["Total pasivo corriente", *[fmt_m(v) for v in current_liabilities]],
-        ["Deuda no corriente", *[fmt_m(v) for v in debt_ncur]],
-        ["Otros pasivos no corrientes", *[fmt_m(v) for v in other_ncl]],
-        ["TOTAL PASIVOS", *[fmt_m(v) for v in total_liabilities]],
-        ["PATRIMONIO", *[fmt_m(v) for v in equity]],
-        ["Utilidades retenidas", *[fmt_m(v) for v in retained]],
-        ["Deuda total", *[fmt_m(v) for v in total_debt]],
-        ["Caja neta (caja + inversiones - deuda)", *[fmt_m(v) for v in net_cash]],
+        ["Other non-current assets", *[fmt_m(v) for v in other_nca]],
+        ["TOTAL ASSETS", *[fmt_m(v) for v in total_assets]],
+        ["Accounts payable", *[fmt_m(v) for v in ap]],
+        ["Accrued liabilities", *[fmt_m(v) for v in accrued]],
+        ["Current debt", *[fmt_m(v) for v in debt_cur]],
+        ["Other current liabilities", *[fmt_m(v) for v in other_cl]],
+        ["Total current liabilities", *[fmt_m(v) for v in current_liabilities]],
+        ["Non-current debt", *[fmt_m(v) for v in debt_ncur]],
+        ["Other non-current liabilities", *[fmt_m(v) for v in other_ncl]],
+        ["TOTAL LIABILITIES", *[fmt_m(v) for v in total_liabilities]],
+        ["SHAREHOLDERS' EQUITY", *[fmt_m(v) for v in equity]],
+        ["Retained earnings", *[fmt_m(v) for v in retained]],
+        ["Total debt", *[fmt_m(v) for v in total_debt]],
+        ["Net cash (cash + securities - debt)", *[fmt_m(v) for v in net_cash]],
     ]
-    tabla_bg = tabla(bg_headers, bg_rows, "tabla-bg")
+    table_bg = table(bg_headers, bg_rows, "table-bg")
 
 
     def component_check(a, b):
@@ -988,7 +987,7 @@ def build_dashboard(
         ["Treatment", *[TREATMENT_LABELS.get(t, "—") for t in component_treatment]],
         ["Check", *[component_check(a, b) for a, b in zip(component_sum, other_nca)]],
     ]
-    tabla_comp = tabla(["Item", *YEARS], comp_rows, "tabla-comp")
+    table_comp = table(["Item", *YEARS], comp_rows, "table-comp")
 
     liab_comp_rows = [
         ["Non-current debt", *[fmt_m(v) for v in debt_ncur]],
@@ -1004,69 +1003,69 @@ def build_dashboard(
             ],
         ],
     ]
-    tabla_liab_comp = tabla(["Item", *YEARS], liab_comp_rows, "tabla-liab-comp")
+    table_liab_comp = table(["Item", *YEARS], liab_comp_rows, "table-liab-comp")
 
-    fl_headers = ["Concepto", *YEARS]
+    fl_headers = ["Item", *YEARS]
     fl_rows = [
-        ["Flujo de caja operativo (CFO)", *[fmt_m(v) for v in cfo]],
+        ["Operating cash flow (CFO)", *[fmt_m(v) for v in cfo]],
         ["CAPEX", *[fmt_m(v, paren=True) for v in capex]],
-        ["Flujo de caja libre (FCF)", *[fmt_m(v) for v in fcf]],
-        ["Flujo de inversión (CFI)", *[fmt_m(v) for v in cfi]],
-        ["Flujo de financiamiento (CFF)", *[fmt_m(v) for v in cff]],
-        ["Dividendos", *[fmt_m(v, paren=True) for v in dividends]],
-        ["Recompras de acciones", *[fmt_m(v, paren=True) for v in buybacks]],
-        ["Depreciación y amortización", *[fmt_m(v) for v in da]],
+        ["Free cash flow (FCF)", *[fmt_m(v) for v in fcf]],
+        ["Investing cash flow (CFI)", *[fmt_m(v) for v in cfi]],
+        ["Financing cash flow (CFF)", *[fmt_m(v) for v in cff]],
+        ["Dividends", *[fmt_m(v, paren=True) for v in dividends]],
+        ["Share repurchases", *[fmt_m(v, paren=True) for v in buybacks]],
+        ["Depreciation and amortization", *[fmt_m(v) for v in da]],
         ["Stock-based compensation", *[fmt_m(v) for v in sbc]],
     ]
-    tabla_fl = tabla(fl_headers, fl_rows, "tabla-fl")
+    table_fl = table(fl_headers, fl_rows, "table-fl")
 
-    ratio_headers = ["Ratio", *YEARS, "Referencia"]
+    ratio_headers = ["Ratio", *YEARS, "Reference"]
     liq_rows = [
-        ["Razón corriente", *[fmt_x(v) for v in current_ratio], "≥1.5x"],
-        ["Prueba ácida", *[fmt_x(v) for v in quick_ratio], "≥1.0x"],
-        ["Prueba defensiva", *[fmt_x(v) for v in cash_ratio], "≥0.3x"],
-        ["Capital de trabajo (USD M)", *[fmt_m(v) for v in working_capital], "Positivo"],
-        ["Capital de trabajo / ventas", *[fmt_pct(v) for v in wc_sales], "—"],
+        ["Current ratio", *[fmt_x(v) for v in current_ratio], "≥1.5x"],
+        ["Quick ratio", *[fmt_x(v) for v in quick_ratio], "≥1.0x"],
+        ["Cash ratio", *[fmt_x(v) for v in cash_ratio], "≥0.3x"],
+        ["Working capital (USD M)", *[fmt_m(v) for v in working_capital], "Positivo"],
+        ["Working capital / revenue", *[fmt_pct(v) for v in wc_sales], "—"],
     ]
-    tabla_liq = tabla(ratio_headers, liq_rows, "tabla-liq")
+    table_liq = table(ratio_headers, liq_rows, "table-liq")
 
     sol_rows = [
-        ["Pasivos / Activos", *[fmt_pct(v) for v in liab_assets], "≤60%"],
-        ["Pasivos / Patrimonio", *[fmt_x(v) for v in liab_equity], "≤1.5x"],
-        ["Activos / Patrimonio", *[fmt_x(v) for v in assets_equity], "≤2.5x"],
-        ["Independencia financiera", *[fmt_pct(v) for v in equity_assets], "≥40%"],
-        ["Deuda / EBITDA", *[fmt_x(v) for v in debt_ebitda], "≤3.0x"],
-        ["Deuda neta / EBITDA", *[fmt_x(v) for v in net_debt_ebitda], "≤2.5x"],
-        ["Cobertura de intereses (EBIT / intereses)", *[fmt_x(v) for v in icr], "≥5.0x"],
+        ["Liabilities / Assets", *[fmt_pct(v) for v in liab_assets], "≤60%"],
+        ["Liabilities / Equity", *[fmt_x(v) for v in liab_equity], "≤1.5x"],
+        ["Assets / Equity", *[fmt_x(v) for v in assets_equity], "≤2.5x"],
+        ["Equity ratio", *[fmt_pct(v) for v in equity_assets], "≥40%"],
+        ["Debt / EBITDA", *[fmt_x(v) for v in debt_ebitda], "≤3.0x"],
+        ["Net debt / EBITDA", *[fmt_x(v) for v in net_debt_ebitda], "≤2.5x"],
+        ["Interest coverage (EBIT / interest)", *[fmt_x(v) for v in icr], "≥5.0x"],
     ]
-    tabla_sol = tabla(ratio_headers, sol_rows, "tabla-sol")
+    table_sol = table(ratio_headers, sol_rows, "table-sol")
 
     rent_rows = [
-        ["Margen bruto", *[fmt_pct(v) for v in gross_margin], "≥60%"],
-        ["Margen operativo", *[fmt_pct(v) for v in op_margin], "≥25%"],
-        ["Margen EBITDA", *[fmt_pct(v) for v in ebitda_margin], "≥30%"],
-        ["Margen neto", *[fmt_pct(v) for v in net_margin], "≥20%"],
+        ["Gross margin", *[fmt_pct(v) for v in gross_margin], "≥60%"],
+        ["Operating margin", *[fmt_pct(v) for v in op_margin], "≥25%"],
+        ["EBITDA margin", *[fmt_pct(v) for v in ebitda_margin], "≥30%"],
+        ["Net margin", *[fmt_pct(v) for v in net_margin], "≥20%"],
         ["ROA", *[fmt_pct(v) for v in roa], "≥15%"],
         ["ROE", *[fmt_pct(v) for v in roe], "≥20%"],
         ["ROIC", *[fmt_pct(v) for v in roic], "≥WACC"],
     ]
-    tabla_rent = tabla(ratio_headers, rent_rows, "tabla-rent")
+    table_rent = table(ratio_headers, rent_rows, "table-rent")
 
     ef_rows = [
-        ["Rotación de activos", *[fmt_x(v) for v in asset_turnover], "≥0.5x"],
-        ["Rotación de inventarios", *[fmt_x(v) for v in inv_turnover], "≥4.0x"],
-        ["DIO (días)", *[fmt_days(v) for v in dio], "≤90"],
-        ["Rotación de cartera", *[fmt_x(v) for v in ar_turnover], "≥6.0x"],
-        ["DSO (días)", *[fmt_days(v) for v in dso], "≤60"],
-        ["Rotación de proveedores", *[fmt_x(v) for v in ap_turnover], "—"],
-        ["DPO (días)", *[fmt_days(v) for v in dpo], "45-60"],
-        ["Ciclo de conversión de efectivo", *[fmt_days(v) for v in ccc], "≤60"],
-        ["Rotación de activos fijos", *[fmt_x(v) for v in fixed_turnover], "—"],
-        ["Rotación de patrimonio", *[fmt_x(v) for v in equity_turnover], "—"],
+        ["Asset turnover", *[fmt_x(v) for v in asset_turnover], "≥0.5x"],
+        ["Inventory turnover", *[fmt_x(v) for v in inv_turnover], "≥4.0x"],
+        ["DIO (days)", *[fmt_days(v) for v in dio], "≤90"],
+        ["Receivables turnover", *[fmt_x(v) for v in ar_turnover], "≥6.0x"],
+        ["DSO (days)", *[fmt_days(v) for v in dso], "≤60"],
+        ["Payables turnover", *[fmt_x(v) for v in ap_turnover], "—"],
+        ["DPO (days)", *[fmt_days(v) for v in dpo], "45-60"],
+        ["Cash conversion cycle", *[fmt_days(v) for v in ccc], "≤60"],
+        ["Fixed asset turnover", *[fmt_x(v) for v in fixed_turnover], "—"],
+        ["Equity turnover", *[fmt_x(v) for v in equity_turnover], "—"],
     ]
-    tabla_ef = tabla(ratio_headers, ef_rows, "tabla-ef")
+    table_ef = table(ratio_headers, ef_rows, "table-ef")
 
-    seg_headers = ["Mercado", *YEARS, "CAGR FY22-FY26", "% FY2026"]
+    seg_headers = ["Market", *YEARS, "CAGR FY22-FY26", "% FY2026"]
     seg_rows = []
     for label in SEGMENT_LABELS:
         vals = segments[label]
@@ -1075,9 +1074,9 @@ def build_dashboard(
             [label, *[fmt_m(v) for v in vals], fmt_pct(cagr(vals)), fmt_pct(share)]
         )
     seg_rows.append(["Total", *[fmt_m(v) for v in revenue], fmt_pct(cagr(revenue)), "100.0%"])
-    tabla_seg = tabla(seg_headers, seg_rows, "tabla-seg")
+    table_seg = table(seg_headers, seg_rows, "table-seg")
 
-    seg_growth_headers = ["Mercado", "FY2025", "FY2026", "Var. FY2026", "% FY2022", "% FY2026", "Δ share"]
+    seg_growth_headers = ["Market", "FY2025", "FY2026", "FY2026 change", "% FY2022", "% FY2026", "Δ share"]
     seg_growth_rows = []
     for label in SEGMENT_LABELS:
         vals = segments[label]
@@ -1095,9 +1094,9 @@ def build_dashboard(
                 "—" if delta is None else f"{delta:+.1f} pp",
             ]
         )
-    tabla_seg_growth = tabla(seg_growth_headers, seg_growth_rows, "tabla-seg-growth")
+    table_seg_growth = table(seg_growth_headers, seg_growth_rows, "table-seg-growth")
 
-    wacc_headers = ["Año", "Deuda", "Patrimonio (mercado)", "E/V", "D/V", "Ke", "Kd", "WACC"]
+    wacc_headers = ["Year", "Debt", "Equity (market)", "E/V", "D/V", "Ke", "Kd", "WACC"]
     wacc_rows = []
     for i, year in enumerate(YEARS):
         e, d = market_value[i], total_debt[i]
@@ -1114,9 +1113,9 @@ def build_dashboard(
                 fmt_pct(wacc[i]),
             ]
         )
-    tabla_wacc = tabla(wacc_headers, wacc_rows, "tabla-wacc")
+    table_wacc = table(wacc_headers, wacc_rows, "table-wacc")
 
-    eva_headers = ["Año", "EBIT", "NOPAT", "Capital invertido", "WACC", "Cargo de capital", "EVA", "ROIC", "Spread"]
+    eva_headers = ["Year", "EBIT", "NOPAT", "Invested capital", "WACC", "Capital charge", "EVA", "ROIC", "Spread"]
     eva_rows = []
     for i, year in enumerate(YEARS):
         charge = (wacc[i] / 100) * invested_capital[i] if wacc[i] is not None and invested_capital[i] is not None else None
@@ -1133,7 +1132,7 @@ def build_dashboard(
                 fmt_pct(spread[i]),
             ]
         )
-    tabla_eva = tabla(eva_headers, eva_rows, "tabla-eva")
+    table_eva = table(eva_headers, eva_rows, "table-eva")
 
     risk_headers = ["Risk", "Probability", "Impact", "Level", "Evidence"]
     risk_rows = [
@@ -1148,7 +1147,7 @@ def build_dashboard(
         ["Taiwan geopolitics", "Medium", "Very High", "🔴 Critical", "Supply chain concentrated in Taiwan"],
         ["Roadmap execution", "Medium", "High", "🟠 High", "Blackwell/Rubin transition and supply capacity"],
     ]
-    tabla_riesgos = tabla(risk_headers, risk_rows, "tabla-riesgos")
+    table_risks = table(risk_headers, risk_rows, "table-risks")
 
     mit_headers = ["Risk", "Mitigation strategy", "Horizon", "Owner"]
     mit_rows = [
@@ -1163,7 +1162,7 @@ def build_dashboard(
         ["Taiwan geopolitics", "Geographic diversification; business continuity", "12-36 months", "COO / Board"],
         ["Roadmap execution", "Talent; R&D investment; customer validation", "Ongoing", "CTO / CEO"],
     ]
-    tabla_mit = tabla(mit_headers, mit_rows, "tabla-mit")
+    table_mit = table(mit_headers, mit_rows, "table-mit")
 
     proj_headers = ["Item", "FY2026 actual", PROJ_LABEL, "Assumption"]
     proj_rows = [
@@ -1180,14 +1179,14 @@ def build_dashboard(
         ["Financial debt", fmt_m(total_debt[-1]), fmt_m(debt27), PROJ_DEBT_NOTE],
         ["ICR", fmt_x(icr[-1]), fmt_x(icr27), "—"],
     ]
-    tabla_proj = tabla(proj_headers, proj_rows, "tabla-proj")
+    table_proj = table(proj_headers, proj_rows, "table-proj")
 
     sens_headers = ["Scenario", f"{PROJ_LABEL} Revenue", f"{PROJ_LABEL} EBIT", f"{PROJ_LABEL} Net income"]
     sens_rows = []
     for label, growth, gm in SENS_SCENARIOS:
         r, e, n = scenario(growth, gm)
         sens_rows.append([label, fmt_m(r), fmt_m(e), fmt_m(n)])
-    tabla_sens = tabla(sens_headers, sens_rows, "tabla-sens")
+    table_sens = table(sens_headers, sens_rows, "table-sens")
 
     kpi_headers = ["KPI", "FY2027 target", "FY2026 actual"]
     kpi_rows = [
@@ -1200,7 +1199,7 @@ def build_dashboard(
         ["Data Center / revenue", "≤85%", fmt_pct(dc_share[-1])],
         ["Capex / revenue", "≤10%", fmt_pct(pct(capex[-1], revenue[-1]))],
     ]
-    tabla_kpi = tabla(kpi_headers, kpi_rows, "tabla-kpi")
+    table_kpi = table(kpi_headers, kpi_rows, "table-kpi")
 
     val_rows = [
         ["Current price", f"{fmt_price(current_price)} ({price_date} · {price_source})"],
@@ -1215,7 +1214,7 @@ def build_dashboard(
         ["FCF yield", fmt_pct(fcf_yield_current)],
         ["Verdict", verdict],
     ]
-    tabla_val = tabla(["Metric", "Value"], val_rows, "tabla-val")
+    table_val = table(["Metric", "Value"], val_rows, "table-val")
 
     rel_rows = []
     for label, multiple, implied in [
@@ -1239,8 +1238,8 @@ def build_dashboard(
                 else "—",
             ]
         )
-    tabla_rel = tabla(
-        ["Method", "Multiple", "Implied price", "vs current"], rel_rows, "tabla-rel"
+    table_rel = table(
+        ["Method", "Multiple", "Implied price", "vs current"], rel_rows, "table-rel"
     )
 
     dcf_meta = {
@@ -1263,10 +1262,10 @@ def build_dashboard(
                 else "—",
             ]
         )
-    tabla_dcf = tabla(
+    table_dcf = table(
         ["Scenario", "Growth path", "EBIT margin", "WACC", "Terminal g", "Value/share", "vs current"],
         dcf_rows,
-        "tabla-dcf",
+        "table-dcf",
     )
 
     reverse_rows = [
@@ -1286,7 +1285,7 @@ def build_dashboard(
             f"As of {price_date} · {price_source}",
         ],
     ]
-    tabla_reverse = tabla(["Check", "Value", "Interpretation"], reverse_rows, "tabla-reverse")
+    table_reverse = table(["Check", "Value", "Interpretation"], reverse_rows, "table-reverse")
 
     conc_headers = ["#", "Finding", "Evidence"]
     conc_rows = [
@@ -1299,7 +1298,7 @@ def build_dashboard(
         ["7", "Capital returned", f"Buybacks {fmt_b(buybacks[-1])} + dividends {fmt_b(dividends[-1])} in FY2026"],
         ["8", "Strategic risk, not solvency risk", f"Debt/EBITDA {fmt_x(debt_ebitda[-1])}; ICR {fmt_x(icr[-1])}"],
     ]
-    tabla_conc = tabla(conc_headers, conc_rows, "tabla-conc")
+    table_conc = table(conc_headers, conc_rows, "table-conc")
 
     rec_headers = ["Priority", "Action", "Horizon", "Expected impact"]
     rec_rows = [
@@ -1312,7 +1311,7 @@ def build_dashboard(
         ["🟡 7", "Capital discipline in buybacks", "Ongoing", "Protects liquidity"],
         ["🟢 8", "Communicate sensitivity to the AI capex cycle", "1-2 months", "Aligns expectations"],
     ]
-    tabla_rec = tabla(rec_headers, rec_rows, "tabla-rec")
+    table_rec = table(rec_headers, rec_rows, "table-rec")
 
     trend_headers = ["Indicator", *YEARS, "Trend"]
     trend_rows = [
@@ -1327,7 +1326,7 @@ def build_dashboard(
         ["EVA", *[fmt_b(v) for v in eva], "📈"],
         ["FCF", *[fmt_b(v) for v in fcf], "📈"],
     ]
-    tabla_trend = tabla(trend_headers, trend_rows, "tabla-trend")
+    table_trend = table(trend_headers, trend_rows, "table-trend")
 
     # ---------- KPIs ----------
     rev26 = revenue[-1]
@@ -1344,7 +1343,7 @@ def build_dashboard(
     cagr_rev = cagr(revenue)
     cagr_net = cagr(net)
 
-    # ---------- Trimestre más reciente (10-Q) ----------
+    # ---------- Latest quarter (10-Q) ----------
     q_tab_button = ""
     q_tab_html = ""
     q_overview_banner = ""
@@ -1385,14 +1384,14 @@ def build_dashboard(
         q_om_prior = pct(qp["income"]["operating_income"], qp["income"]["revenue"])
         q_nm_prior = pct(qp["income"]["net_income"], qp["income"]["revenue"])
 
-        # --- Gráficos trimestrales ---
+        # --- Quarterly charts ---
         qx = [prior_label, *q_labels]
         f = make_subplots(specs=[[{"secondary_y": True}]])
         f.add_trace(
             go.Bar(
                 x=qx,
                 y=[qp["income"]["revenue"] / 1e9, *[v / 1e9 for v in q_rev]],
-                name="Ingresos",
+                name="Revenue",
                 marker_color=NV_GREEN,
             ),
             secondary_y=False,
@@ -1401,22 +1400,22 @@ def build_dashboard(
             go.Scatter(
                 x=qx,
                 y=[qp["income"]["net_income"] / 1e9, *[v / 1e9 for v in q_net]],
-                name="Ganancia neta",
+                name="Net income",
                 mode="lines+markers",
                 line=dict(color=NV_RED, width=3),
             ),
             secondary_y=True,
         )
-        f.update_layout(**base_layout("13. Ingresos vs Ganancia Neta por Trimestre (USD B)"))
-        f.update_yaxes(title_text="Ingresos (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
-        f.update_yaxes(title_text="Ganancia neta (USD B)", secondary_y=True, tickprefix="$", ticksuffix="B")
+        f.update_layout(**base_layout("13. Revenue vs Net Income by Quarter (USD B)"))
+        f.update_yaxes(title_text="Revenue (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
+        f.update_yaxes(title_text="Net income (USD B)", secondary_y=True, tickprefix="$", ticksuffix="B")
         figs["chart13"] = f
 
         f = go.Figure()
         for name, vals, color in [
-            ("Margen bruto", [q_gm_prior, *q_gm], NV_GREEN),
-            ("Margen operativo", [q_om_prior, *q_om], NV_BLUE),
-            ("Margen neto", [q_nm_prior, *q_nm], NV_RED),
+            ("Gross margin", [q_gm_prior, *q_gm], NV_GREEN),
+            ("Operating margin", [q_om_prior, *q_om], NV_BLUE),
+            ("Net margin", [q_nm_prior, *q_nm], NV_RED),
         ]:
             f.add_trace(
                 go.Scatter(
@@ -1427,7 +1426,7 @@ def build_dashboard(
                     line=dict(width=3, color=color),
                 )
             )
-        f.update_layout(**base_layout("14. Márgenes Trimestrales (%)"), yaxis_title="%")
+        f.update_layout(**base_layout("14. Quarterly Margins (%)"), yaxis_title="%")
         f.update_yaxes(ticksuffix="%")
         figs["chart14"] = f
 
@@ -1443,7 +1442,7 @@ def build_dashboard(
             go.Bar(x=mkt_labels, y=mkt_prior, name=prior_label, marker_color=NV_GRAY)
         )
         f.update_layout(
-            **base_layout("15. Ingresos por Mercado: Q3 FY2027 vs Q3 FY2026 (USD B)"),
+            **base_layout("15. Revenue by Market: Q3 FY2027 vs Q3 FY2026 (USD B)"),
             barmode="group",
         )
         f.update_yaxes(tickprefix="$", ticksuffix="B")
@@ -1468,7 +1467,7 @@ def build_dashboard(
             )
         )
         f.update_layout(
-            **base_layout("16. Segmentos Reportables: Ingresos (USD B)"),
+            **base_layout("16. Reportable Segments: Revenue (USD B)"),
             barmode="group",
         )
         f.update_yaxes(tickprefix="$", ticksuffix="B")
@@ -1476,23 +1475,23 @@ def build_dashboard(
 
         # --- Tablas trimestrales ---
         q_income_rows = [
-            ["Ingresos", *[fmt_m(v) for v in qi["revenue"]], fmt_m(qy["revenue"])],
-            ["Costo de ventas", *[fmt_m(v) for v in qi["cost_of_revenue"]], fmt_m(qy["cost_of_revenue"])],
-            ["Ganancia bruta", *[fmt_m(v) for v in qi["gross_profit"]], fmt_m(qy["gross_profit"])],
-            ["Investigación y desarrollo", *[fmt_m(v) for v in qi["research_development"]], fmt_m(qy["research_development"])],
-            ["Ventas, general y administración", *[fmt_m(v) for v in qi["selling_general_admin"]], fmt_m(qy["selling_general_admin"])],
-            ["Gastos operativos totales", *[fmt_m(v) for v in qi["operating_expenses"]], fmt_m(qy["operating_expenses"])],
-            ["Ganancia operativa", *[fmt_m(v) for v in qi["operating_income"]], fmt_m(qy["operating_income"])],
-            ["Otros ingresos/(gastos)", *[fmt_m(v) for v in qi["nonoperating_income"]], fmt_m(qy["nonoperating_income"])],
-            ["Ganancia antes de impuestos", *[fmt_m(v) for v in qi["pretax_income"]], fmt_m(qy["pretax_income"])],
-            ["Impuesto a la renta", *[fmt_m(v) for v in qi["income_tax"]], fmt_m(qy["income_tax"])],
-            ["Ganancia neta", *[fmt_m(v) for v in qi["net_income"]], fmt_m(qy["net_income"])],
-            ["EPS diluido (USD)", *[fmt_eps(v) for v in qi["eps_diluted"]], fmt_eps(qy["eps_diluted"])],
+            ["Revenue", *[fmt_m(v) for v in qi["revenue"]], fmt_m(qy["revenue"])],
+            ["Cost of revenue", *[fmt_m(v) for v in qi["cost_of_revenue"]], fmt_m(qy["cost_of_revenue"])],
+            ["Gross profit", *[fmt_m(v) for v in qi["gross_profit"]], fmt_m(qy["gross_profit"])],
+            ["Research and development", *[fmt_m(v) for v in qi["research_development"]], fmt_m(qy["research_development"])],
+            ["Sales, general and administrative", *[fmt_m(v) for v in qi["selling_general_admin"]], fmt_m(qy["selling_general_admin"])],
+            ["Total operating expenses", *[fmt_m(v) for v in qi["operating_expenses"]], fmt_m(qy["operating_expenses"])],
+            ["Operating income", *[fmt_m(v) for v in qi["operating_income"]], fmt_m(qy["operating_income"])],
+            ["Other income/(expense)", *[fmt_m(v) for v in qi["nonoperating_income"]], fmt_m(qy["nonoperating_income"])],
+            ["Pre-tax income", *[fmt_m(v) for v in qi["pretax_income"]], fmt_m(qy["pretax_income"])],
+            ["Income tax", *[fmt_m(v) for v in qi["income_tax"]], fmt_m(qy["income_tax"])],
+            ["Net income", *[fmt_m(v) for v in qi["net_income"]], fmt_m(qy["net_income"])],
+            ["Diluted EPS (USD)", *[fmt_eps(v) for v in qi["eps_diluted"]], fmt_eps(qy["eps_diluted"])],
         ]
-        tabla_q_income = tabla(
-            ["Concepto", *q_labels, Q["ytd"]["label"]],
+        table_q_income = table(
+            ["Item", *q_labels, Q["ytd"]["label"]],
             q_income_rows,
-            "tabla-q-income",
+            "table-q-income",
         )
 
         def q_balance_row(label, key):
@@ -1504,24 +1503,24 @@ def build_dashboard(
             ]
 
         q_balance_rows = [
-            q_balance_row("Efectivo y equivalentes", "cash"),
-            q_balance_row("Valores negociables", "marketable_total"),
-            q_balance_row("Cuentas por cobrar", "accounts_receivable"),
-            q_balance_row("Inventarios", "inventory"),
-            q_balance_row("Prepagos y otros corrientes", "prepaid_other_current"),
-            q_balance_row("Total activo corriente", "current_assets"),
-            q_balance_row("PP&E neto", "ppe"),
-            q_balance_row("Activos por arrendamiento operativo", "operating_lease_assets"),
+            q_balance_row("Cash and equivalents", "cash"),
+            q_balance_row("Marketable securities", "marketable_total"),
+            q_balance_row("Accounts receivable", "accounts_receivable"),
+            q_balance_row("Inventories", "inventory"),
+            q_balance_row("Prepaid and other current assets", "prepaid_other_current"),
+            q_balance_row("Total current assets", "current_assets"),
+            q_balance_row("Net PP&E", "ppe"),
+            q_balance_row("Operating lease assets", "operating_lease_assets"),
             q_balance_row("Goodwill", "goodwill"),
-            q_balance_row("Intangibles netos", "intangibles"),
-            q_balance_row("Impuesto a la renta diferido", "deferred_tax_assets"),
+            q_balance_row("Intangible assets, net", "intangibles"),
+            q_balance_row("Deferred income tax assets", "deferred_tax_assets"),
         ]
-        # Los valores no negociables y otros activos se agrupan para que la columna
-        # comparativa (Q3 FY2026) reconcilie con el balance publicado, que no
-        # desglosa ambas líneas con tags XBRL separados.
+        # Non-marketable securities and other assets are grouped so that the
+        # comparative column (Q3 FY2026) reconciles with the published balance
+        # sheet, which does not break out both lines with separate XBRL tags.
         q_balance_rows.append(
             [
-                "Otros activos no corrientes",
+                "Other non-current assets",
                 fmt_m((qb["non_marketable_securities"][-1] or 0) + (qb["other_assets"][-1] or 0)),
                 fmt_m((qb["non_marketable_securities"][-2] or 0) + (qb["other_assets"][-2] or 0))
                 if len(qb["non_marketable_securities"]) > 1
@@ -1530,40 +1529,40 @@ def build_dashboard(
             ]
         )
         q_balance_rows += [
-            q_balance_row("TOTAL ACTIVOS", "total_assets"),
-            q_balance_row("Cuentas por pagar", "accounts_payable"),
-            q_balance_row("Gastos acumulados", "accrued_liabilities"),
-            q_balance_row("Deuda corriente", "debt_current"),
-            q_balance_row("Total pasivo corriente", "current_liabilities"),
-            q_balance_row("Deuda no corriente", "debt_noncurrent"),
-            q_balance_row("Pasivos por arrendamiento operativo", "operating_lease_liabilities"),
-            q_balance_row("Otros pasivos no corrientes", "other_noncurrent_liabilities"),
-            q_balance_row("TOTAL PASIVOS", "total_liabilities"),
-            q_balance_row("Total patrimonio", "equity"),
-            q_balance_row("Ganancias retenidas", "retained_earnings"),
+            q_balance_row("TOTAL ASSETS", "total_assets"),
+            q_balance_row("Accounts payable", "accounts_payable"),
+            q_balance_row("Accrued liabilities", "accrued_liabilities"),
+            q_balance_row("Current debt", "debt_current"),
+            q_balance_row("Total current liabilities", "current_liabilities"),
+            q_balance_row("Non-current debt", "debt_noncurrent"),
+            q_balance_row("Operating lease liabilities", "operating_lease_liabilities"),
+            q_balance_row("Other non-current liabilities", "other_noncurrent_liabilities"),
+            q_balance_row("TOTAL LIABILITIES", "total_liabilities"),
+            q_balance_row("Total equity", "equity"),
+            q_balance_row("Retained earnings", "retained_earnings"),
         ]
-        tabla_q_balance = tabla(
-            ["Concepto", q_labels[-1], q_labels[-2] if len(q_labels) > 1 else "—", prior_label],
+        table_q_balance = table(
+            ["Item", q_labels[-1], q_labels[-2] if len(q_labels) > 1 else "—", prior_label],
             q_balance_rows,
-            "tabla-q-balance",
+            "table-q-balance",
         )
 
         q_cf_rows = [
-            ["Flujo de caja operativo (CFO)", *[fmt_m(v) for v in qc["cfo"]], fmt_m(qyc["cfo"])],
+            ["Operating cash flow (CFO)", *[fmt_m(v) for v in qc["cfo"]], fmt_m(qyc["cfo"])],
             ["Capex", *[fmt_m(v) for v in qc["capex"]], fmt_m(qyc["capex"])],
             ["Free cash flow (FCF)", *[fmt_m(v) for v in qc["fcf"]], fmt_m(qyc["fcf"])],
-            ["Flujo de inversión (CFI)", *[fmt_m(v) for v in qc["cfi"]], fmt_m(qyc["cfi"])],
-            ["Flujo de financiación (CFF)", *[fmt_m(v) for v in qc["cff"]], fmt_m(qyc["cff"])],
-            ["Dividendos", *[fmt_m(v) for v in qc["dividends"]], fmt_m(qyc["dividends"])],
-            ["Recompras de acciones", *[fmt_m(v) for v in qc["buybacks"]], fmt_m(qyc["buybacks"])],
-            ["Depreciación y amortización", *[fmt_m(v) for v in qc["depreciation_amortization"]], fmt_m(qyc["depreciation_amortization"])],
-            ["Compensación en acciones", *[fmt_m(v) for v in qc["share_based_comp"]], fmt_m(qyc["share_based_comp"])],
-            ["Cambio en efectivo", *[fmt_m(v) for v in qc["change_in_cash"]], fmt_m(qyc["change_in_cash"])],
+            ["Investing cash flow (CFI)", *[fmt_m(v) for v in qc["cfi"]], fmt_m(qyc["cfi"])],
+            ["Financing cash flow (CFF)", *[fmt_m(v) for v in qc["cff"]], fmt_m(qyc["cff"])],
+            ["Dividends", *[fmt_m(v) for v in qc["dividends"]], fmt_m(qyc["dividends"])],
+            ["Share repurchases", *[fmt_m(v) for v in qc["buybacks"]], fmt_m(qyc["buybacks"])],
+            ["Depreciation and amortization", *[fmt_m(v) for v in qc["depreciation_amortization"]], fmt_m(qyc["depreciation_amortization"])],
+            ["Stock-based compensation", *[fmt_m(v) for v in qc["share_based_comp"]], fmt_m(qyc["share_based_comp"])],
+            ["Change in cash", *[fmt_m(v) for v in qc["change_in_cash"]], fmt_m(qyc["change_in_cash"])],
         ]
-        tabla_q_cashflow = tabla(
-            ["Concepto", *q_labels, Q["ytd"]["label"]],
+        table_q_cashflow = table(
+            ["Item", *q_labels, Q["ytd"]["label"]],
             q_cf_rows,
-            "tabla-q-cashflow",
+            "table-q-cashflow",
         )
 
         seg_rev = qs["reportable"]["revenue"]
@@ -1581,10 +1580,10 @@ def build_dashboard(
                     fmt_pct(pct(safe_sub(seg_rev["ytd_current"][i], seg_rev["ytd_prior"][i]), seg_rev["ytd_prior"][i])),
                 ]
             )
-        tabla_q_segments = tabla(
-            ["Segmento", "Ingresos Q3 FY2027", "Ingresos Q3 FY2026", "Var. %", "Ingresos 9M FY2027", "Ingresos 9M FY2026", "Var. %"],
+        table_q_segments = table(
+            ["Segment", "Q3 FY2027 Revenue", "Q3 FY2026 Revenue", "% change", "9M FY2027 Revenue", "9M FY2026 Revenue", "% change"],
             q_seg_rows,
-            "tabla-q-segments",
+            "table-q-segments",
         )
 
         q_seg_op_rows = []
@@ -1600,10 +1599,10 @@ def build_dashboard(
                     fmt_m(seg_op["ytd_prior"][i]),
                 ]
             )
-        tabla_q_seg_op = tabla(
-            ["Segmento", "Op. income Q3 FY2027", "Op. income Q3 FY2026", "Margen Q3 FY2027", "Margen Q3 FY2026", "Op. income 9M FY2027", "Op. income 9M FY2026"],
+        table_q_seg_op = table(
+            ["Segment", "Q3 FY2027 Op. income", "Q3 FY2026 Op. income", "Q3 FY2027 Margin", "Q3 FY2026 Margin", "9M FY2027 Op. income", "9M FY2026 Op. income"],
             q_seg_op_rows,
-            "tabla-q-seg-op",
+            "table-q-seg-op",
         )
 
         mkt_rev = qs["market_platform"]["revenue"]
@@ -1620,10 +1619,10 @@ def build_dashboard(
                     fmt_pct(pct(safe_sub(mkt_rev["ytd_current"][i], mkt_rev["ytd_prior"][i]), mkt_rev["ytd_prior"][i])),
                 ]
             )
-        tabla_q_market = tabla(
-            ["Mercado", "Q3 FY2027", "Q3 FY2026", "Var. %", "9M FY2027", "9M FY2026", "Var. %"],
+        table_q_market = table(
+            ["Market", "Q3 FY2027", "Q3 FY2026", "% change", "9M FY2027", "9M FY2026", "% change"],
             q_mkt_rows,
-            "tabla-q-market",
+            "table-q-market",
         )
 
         geo_rev = qs["geography"]["revenue"]
@@ -1640,10 +1639,10 @@ def build_dashboard(
                     fmt_pct(pct(safe_sub(geo_rev["ytd_current"][i], geo_rev["ytd_prior"][i]), geo_rev["ytd_prior"][i])),
                 ]
             )
-        tabla_q_geo = tabla(
-            ["Geografía", "Q3 FY2027", "Q3 FY2026", "Var. %", "9M FY2027", "9M FY2026", "Var. %"],
+        table_q_geo = table(
+            ["Geography", "Q3 FY2027", "Q3 FY2026", "% change", "9M FY2027", "9M FY2026", "% change"],
             q_geo_rows,
-            "tabla-q-geo",
+            "table-q-geo",
         )
 
         q_tab_button = (
@@ -1653,79 +1652,79 @@ def build_dashboard(
         )
         q_overview_banner = f"""
 <div class="ok" style="margin-bottom:18px">
-  <b>Actualización Q3 FY2027 (10-Q del 9-dic-2026):</b>
-  ingresos {fmt_b(q_rev[-1])} ({fmt_signed(q_rev_yoy, 1, "%")} YoY),
-  ganancia neta {fmt_b(q_net[-1])} ({fmt_signed(q_net_yoy, 1, "%")} YoY),
-  EPS diluido {fmt_eps(q_eps[-1])}.
-  <button class="tab-btn" style="margin-left:8px" onclick="showTab('q3fy27', this)">Ver el trimestre</button>
+  <b>Q3 FY2027 update (10-Q filed Dec 9, 2026):</b>
+  revenue {fmt_b(q_rev[-1])} ({fmt_signed(q_rev_yoy, 1, "%")} YoY),
+  net income {fmt_b(q_net[-1])} ({fmt_signed(q_net_yoy, 1, "%")} YoY),
+  diluted EPS {fmt_eps(q_eps[-1])}.
+  <button class="tab-btn" style="margin-left:8px" onclick="showTab('q3fy27', this)">View quarter</button>
 </div>
 """
         q_tab_html = f"""
 <!-- TAB: Q3 FY2027 -->
 <div id="tab-q3fy27" class="tab-content">
-  <h2>Q3 FY2027 — Trimestre cerrado el 25 de octubre de 2026</h2>
+  <h2>Q3 FY2027 — Quarter ended October 25, 2026</h2>
   <div class="note">
-    Fuente: 10-Q presentado el {Q['latest_10q']['filed']} (accession
-    <code>{Q['latest_10q']['accn']}</code>), datos XBRL de la SEC.
+    Source: 10-Q filed on {Q['latest_10q']['filed']} (accession
+    <code>{Q['latest_10q']['accn']}</code>), SEC XBRL data.
     {Q['meta']['note_q4_weeks']}
   </div>
   <div class="kpi-grid">
-    <div class="kpi"><div class="label">Ingresos Q3 FY2027</div><div class="value">{fmt_b(q_rev[-1])}</div><div class="delta">{fmt_signed(q_rev_yoy, 1, "%")} YoY · {fmt_signed(q_rev_qoq, 1, "%")} QoQ</div></div>
-    <div class="kpi green"><div class="label">Ganancia neta Q3 FY2027</div><div class="value">{fmt_b(q_net[-1])}</div><div class="delta">{fmt_signed(q_net_yoy, 1, "%")} YoY</div></div>
-    <div class="kpi green"><div class="label">Margen bruto Q3</div><div class="value">{fmt_pct(q_gm[-1])}</div><div class="delta">vs {fmt_pct(q_gm_prior)} en Q3 FY2026</div></div>
-    <div class="kpi green"><div class="label">Margen operativo Q3</div><div class="value">{fmt_pct(q_om[-1])}</div><div class="delta">vs {fmt_pct(q_om_prior)} en Q3 FY2026</div></div>
-    <div class="kpi green"><div class="label">EPS diluido Q3</div><div class="value">{fmt_eps(q_eps[-1])}</div><div class="delta">{fmt_signed(q_eps_yoy, 1, "%")} YoY</div></div>
-    <div class="kpi green"><div class="label">FCF 9M FY2027</div><div class="value">{fmt_b(q_fcf_ytd)}</div><div class="delta">CFO {fmt_b(qyc['cfo'])} − capex {fmt_b(qyc['capex'])}</div></div>
-    <div class="kpi green"><div class="label">Caja neta</div><div class="value">{fmt_b(q_net_cash)}</div><div class="delta">Efectivo + valores negociables − deuda</div></div>
-    <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(q_dc_share)}</div><div class="delta">del ingreso Q3 · Edge {fmt_pct(q_edge_share)}</div></div>
+    <div class="kpi"><div class="label">Q3 FY2027 Revenue</div><div class="value">{fmt_b(q_rev[-1])}</div><div class="delta">{fmt_signed(q_rev_yoy, 1, "%")} YoY · {fmt_signed(q_rev_qoq, 1, "%")} QoQ</div></div>
+    <div class="kpi green"><div class="label">Q3 FY2027 Net Income</div><div class="value">{fmt_b(q_net[-1])}</div><div class="delta">{fmt_signed(q_net_yoy, 1, "%")} YoY</div></div>
+    <div class="kpi green"><div class="label">Q3 Gross Margin</div><div class="value">{fmt_pct(q_gm[-1])}</div><div class="delta">vs {fmt_pct(q_gm_prior)} in Q3 FY2026</div></div>
+    <div class="kpi green"><div class="label">Q3 Operating Margin</div><div class="value">{fmt_pct(q_om[-1])}</div><div class="delta">vs {fmt_pct(q_om_prior)} in Q3 FY2026</div></div>
+    <div class="kpi green"><div class="label">Q3 Diluted EPS</div><div class="value">{fmt_eps(q_eps[-1])}</div><div class="delta">{fmt_signed(q_eps_yoy, 1, "%")} YoY</div></div>
+    <div class="kpi green"><div class="label">9M FY2027 FCF</div><div class="value">{fmt_b(q_fcf_ytd)}</div><div class="delta">CFO {fmt_b(qyc['cfo'])} − capex {fmt_b(qyc['capex'])}</div></div>
+    <div class="kpi green"><div class="label">Net cash</div><div class="value">{fmt_b(q_net_cash)}</div><div class="delta">Cash + marketable securities − debt</div></div>
+    <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(q_dc_share)}</div><div class="delta">of Q3 revenue · Edge {fmt_pct(q_edge_share)}</div></div>
   </div>
   <div class="grid2" style="margin-top:18px">
     <div class="card"><div id="chart13"></div></div>
     <div class="card"><div id="chart14"></div></div>
   </div>
-  <h2>Estado de resultados trimestral (USD millones)</h2>
-  {tabla_q_income}
-  <h2>Balance general (USD millones)</h2>
-  {tabla_q_balance}
+  <h2>Quarterly Income Statement (USD millions)</h2>
+  {table_q_income}
+  <h2>Balance Sheet (USD millions)</h2>
+  {table_q_balance}
   <div class="note">
-    En Q3 FY2027, “Otros activos no corrientes” incluye {fmt_b(qb['non_marketable_securities'][-1])}
-    de valores no negociables. El balance comparativo Q3 FY2026 no los desglosa con un tag XBRL
-    separado, por eso aparece agrupado.
+    In Q3 FY2027, “Other non-current assets” includes {fmt_b(qb['non_marketable_securities'][-1])}
+    of non-marketable securities. The Q3 FY2026 comparative balance does not break them out with a separate XBRL tag,
+    so they appear grouped.
   </div>
-  <h2>Flujo de efectivo (USD millones)</h2>
-  {tabla_q_cashflow}
+  <h2>Cash Flow (USD millions)</h2>
+  {table_q_cashflow}
   <div class="note">
-    Los 10-Q reportan el flujo de caja de forma acumulada (3M/6M/9M), no trimestre a trimestre.
-    Q1 usa el dato de 3M; Q2 = 6M − Q1 y Q3 = 9M − 6M.
+    10-Qs report cash flow cumulatively (3M/6M/9M), not quarter by quarter.
+    Q1 uses the 3M figure; Q2 = 6M − Q1 and Q3 = 9M − 6M.
   </div>
-  <h2>Segmentos reportables</h2>
+  <h2>Reportable Segments</h2>
   <div class="note">
-    NVIDIA cambió la presentación en FY2027: los segmentos reportables son
-    <b>Compute &amp; Networking</b> y <b>Graphics</b>. Las series anuales FY2022–FY2026
-    de la pestaña “Segmentos” usan la estructura anterior y no son directamente
-    comparables con estos trimestres.
+    NVIDIA changed its presentation in FY2027: reportable segments are
+    <b>Compute &amp; Networking</b> and <b>Graphics</b>. The annual FY2022–FY2026 series
+    in the “Segments” tab use the previous structure and are not directly
+    comparable with these quarters.
   </div>
-  {tabla_q_segments}
-  <h2>Resultado operativo por segmento</h2>
-  {tabla_q_seg_op}
+  {table_q_segments}
+  <h2>Operating Income by Segment</h2>
+  {table_q_seg_op}
   <div class="grid2">
     <div class="card"><div id="chart15"></div></div>
     <div class="card"><div id="chart16"></div></div>
   </div>
-  <h2>Ingresos por mercado</h2>
+  <h2>Revenue by Market</h2>
   <div class="note">
-    <b>Data Center</b> es la suma de <b>Hyperscale</b> y <b>AI Clouds, Industrial
-    &amp; Enterprise (ACIE)</b>; no sumes las cuatro filas. <b>Edge Computing</b>
-    es la categoría separada (gaming, workstations y automoción).
+    <b>Data Center</b> is the sum of <b>Hyperscale</b> and <b>AI Clouds, Industrial
+    &amp; Enterprise (ACIE)</b>; do not sum the four rows. <b>Edge Computing</b>
+    is the separate category (gaming, workstations and automotive).
   </div>
-  {tabla_q_market}
-  <h2>Ingresos por geografía</h2>
-  {tabla_q_geo}
+  {table_q_market}
+  <h2>Revenue by Geography</h2>
+  {table_q_geo}
   <div class="note">
-    <b>Lectura:</b> el crecimiento sigue concentrado en Data Center
-    ({fmt_pct(q_dc_share)} del ingreso trimestral, {fmt_signed(pct(safe_sub(mkt_rev['q3_fy_current'][0], mkt_rev['q3_fy_prior'][0]), mkt_rev['q3_fy_prior'][0]), 1, "%")} YoY).
-    La caja neta y el FCF siguen siendo positivos pese al aumento de capex,
-    inventarios y cuentas por cobrar.
+    <b>Read:</b> growth remains concentrated in Data Center
+    ({fmt_pct(q_dc_share)} of quarterly revenue, {fmt_signed(pct(safe_sub(mkt_rev['q3_fy_current'][0], mkt_rev['q3_fy_prior'][0]), mkt_rev['q3_fy_prior'][0]), 1, "%")} YoY).
+    Net cash and FCF remain positive despite higher capex,
+    inventories and accounts receivable.
   </div>
 </div>
 """
@@ -1782,11 +1781,11 @@ li { margin: 4px 0; }
     validation_banner = ""
     if not D["validation"].get("ok", True):
         validation_banner = (
-            '<div class="alert"><b>La validación de datos falló.</b> '
-            "Revisa data/nvda_fy.json antes de usar las cifras.</div>"
+            '<div class="alert"><b>Data validation failed.</b> '
+            "Review data/nvda_fy.json before using the figures.</div>"
         )
     data_notes = (
-        '<div class="note"><b>Notas de datos:</b><ul>'
+        '<div class="note"><b>Data notes:</b><ul>'
         + (warnings_html or "<li>No warnings.</li>")
         + "</ul></div>"
     )
@@ -1796,53 +1795,53 @@ li { margin: 4px 0; }
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Financiero — NVIDIA Corporation (NVDA)</title>
+<title>Financial Dashboard — NVIDIA Corporation (NVDA)</title>
 <script>__PLOTLY_JS__</script>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
-  <h1>📊 Dashboard Financiero — NVIDIA Corporation (NVDA)</h1>
-  <p>Análisis integral FY2022–FY2026 + Q3 FY2027 · SEC XBRL · Ratios · WACC/EVA · Segmentos · Riesgos · Proyección FY2027</p>
+  <h1>📊 Financial Dashboard — NVIDIA Corporation (NVDA)</h1>
+  <p>Comprehensive analysis FY2022–FY2026 + Q3 FY2027 · SEC XBRL · Ratios · WACC/EVA · Segments · Risks · FY2027 Forecast</p>
 </header>
 <div class="container">
 {validation_banner}
 <div class="kpi-grid">
-  <div class="kpi"><div class="label">Ingresos FY2026</div><div class="value">{fmt_b(rev26)}</div><div class="delta">{fmt_signed(rev_growth_26, 1, "%")} vs FY2025</div></div>
-  <div class="kpi green"><div class="label">Ganancia Neta FY2026</div><div class="value">{fmt_b(net26)}</div><div class="delta">{fmt_signed(net_growth_26, 1, "%")} vs FY2025</div></div>
-  <div class="kpi green"><div class="label">Margen Bruto</div><div class="value">{fmt_pct(gm26)}</div><div class="delta">Margen operativo {fmt_pct(op_margin[-1])}</div></div>
+  <div class="kpi"><div class="label">FY2026 Revenue</div><div class="value">{fmt_b(rev26)}</div><div class="delta">{fmt_signed(rev_growth_26, 1, "%")} vs FY2025</div></div>
+  <div class="kpi green"><div class="label">FY2026 Net Income</div><div class="value">{fmt_b(net26)}</div><div class="delta">{fmt_signed(net_growth_26, 1, "%")} vs FY2025</div></div>
+  <div class="kpi green"><div class="label">Gross Margin</div><div class="value">{fmt_pct(gm26)}</div><div class="delta">Operating margin {fmt_pct(op_margin[-1])}</div></div>
   <div class="kpi green"><div class="label">ROE</div><div class="value">{fmt_pct(roe26)}</div><div class="delta">ROIC {fmt_pct(roic[-1])}</div></div>
-  <div class="kpi green"><div class="label">Deuda / EBITDA</div><div class="value">{fmt_x(debt_ebitda26)}</div><div class="delta">Caja neta {fmt_b(net_cash26)}</div></div>
-  <div class="kpi green"><div class="label">EVA FY2026</div><div class="value">{fmt_b(eva26)}</div><div class="delta">Spread ROIC−WACC {fmt_signed(spread26, 1, " pp")}</div></div>
-  <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(dc_share26)}</div><div class="delta">del total de ingresos</div></div>
+  <div class="kpi green"><div class="label">Debt / EBITDA</div><div class="value">{fmt_x(debt_ebitda26)}</div><div class="delta">Net cash {fmt_b(net_cash26)}</div></div>
+  <div class="kpi green"><div class="label">FY2026 EVA</div><div class="value">{fmt_b(eva26)}</div><div class="delta">ROIC−WACC spread {fmt_signed(spread26, 1, " pp")}</div></div>
+  <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(dc_share26)}</div><div class="delta">of total revenue</div></div>
   <div class="kpi orange"><div class="label">P/E TTM</div><div class="value">{fmt_x(pe_ttm_current, 1)}</div><div class="delta">FY2026: {fmt_x(pe_current, 1)} · current market cap {fmt_b(current_market_cap)}</div></div>
 </div>
 
-<div class="tabs" role="tablist" aria-label="Secciones del dashboard">
-  <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('resumen', this)">📈 Resumen</button>
+<div class="tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('overview', this)">📈 Overview</button>
   {q_tab_button}
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('estados', this)">📋 Estados Financieros</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('statements', this)">📋 Financial Statements</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('cashflow', this)">💵 Cash Flow</button>
   <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('ratios', this)">📊 Ratios</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('segments', this)">🧩 Segments</button>
   <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('wacc', this)">⚖️ WACC / EVA</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('valoracion', this)">💰 Valuation</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('riesgos', this)">⚠️ Riesgos</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('proyeccion', this)">{PROJ_TAB}</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('valuation', this)">💰 Valuation</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('risks', this)">⚠️ Risks</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('projection', this)">{PROJ_TAB}</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('conclusions', this)">📌 Conclusions</button>
 </div>
 """
 
     head = (
-        translate(head)
+        head
         .replace("__PLOTLY_JS__", PLOTLY_JS)
         .replace("__CSS__", CSS)
     )
 
     body = f"""
 <!-- TAB: OVERVIEW -->
-<div id="tab-resumen" class="tab-content active">
-  <h2>Resumen Ejecutivo — Gráficos Principales</h2>
+<div id="tab-overview" class="tab-content active">
+  <h2>Executive Summary — Key Charts</h2>
   {q_overview_banner}
   <div class="grid2">
     <div class="card"><div id="chart1"></div></div>
@@ -1858,25 +1857,25 @@ li { margin: 4px 0; }
 {q_tab_html}
 
 <!-- TAB: FINANCIAL STATEMENTS -->
-<div id="tab-estados" class="tab-content">
-  <h2>Estado de Resultados (USD millones)</h2>
-  {tabla_er}
-  <h2>Balance General (USD millones)</h2>
-  {tabla_bg}
+<div id="tab-statements" class="tab-content">
+  <h2>Income Statement (USD millions)</h2>
+  {table_er}
+  <h2>Balance Sheet (USD millions)</h2>
+  {table_bg}
   <h2>Balance Sheet Components (USD millions)</h2>
-  {tabla_comp}
+  {table_comp}
   <div class="note">Non-marketable equity is included in "Other assets" in FY2022–FY2024 and shown as a separate line in FY2025–FY2026. The component sum reconciles to "Other non-current assets" every year.</div>
   <h2>Non-Current Liabilities Components (USD millions)</h2>
-  {tabla_liab_comp}
+  {table_liab_comp}
   {data_notes}
   <div class="note"><b>Methodology notes:</b> FY = NVIDIA fiscal year (ends in late January). Figures are in USD millions. "Other non-current assets" includes operating leases, deferred tax, non-marketable equity investments and other assets. The FY2026 "Marketable securities" line uses the issuer-specific XBRL tag (MarketableSecuritiesAndEquitySecuritiesFVNI). Shares and EPS are normalized for the 10:1 split in June 2024.</div>
 </div>
 
 <!-- TAB: CASH FLOW -->
-<div id="tab-flujo" class="tab-content">
-  <h2>Flujo de Efectivo (Método Indirecto)</h2>
+<div id="tab-cashflow" class="tab-content">
+  <h2>Cash Flow (Indirect Method)</h2>
   <div class="card"><div id="chart9"></div></div>
-  {tabla_fl}
+  {table_fl}
   <h3>Key takeaways</h3>
   <ul>
     <li><b>FY2026:</b> CFO of {fmt_b(cfo[-1])}, capex of {fmt_b(capex[-1])} and FCF of {fmt_b(fcf[-1])}. Net cash rises to {fmt_b(net_cash26)}.</li>
@@ -1889,29 +1888,29 @@ li { margin: 4px 0; }
 
 <!-- TAB: RATIOS -->
 <div id="tab-ratios" class="tab-content">
-  <h2>Ratios de Liquidez</h2>
-  {tabla_liq}
+  <h2>Liquidity Ratios</h2>
+  {table_liq}
   <div class="card"><div id="chart5"></div></div>
-  <h2>Ratios de Solvencia</h2>
-  {tabla_sol}
+  <h2>Solvency Ratios</h2>
+  {table_sol}
   <div class="card"><div id="chart6"></div></div>
-  <div class="note">Una deuda neta / EBITDA negativa indica caja neta: la empresa tiene más efectivo e inversiones corrientes que deuda financiera.</div>
-  <h2>Ratios de Rentabilidad</h2>
-  {tabla_rent}
+  <div class="note">A negative net debt / EBITDA indicates net cash: the company holds more cash and marketable securities than financial debt.</div>
+  <h2>Profitability Ratios</h2>
+  {table_rent}
   <div class="card"><div id="chart7"></div></div>
-  <h2>Ratios de Eficiencia</h2>
-  {tabla_ef}
+  <h2>Efficiency Ratios</h2>
+  {table_ef}
   <div class="card"><div id="chart8"></div></div>
-  <div class="note">Las referencias son orientativas para una empresa de semiconductores asset-light; no sustituyen un análisis de comparables.</div>
+  <div class="note">Reference values are indicative for an asset-light semiconductor company; they do not replace a comparable-company analysis.</div>
 </div>
 
 <!-- TAB: SEGMENTS -->
-<div id="tab-segmentos" class="tab-content">
-  <h2>Ingresos por Mercado (USD millones)</h2>
+<div id="tab-segments" class="tab-content">
+  <h2>Revenue by Market (USD millions)</h2>
   <div class="card"><div id="chart11"></div></div>
-  {tabla_seg}
-  <h3>Dinámica por mercado</h3>
-  {tabla_seg_growth}
+  {table_seg}
+  <h3>Market dynamics</h3>
+  {table_seg_growth}
   <h3>Key takeaways</h3>
   <ul>
     <li><b>Data Center:</b> grew from {fmt_pct(dc_share[0])} of revenue in FY2022 to {fmt_pct(dc_share[-1])} in FY2026. It is the growth engine and the main source of concentration.</li>
@@ -1926,15 +1925,15 @@ li { margin: 4px 0; }
 <div id="tab-wacc" class="tab-content">
   <h2>WACC and EVA (FY2022–FY2026)</h2>
   <div class="note"><b>Parameters:</b> Rf 4.5% · Market risk premium 5.5% · Beta 1.7 · Ke = 4.5% + 1.7 × 5.5% = 13.85% · Tax rate 21% · Kd = interest expense / average debt × (1 − 21%). Market capitalization: {escape(str(market_cap_source))}. The WACC weights use {fmt_b(market_value[-1])} (the source shown here); the Valuation tab uses the current price ({fmt_b(current_market_cap)}). The difference is immaterial at NVIDIA's debt level (D/V below 1%).</div>
-  {tabla_wacc}
-  {tabla_eva}
+  {table_wacc}
+  {table_eva}
   <div class="card"><div id="chart4b"></div></div>
   <div class="ok"><b>Conclusion:</b> NVDA creates economic value in all five years: ROIC well above WACC and positive, growing EVA. WACC is dominated by the cost of equity because debt is marginal (D/V below 1%).</div>
   <div class="note"><b>Note:</b> EVA uses invested capital = equity + debt − cash and marketable securities. Market capitalization comes from the SEC's EntityPublicFloat (end of the second fiscal quarter); if you add data/nvda_market_cap.csv with fiscal_year,market_cap_usd, the script uses exact market capitalization.</div>
 </div>
 
 <!-- TAB: VALUATION -->
-<div id="tab-valoracion" class="tab-content">
+<div id="tab-valuation" class="tab-content">
   <h2>Valuation — Is NVDA Overvalued or Undervalued?</h2>
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Current Price</div><div class="value">{fmt_price(current_price)}</div><div class="delta">{price_date} · {price_source}</div></div>
@@ -1944,24 +1943,24 @@ li { margin: 4px 0; }
   </div>
   <div class="card"><div id="chart12"></div></div>
   <h3>Valuation summary</h3>
-  {tabla_val}
+  {table_val}
   <h3>Relative valuation</h3>
-  {tabla_rel}
+  {table_rel}
   <h3>DCF scenarios</h3>
-  {tabla_dcf}
+  {table_dcf}
   <h3>Reverse DCF — what the current price implies</h3>
-  {tabla_reverse}
+  {table_reverse}
   <div class="note"><b>How to read this:</b> the relative valuation is the primary range (35–45x P/E, 30–40x EV/EBITDA). The central fair value is {fmt_price(fair_base)}; the low end {fmt_price(fair_low)} is the margin-of-safety reference. The DCF is a conservative 10-year FCFF model with margin compression and a 13.8% WACC; it is a downside anchor, not the base target. {valuation_position} To justify it at a 13.8% WACC, terminal growth would need to be about {fmt_pct(reverse_g)} forever, or the WACC would need to be about {fmt_pct(reverse_wacc)} at 3% terminal growth.</div>
-  <div class="note"><b>Nota Q3 FY2027:</b> los múltiplos usan EPS, EBITDA y FCF de FY2026. El run-rate de 9M FY2027 es muy superior, por lo que la valoración relativa es conservadora; la pestaña Q3 FY2027 muestra las métricas actualizadas.</div>
+  <div class="note"><b>Q3 FY2027 note:</b> the multiples use FY2026 EPS, EBITDA and FCF. The 9M FY2027 run-rate is materially higher, so the relative valuation is conservative; the Q3 FY2027 tab shows the updated metrics.</div>
   <div class="alert"><b>Not investment advice.</b> This is an independent, model-based analysis for educational purposes. Valuations are highly sensitive to growth, margins, WACC and terminal assumptions. Do your own research.</div>
 </div>
 
 <!-- TAB: RISKS -->
-<div id="tab-riesgos" class="tab-content">
-  <h2>Matriz de Riesgos Financieros y Estratégicos</h2>
-  {tabla_riesgos}
-  <h2>Estrategias de Mitigación</h2>
-  {tabla_mit}
+<div id="tab-risks" class="tab-content">
+  <h2>Financial and Strategic Risk Matrix</h2>
+  {table_risks}
+  <h2>Mitigation Strategies</h2>
+  {table_mit}
   <h3>Methodologies applied</h3>
   <ul>
     <li>Ratio and trend analysis FY2022–FY2026.</li>
@@ -1975,16 +1974,16 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: FORECAST -->
-<div id="tab-proyeccion" class="tab-content">
+<div id="tab-projection" class="tab-content">
   <h2>{PROJ_HEADING}</h2>
   <div class="card"><div id="chart10"></div></div>
-  {tabla_proj}
+  {table_proj}
   <h3>Key assumptions</h3>
   <ul>{PROJ_ASSUMPTIONS}</ul>
   <h3>Sensitivity analysis</h3>
-  {tabla_sens}
+  {table_sens}
   <h3>Budget control KPIs</h3>
-  {tabla_kpi}
+  {table_kpi}
   <h3>Forecast methodologies</h3>
   <ul>
     <li><b>3+9 forecast:</b> 3 closed months + 9 projected, with margin and capex review.</li>
@@ -1997,27 +1996,26 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: CONCLUSIONS -->
-<div id="tab-conclusiones" class="tab-content">
+<div id="tab-conclusions" class="tab-content">
   <h2>Conclusions</h2>
-  {tabla_conc}
+  {table_conc}
   <div class="ok">
     <b>Verdict:</b> NVIDIA creates economic value on a massive scale, with net cash and extraordinary margins. Its risk is not solvency but Data Center concentration, dependence on TSMC/HBM, export controls and sensitivity to the AI capex cycle.
   </div>
   <h2>Prioritized recommendations</h2>
-  {tabla_rec}
+  {table_rec}
   <h3>Trend summary</h3>
-  {tabla_trend}
+  {table_trend}
 </div>
 </div>
 <footer>Independent analysis for educational purposes; not investment advice. Code MIT · Content CC BY 4.0 · Data: SEC XBRL (companyfacts + 10-K + 10-Q) · NVIDIA Corporation (NVDA) · FY2022–FY2026 + Q3 FY2027 · Self-contained HTML</footer>
 """
 
-    body = translate(body)
 
     charts_js = ""
     for key, fig in figs.items():
         fig_dict = json.loads(fig.to_json())
-        charts_js += f"var {key} = {json.dumps(translate_obj(fig_dict), ensure_ascii=False)};\n"
+        charts_js += f"var {key} = {json.dumps(fig_dict, ensure_ascii=False)};\n"
 
     plot_calls = ""
     for key in figs:

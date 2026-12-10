@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Descarga y normaliza los datos XBRL anuales de NVIDIA (NVDA).
+"""Download and normalize annual XBRL data for NVIDIA Corporation (NVDA).
 
-Fuentes:
+Sources:
   - companyfacts: https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json
   - submissions:  https://data.sec.gov/submissions/CIK0001045810.json
-  - instancias XBRL de los 10-K (para ingresos por mercado)
+  - 10-K XBRL instances (segment/product revenue)
 
-Salida:
-  data/nvda_fy.json  (5 años fiscales normalizados, en USD)
+Output:
+  data/nvda_fy.json  (five normalized fiscal years, in USD)
 
-Uso:
+Usage:
   python -m mag7 fetch NVDA --annual-only
   python -m mag7 fetch NVDA --annual-only --refresh
   python -m mag7 fetch NVDA --annual-only --offline
@@ -47,7 +47,7 @@ def log(msg: str) -> None:
 
 
 def http_get(url: str, cache: Path, refresh: bool = False, binary: bool = False):
-    """Descarga con caché a través del cliente SEC compartido."""
+    """Cached download through the shared SEC client."""
     data = CLIENT.get(url, cache, refresh)
     return data if binary else data.decode("utf-8")
 
@@ -103,7 +103,7 @@ def build_series(
 
 
 def fiscal_ends(facts: dict) -> list[str]:
-    """Últimos 6 cierres fiscales detectados en Assets (10-K)."""
+    """Last six fiscal closes detected in Assets (10-K)."""
     instants: dict[str, dict] = {}
     for entry in annual_entries(facts, "Assets"):
         if entry.get("start"):
@@ -113,7 +113,7 @@ def fiscal_ends(facts: dict) -> list[str]:
             instants[end] = entry
     ends = sorted(instants)
     if len(ends) < 5:
-        raise SystemExit(f"Solo se encontraron {len(ends)} cierres fiscales; se necesitan 5.")
+        raise SystemExit(f"Only {len(ends)} fiscal closes found; 5 are required.")
     return ends[-6:]
 
 
@@ -159,7 +159,7 @@ def get_instance(accession: str, label: str, refresh: bool) -> bytes:
 
 
 def parse_segments(xml_bytes: bytes) -> dict[str, dict[str, float]]:
-    """Devuelve {fecha_fin: {miembro: ingreso}} desde la instancia XBRL."""
+    """Return {end_date: {member: revenue}} from the XBRL instance."""
     root = ET.fromstring(xml_bytes)
     ns = "{http://www.xbrl.org/2003/instance}"
     contexts: dict[str, tuple[str | None, dict[str, str]]] = {}
@@ -196,10 +196,10 @@ def parse_segments(xml_bytes: bytes) -> dict[str, dict[str, float]]:
 
 
 def parse_scalar_fact(xml_bytes: bytes, localname: str, end: str) -> float | None:
-    """Lee un hecho escalar (sin dimensiones) de la instancia XBRL.
+    """Read a scalar fact (no dimensions) from the XBRL instance.
 
-    Los hechos del balance usan <instant>; los del estado de resultados usan
-    <startDate>/<endDate>. Se aceptan ambos y se descartan los dimensionales.
+    Balance sheet facts use <instant>; income statement facts use
+    <startDate>/<endDate>. Both are accepted and dimensioned facts are discarded.
     """
     root = ET.fromstring(xml_bytes)
     ns = "{http://www.xbrl.org/2003/instance}"
@@ -227,11 +227,11 @@ def parse_scalar_fact(xml_bytes: bytes, localname: str, end: str) -> float | Non
 
 
 def normalize_split(values: list[float | None]) -> tuple[list[float | None], list[int]]:
-    """Lleva las cifras de acciones a la base post-split (10:1 en 2024).
+    """Adjust share figures to the post-split basis (10:1 in 2024).
 
-    companyfacts mezcla años pre-split (FY2022/FY2023) con años post-split.
-    Se detecta una cifra anómala si está a menos de la mitad de la mediana
-    de los tres últimos años y se multiplica por el factor entero que la alinea.
+    companyfacts mixes pre-split years (FY2022/FY2023) with post-split years.
+    An anomalous figure is detected if it is less than half the median
+    of the last three years and multiplied by the integer factor that aligns it.
     """
     recent = sorted(v for v in values[-3:] if v)
     median = recent[len(recent) // 2] if recent else 0
@@ -306,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     years = [fiscal_year_label(e, COMPANY.fiscal_year_end_month) for e in display_ends]
     log(f"Fiscal year ends: {', '.join(years)}")
 
-    # ---------- Estado de resultados ----------
+    # ---------- Income statement ----------
     revenue = build_series(gaap, ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"], display_ends, True)
     cogs = build_series(gaap, ["CostOfRevenue", "CostOfGoodsAndServicesSold"], display_ends, True)
     gross = build_series(gaap, ["GrossProfit"], display_ends, True)
@@ -355,9 +355,9 @@ def main(argv: list[str] | None = None) -> int:
         display_ends,
         False,
     )
-    # NVDA no tiene una línea de "marketable securities" no corrientes:
-    # las inversiones no corrientes son "non-marketable equity securities"
-    # y se agrupan dentro de otros activos no corrientes.
+    # NVDA has no non-current "marketable securities" line:
+    # non-current investments are "non-marketable equity securities"
+    # and are grouped inside other non-current assets.
     mkt_noncur = [0.0] * len(display_ends)
     ar = build_series(gaap, ["AccountsReceivableNetCurrent"], display_ends, False)
     inventory = build_series(gaap, ["InventoryNet"], display_ends, False)
@@ -421,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
         for d, dn in zip(debt_current, debt_noncurrent)
     ]
 
-    # ---------- Flujo de efectivo ----------
+    # ---------- Cash flow ----------
     cfo = build_series(gaap, ["NetCashProvidedByUsedInOperatingActivities"], display_ends, True)
     capex = build_series(
         gaap,
@@ -446,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     sbc = build_series(gaap, ["ShareBasedCompensation"], display_ends, True)
 
-    # ---------- Acciones y valor de mercado ----------
+    # ---------- Shares and market value ----------
     shares = build_series(gaap, ["CommonStockSharesOutstanding"], display_ends, False, "shares")
     shares_diluted = build_series(
         gaap, ["WeightedAverageNumberOfDilutedSharesOutstanding"], display_ends, True, "shares"
@@ -467,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     market_cap_source = "CSV" if market_cap_csv else "EntityPublicFloat (SEC, fiscal Q2 end)"
 
-    # ---------- Deuda promedio (necesita el año anterior) ----------
+    # ---------- Average debt (requires the prior year) ----------
     debt_by_end: dict[str, float | None] = {}
     for end in all_ends:
         dc, _ = pick_tag(gaap, ["LongTermDebtCurrent", "DebtCurrent"], end, False)
@@ -485,7 +485,7 @@ def main(argv: list[str] | None = None) -> int:
             else None
         )
 
-    # ---------- Segmentos por mercado ----------
+    # ---------- Segments by market ----------
     log("Downloading 10-K XBRL instances for segment data…")
     segments = {label: [] for label in SEGMENT_MAP.values()}
     segment_warnings: list[str] = []
@@ -511,7 +511,7 @@ def main(argv: list[str] | None = None) -> int:
 
         data = by_end.get(end)
         if data is None:
-            # tolerancia por si el cierre difiere un día
+            # tolerance in case the close differs by one day
             close = sorted(by_end, key=lambda d: abs((date.fromisoformat(d) - date.fromisoformat(end)).days))
             if close and abs((date.fromisoformat(close[0]) - date.fromisoformat(end)).days) <= 7:
                 data = by_end[close[0]]
@@ -545,14 +545,14 @@ def main(argv: list[str] | None = None) -> int:
         checks.append({"name": name, "ok": bool(ok), "detail": detail})
 
     key_series = {
-        "ingresos": revenue,
-        "costo de ventas": cogs,
-        "ganancia bruta": gross,
+        "revenue": revenue,
+        "cost of revenue": cogs,
+        "gross profit": gross,
         "EBIT": ebit,
-        "ganancia neta": net,
-        "activos": total_assets,
-        "pasivos": total_liabilities,
-        "patrimonio": equity,
+        "net income": net,
+        "assets": total_assets,
+        "liabilities": total_liabilities,
+        "equity": equity,
     }
     missing = [name for name, series in key_series.items() if any(v is None for v in series)]
     check("complete series", not missing, "missing: " + ", ".join(missing) if missing else "5/5 years complete")
@@ -561,13 +561,13 @@ def main(argv: list[str] | None = None) -> int:
         ta is not None and tl is not None and eq is not None and abs(ta - (tl + eq)) <= 1e6
         for ta, tl, eq in zip(total_assets, total_liabilities, equity)
     )
-    check("assets = liabilities + equity", balance_ok, "tolerance USD 1M")
+    check("assets = liabilities + equity", balance_ok, "USD 1M tolerance")
 
     gross_ok = all(
         g is not None and r is not None and c is not None and abs(g - (r - c)) <= 1e6
         for g, r, c in zip(gross, revenue, cogs)
     )
-    check("gross profit = revenue - cost", gross_ok, "tolerance USD 1M")
+    check("gross profit = revenue - cost", gross_ok, "USD 1M tolerance")
 
     other_ok = all((v is None or v >= 0) for v in other_current + other_noncurrent)
     check("other assets non-negative", other_ok, "other balance sheet items")
@@ -654,9 +654,9 @@ def main(argv: list[str] | None = None) -> int:
             warnings.append(
                 f"{year}: segments sum to {sum(vals)/1e9:.1f} B vs revenue {revenue[i]/1e9:.1f} B"
             )
-    check("segments sum to revenue", segment_ok, "tolerance USD 1M")
+    check("segments sum to revenue", segment_ok, "USD 1M tolerance")
 
-    # Caja: CFO + CFI + CFF = variación de efectivo
+    # Cash: CFO + CFI + CFF = change in cash
     cash_all = build_series(gaap, ["CashAndCashEquivalentsAtCarryingValue"], all_ends, False)
     cash_by_end = dict(zip(all_ends, cash_all))
     cash_ok = True
@@ -673,7 +673,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"{fiscal_year_label(end, COMPANY.fiscal_year_end_month)}: change in cash "
                 f"{delta/1e9:.2f} B vs cash flows {flows/1e9:.2f} B"
             )
-    check("CFO + CFI + CFF = change in cash", cash_ok, "tolerance USD 5M")
+    check("CFO + CFI + CFF = change in cash", cash_ok, "USD 5M tolerance")
 
     market_ok = all(v is not None and v > 0 for v in market_cap)
     check("market capitalization", market_ok, market_cap_source)
@@ -682,7 +682,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ok = all(c["ok"] for c in checks)
 
-    # ---------- Normalización de acciones por split ----------
+    # ---------- Split-adjusted share normalization ----------
     shares, split_factors = normalize_split(shares)
     shares_diluted, split_factors_diluted = normalize_split(shares_diluted)
     eps = [
@@ -782,7 +782,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # ---------- Resumen por consola ----------
+    # ---------- Console summary ----------
     log("")
     log(f"{'Year':<8}{'Revenue':>14}{'EBITDA':>10}{'Net income':>14}{'Assets':>12}{'Equity':>12}{'Debt':>10}  (USD B)")
     for i, year in enumerate(years):

@@ -22,8 +22,8 @@ from mag7.config import Company, get_company, load_companies
 def _require_implemented(company: Company) -> None:
     if not company.implemented:
         raise SystemExit(
-            f"{company.ticker} está registrada en config/companies.yaml, pero su "
-            "adaptador aún no está implementado (Fase 3)."
+            f"{company.ticker} is registered in config/companies.yaml, but its "
+            "adapter is not implemented yet (Phase 3)."
         )
 
 
@@ -44,7 +44,7 @@ def _company_module(ticker: str, kind: str):
         return import_module(module_name)
     except ImportError as exc:  # pragma: no cover - defensive, registry-driven
         raise SystemExit(
-            f"No hay adaptador de fetch para {ticker} ({module_name}): {exc}"
+            f"No fetch adapter for {ticker} ({module_name}): {exc}"
         ) from exc
 
 
@@ -86,7 +86,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             price_path=args.price,
         )
     else:
-        raise SystemExit(f"No hay renderer para {company.ticker} todavía.")
+        raise SystemExit(f"No renderer for {company.ticker} yet.")
     return 0
 
 
@@ -108,7 +108,7 @@ def cmd_price(args: argparse.Namespace) -> int:
     elif company.ticker == "TSLA":
         from mag7.companies.tsla.price import main as price_main
     else:
-        raise SystemExit(f"No hay fetcher de precio para {company.ticker} todavía.")
+        raise SystemExit(f"No price fetcher for {company.ticker} yet.")
     return price_main()
 
 

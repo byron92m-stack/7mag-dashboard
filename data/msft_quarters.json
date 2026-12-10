@@ -603,11 +603,11 @@
         "end": "2025-09-30"
       }
     },
-    "note": "En FY2027 Microsoft cambió sus segmentos reportables a Agents & Infrastructure y Devices & Consumer; las series anuales FY2022–FY2026 usan la estructura anterior y no son directamente comparables."
+    "note": "In FY2027 Microsoft changed its reportable segments to Agents & Infrastructure and Devices & Consumer; the FY2022–FY2026 annual series uses the previous structure and is not directly comparable."
   },
   "meta": {
     "shares_outstanding": 7426194552,
-    "note_q4_weeks": "Q4 FY2026 se deriva del 10-K (no hay 10-Q de Q4); Q1 FY2027 es el último 10-Q presentado.",
+    "note_q4_weeks": "Q4 FY2026 is derived from the 10-K (there is no Q4 10-Q); Q1 FY2027 is the latest 10-Q filed.",
     "shares_outstanding_as_of": "2026-10-22"
   },
   "validation": {
@@ -616,42 +616,42 @@
       {
         "name": "Balance A=L+E Q2 FY2026",
         "ok": true,
-        "detail": "activos 665.3 B vs pasivos+patrimonio 665.3 B"
+        "detail": "assets 665.3 B vs liabilities+equity 665.3 B"
       },
       {
         "name": "Balance A=L+E Q3 FY2026",
         "ok": true,
-        "detail": "activos 694.2 B vs pasivos+patrimonio 694.2 B"
+        "detail": "assets 694.2 B vs liabilities+equity 694.2 B"
       },
       {
         "name": "Balance A=L+E Q4 FY2026",
         "ok": true,
-        "detail": "activos 758.4 B vs pasivos+patrimonio 758.4 B"
+        "detail": "assets 758.4 B vs liabilities+equity 758.4 B"
       },
       {
         "name": "Balance A=L+E Q1 FY2027",
         "ok": true,
-        "detail": "activos 779.4 B vs pasivos+patrimonio 779.4 B"
+        "detail": "assets 779.4 B vs liabilities+equity 779.4 B"
       },
       {
-        "name": "Q1+Q2+Q3+Q4 = ingresos FY del 10-K",
+        "name": "Q1+Q2+Q3+Q4 = FY revenue from the 10-K",
         "ok": true,
-        "detail": "suma 331.8 B vs 10-K 331.8 B"
+        "detail": "sum 331.8 B vs 10-K 331.8 B"
       },
       {
-        "name": "Q1+Q2+Q3+Q4 = CFO FY del 10-K",
+        "name": "Q1+Q2+Q3+Q4 = FY CFO from the 10-K",
         "ok": true,
-        "detail": "suma 182.9 B vs 10-K 182.9 B"
+        "detail": "sum 182.9 B vs 10-K 182.9 B"
       },
       {
-        "name": "Segmentos reportables suman ingresos",
+        "name": "Reportable segments sum to revenue",
         "ok": true,
-        "detail": "segmentos 92.3 B vs total 92.3 B"
+        "detail": "segments 92.3 B vs total 92.3 B"
       },
       {
-        "name": "Segmentos reportables suman resultado operativo",
+        "name": "Reportable segments sum to operating income",
         "ok": true,
-        "detail": "segmentos 45.9 B vs total 45.9 B"
+        "detail": "segments 45.9 B vs total 45.9 B"
       }
     ],
     "warnings": []

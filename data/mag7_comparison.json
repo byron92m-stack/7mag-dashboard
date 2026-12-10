@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-10",
-  "as_of_note": "TTM construido con el último 10-K/10-Q disponible de cada empresa. Las fechas de cierre no son idénticas: NVDA Q3 FY2027 (oct-2026), AAPL FY2026 (sep-2026), MSFT Q1 FY2027 (sep-2026) y GOOGL/AMZN/META/TSLA Q3 FY2026 (sep-2026).",
+  "as_of_note": "TTM built from the latest available 10-K/10-Q for each company. Period ends are not identical: NVDA Q3 FY2027 (Oct 2026), AAPL FY2026 (Sep 2026), MSFT Q1 FY2027 (Sep 2026) and GOOGL/AMZN/META/TSLA Q3 FY2026 (Sep 2026).",
   "companies": [
     {
       "ticker": "AMZN",
@@ -100,26 +100,26 @@
       "price_source": "Nasdaq last sale",
       "shares_diluted": 10827000000,
       "market_cap": 2703393630000.0,
-      "summary": "AWS y publicidad sostienen la rentabilidad, mientras el retail y el capex de IA presionan el FCF; el balance pasó a deuda neta.",
+      "summary": "AWS and advertising support profitability, while retail and AI capex pressure FCF; the balance sheet has moved to net debt.",
       "strengths": [
-        "AWS como motor de beneficio y caja.",
-        "Escala logística y de marketplace.",
-        "Publicidad de alto margen."
+        "AWS as the profit and cash engine.",
+        "Logistics and marketplace scale.",
+        "High-margin advertising."
       ],
       "weaknesses": [
-        "Márgenes finos en retail.",
-        "Capex muy elevado en IA y logística.",
-        "Deuda neta tras el ciclo de inversión."
+        "Thin retail margins.",
+        "Very high AI and logistics capex.",
+        "Net debt after the investment cycle."
       ],
       "risks": [
-        "Competencia en cloud e IA.",
-        "Presión laboral y regulatoria.",
-        "Desaceleración del consumo."
+        "Cloud and AI competition.",
+        "Labor and regulatory pressure.",
+        "Consumer slowdown."
       ],
       "opportunities": [
-        "AWS AI y servicios gestionados.",
-        "Publicidad y retail media.",
-        "Salud, logística y automatización."
+        "AWS AI and managed services.",
+        "Advertising and retail media.",
+        "Health, logistics and automation."
       ]
     },
     {
@@ -220,26 +220,26 @@
       "price_source": "Nasdaq last sale",
       "shares_diluted": 14720306000,
       "market_cap": 5157848019340.0,
-      "summary": "Ecosistema de hardware y servicios con enorme generación de caja y caja neta; crecimiento más maduro y exposición a iPhone y China.",
+      "summary": "Hardware and services ecosystem with enormous cash generation and net cash; more mature growth and exposure to iPhone and China.",
       "strengths": [
-        "Marca, ecosistema y lealtad de clientes.",
-        "Servicios de alto margen y crecientes.",
-        "FCF robusto y balance con caja neta."
+        "Brand, ecosystem and customer loyalty.",
+        "High-margin, growing services.",
+        "Robust FCF and a net-cash balance sheet."
       ],
       "weaknesses": [
-        "Alta dependencia del iPhone.",
-        "Crecimiento de hardware más maduro.",
-        "Exposición a China en producción y demanda."
+        "High dependence on the iPhone.",
+        "More mature hardware growth.",
+        "Exposure to China in both production and demand."
       ],
       "risks": [
-        "Ciclo de renovación del smartphone.",
-        "Presión regulatoria sobre App Store y servicios.",
-        "Competencia en IA y cadena de suministro."
+        "Smartphone replacement cycle.",
+        "Regulatory pressure on the App Store and services.",
+        "AI competition and supply chain."
       ],
       "opportunities": [
-        "Expansión de servicios y suscripciones.",
-        "IA en dispositivo y nuevas categorías.",
-        "Wearables, salud e India."
+        "Services and subscription expansion.",
+        "On-device AI and new categories.",
+        "Wearables, health and India."
       ]
     },
     {
@@ -340,26 +340,26 @@
       "price_source": "Nasdaq last sale",
       "shares_diluted": 12230000000,
       "market_cap": 3331696600000.0,
-      "summary": "Motor de búsqueda y publicidad con Google Cloud acelerando y caja neta; la regulación y la disrupción de la búsqueda por IA son los riesgos clave.",
+      "summary": "Search and advertising engine with Google Cloud accelerating and net cash; regulation and AI disruption of search are the key risks.",
       "strengths": [
-        "Liderazgo en búsqueda y publicidad digital.",
-        "Google Cloud con crecimiento y mejora de márgenes.",
-        "Caja neta y ecosistema de productos."
+        "Leadership in search and digital advertising.",
+        "Google Cloud growing with improving margins.",
+        "Net cash and a broad product ecosystem."
       ],
       "weaknesses": [
-        "Dependencia de la publicidad.",
-        "Pérdidas de Other Bets.",
-        "Presión regulatoria creciente."
+        "Dependence on advertising.",
+        "Losses in Other Bets.",
+        "Growing regulatory pressure."
       ],
       "risks": [
-        "Antimonopolio y cambios en distribución.",
-        "Disrupción de la búsqueda por asistentes de IA.",
-        "Privacidad y competencia en cloud."
+        "Antitrust and distribution changes.",
+        "Search disruption from AI assistants.",
+        "Privacy and cloud competition."
       ],
       "opportunities": [
-        "Gemini y monetización de IA.",
-        "Google Cloud empresarial.",
-        "YouTube, Waymo y suscripciones."
+        "Gemini and AI monetization.",
+        "Enterprise Google Cloud.",
+        "YouTube, Waymo and subscriptions."
       ]
     },
     {
@@ -460,26 +460,26 @@
       "price_source": "Nasdaq close",
       "shares_diluted": 24514000000,
       "market_cap": 3258155740000.0,
-      "summary": "Líder de aceleradores de IA con márgenes excepcionales y caja neta, pero con concentración extrema en Data Center y sensibilidad a la cadena de suministro.",
+      "summary": "AI accelerator leader with exceptional margins and net cash, but with extreme Data Center concentration and supply-chain sensitivity.",
       "strengths": [
-        "Liderazgo en aceleradores de IA y ecosistema CUDA.",
-        "Márgenes bruto y operativo muy superiores a la media del sector.",
-        "Balance con caja neta y fuerte generación de free cash flow."
+        "Leadership in AI accelerators and the CUDA ecosystem.",
+        "Gross and operating margins well above the industry average.",
+        "Net-cash balance sheet and strong free cash flow generation."
       ],
       "weaknesses": [
-        "Concentración en Data Center (~93% del ingreso trimestral).",
-        "Dependencia de pocos clientes y de TSMC/HBM.",
-        "Valoración muy sensible a las expectativas de crecimiento."
+        "Data Center concentration (~93% of quarterly revenue).",
+        "Dependence on a few customers and on TSMC/HBM.",
+        "Valuation highly sensitive to growth expectations."
       ],
       "risks": [
-        "Controles de exportación a China y tensiones geopolíticas.",
-        "Ciclo de capex de IA y riesgo de sobrecapacidad.",
-        "Competencia de silicio propietario y ASICs de hiperescaladores."
+        "Export controls to China and geopolitical tensions.",
+        "AI capex cycle and overcapacity risk.",
+        "Competition from custom silicon and hyperscaler ASICs."
       ],
       "opportunities": [
-        "IA soberana, enterprise AI y software de plataforma.",
-        "Robótica, automoción y edge computing.",
-        "Monetización adicional del ecosistema CUDA."
+        "Sovereign AI, enterprise AI and platform software.",
+        "Robotics, automotive and edge computing.",
+        "Further monetization of the CUDA ecosystem."
       ]
     },
     {
@@ -580,26 +580,26 @@
       "price_source": "Nasdaq last sale",
       "shares_diluted": 7453000000,
       "market_cap": 3424504440000.0,
-      "summary": "Cloud y software recurrente con márgenes sólidos; el capex de IA y la dependencia de OpenAI son los puntos a vigilar.",
+      "summary": "Cloud and recurring software with solid margins; AI capex and the OpenAI relationship are the main points to watch.",
       "strengths": [
-        "Azure y la nube empresarial con ingresos recurrentes.",
-        "Márgenes operativos altos y balance muy sólido.",
-        "Integración de IA en productividad y datos."
+        "Azure and enterprise cloud with recurring revenue.",
+        "High operating margins and a very strong balance sheet.",
+        "AI integration across productivity and data."
       ],
       "weaknesses": [
-        "Capex intensivo en centros de datos e IA.",
-        "Dependencia estratégica de OpenAI.",
-        "Menor tracción en consumo y gaming."
+        "Capital-intensive data-center and AI capex.",
+        "Strategic dependence on OpenAI.",
+        "Weaker consumer and gaming traction."
       ],
       "risks": [
-        "Competencia en cloud e IA.",
-        "Escrutinio antimonopolio.",
-        "Retorno incierto del capex de IA."
+        "Cloud and AI competition.",
+        "Antitrust scrutiny.",
+        "Uncertain return on AI capex."
       ],
       "opportunities": [
-        "Copilot y agentes empresariales.",
-        "Azure AI y plataforma de datos.",
-        "Ciberseguridad y software vertical."
+        "Copilot and enterprise agents.",
+        "Azure AI and the data platform.",
+        "Security and vertical software."
       ]
     },
     {
@@ -700,26 +700,26 @@
       "price_source": "Nasdaq last sale",
       "shares_diluted": 2574000000,
       "market_cap": 1658711340000.0,
-      "summary": "Máquina publicitaria de altísimo margen con caja neta; Reality Labs sigue perdiendo dinero y el capex de IA es intensivo.",
+      "summary": "Very high-margin advertising machine with net cash; Reality Labs keeps losing money and AI capex is intensive.",
       "strengths": [
-        "Escala social y motor publicitario.",
-        "Margen bruto ~82% y caja neta.",
-        "Fuerte generación de FCF operativo."
+        "Social scale and the advertising engine.",
+        "~82% gross margin and net cash.",
+        "Strong operating FCF generation."
       ],
       "weaknesses": [
-        "Pérdidas persistentes de Reality Labs.",
-        "Dependencia de la publicidad.",
-        "Crecimiento de usuarios maduro."
+        "Persistent Reality Labs losses.",
+        "Dependence on advertising.",
+        "Mature user growth."
       ],
       "risks": [
-        "Privacidad y regulación.",
-        "Ciclo publicitario.",
-        "Retorno del capex de IA."
+        "Privacy and regulation.",
+        "Advertising cycle.",
+        "Return on AI capex."
       ],
       "opportunities": [
-        "IA para recomendación y anuncios.",
-        "Mensajería empresarial.",
-        "Gafas inteligentes y nuevas plataformas."
+        "AI for recommendations and ads.",
+        "Business messaging.",
+        "Smart glasses and new platforms."
       ]
     },
     {
@@ -820,26 +820,26 @@
       "price_source": "Nasdaq last sale",
       "shares_diluted": 3528000000,
       "market_cap": 1225450800000.0,
-      "summary": "Marca EV y crecimiento en energía, pero márgenes automotrices presionados y valoración muy exigente frente a ganancias deprimidas.",
+      "summary": "EV brand and energy growth, but automotive margins under pressure and a demanding valuation against depressed earnings.",
       "strengths": [
-        "Marca EV e integración vertical.",
-        "Crecimiento de Energy Generation & Storage.",
-        "Balance con caja neta."
+        "EV brand and vertical integration.",
+        "Growth in Energy Generation & Storage.",
+        "Net-cash balance sheet."
       ],
       "weaknesses": [
-        "Márgenes automotrices bajo presión.",
-        "Crecimiento de volumen más lento.",
-        "Valoración muy exigente."
+        "Automotive margins under pressure.",
+        "Slower volume growth.",
+        "Demanding valuation."
       ],
       "risks": [
-        "Competencia y guerra de precios.",
-        "Debilidad de demanda y regulatoria.",
-        "Riesgo de concentración en el CEO."
+        "Competition and price war.",
+        "Weak demand and regulation.",
+        "Key-person concentration risk."
       ],
       "opportunities": [
-        "Almacenamiento de energía.",
-        "FSD, robotaxi y Optimus.",
-        "IA y manufactura automatizada."
+        "Energy storage.",
+        "FSD, robotaxi and Optimus.",
+        "AI and automated manufacturing."
       ]
     }
   ],
@@ -854,13 +854,13 @@
     "net_cash_negative": 2
   },
   "methodology": [
-    "TTM = último año fiscal + YTD actual − YTD del año anterior, salvo AAPL, cuyo 10-K FY2026 ya es un periodo de doce meses.",
-    "Cada JSON anual guarda accession y fecha de presentación del 10-K original; el JSON trimestral guarda el 10-Q más reciente.",
-    "El balance usa el último trimestre disponible (o el 10-K en AAPL).",
-    "Capitalización = precio de cierre/last sale × acciones diluidas del último reporte.",
-    "ROIC = EBIT TTM × (1 − 21%) / (patrimonio + deuda total), sobre capital bruto; no descuenta la caja para evitar distorsiones en empresas con mucha liquidez.",
-    "Caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda financiera total (corriente + no corriente + commercial paper). Excluye inversiones estratégicas no negociables.",
-    "Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM.",
-    "Los múltiplos son referencias y no incorporan ajustes por partidas extraordinarias; GOOGL/AMZN/META incluyen ganancias de inversiones en algunos periodos."
+    "TTM = latest fiscal year + current YTD − prior-year YTD, except AAPL, whose FY2026 10-K already covers twelve months.",
+    "Each annual JSON stores the original 10-K accession and filing date; the quarterly JSON stores the latest 10-Q.",
+    "The balance sheet uses the latest available quarter (or the 10-K for AAPL).",
+    "Market cap = closing/last-sale price × diluted shares from the latest report.",
+    "ROIC = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital; cash is not netted to avoid distortions at cash-rich companies.",
+    "Net cash = cash + short-term investments and marketable securities − total financial debt (current + non-current + commercial paper). Strategic non-marketable investments are excluded.",
+    "Rule of 40 = latest-quarter revenue growth + TTM FCF margin.",
+    "Multiples are references and do not adjust for extraordinary items; GOOGL/AMZN/META include investment gains in some periods."
   ]
 }

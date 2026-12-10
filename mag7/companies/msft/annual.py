@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Descarga y normaliza los datos XBRL anuales de Microsoft Corporation (MSFT).
+"""Download and normalize annual XBRL data for Microsoft Corporation (MSFT).
 
-Fuentes:
+Sources:
   - companyfacts: https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json
   - submissions:  https://data.sec.gov/submissions/CIK0000789019.json
-  - instancias XBRL de los 10-K (para ingresos por producto)
+  - 10-K XBRL instances (segment/product revenue)
 
-Salida:
-  data/msft_fy.json  (5 años fiscales normalizados, en USD)
+Output:
+  data/msft_fy.json  (five normalized fiscal years, in USD)
 
-Uso:
+Usage:
   python -m mag7 fetch MSFT --annual-only
   python -m mag7 fetch MSFT --annual-only --refresh
   python -m mag7 fetch MSFT --annual-only --offline
@@ -63,7 +63,7 @@ def fiscal_ends(facts: dict) -> list[str]:
             instants[end] = entry
     ends = sorted(instants)
     if len(ends) < 5:
-        raise SystemExit(f"Solo se encontraron {len(ends)} cierres fiscales; se necesitan 5.")
+        raise SystemExit(f"Only {len(ends)} fiscal closes found; 5 are required.")
     return ends[-5:]
 
 
@@ -110,7 +110,7 @@ def get_instance(accession: str, label: str, refresh: bool) -> bytes:
         if item["name"].endswith("_htm.xml")
     ]
     if not files:
-        raise SystemExit(f"No se encontró la instancia 10-K {label} ({accession})")
+        raise SystemExit(f"10-K instance not found: {label} ({accession})")
     return http_get(
         f"{base}/{files[0]}", DATA_DIR / f"10k_{label}.xml", refresh, binary=True
     )
@@ -173,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     if warning:
         log(f"⚠️  {warning}\n")
 
-    log("Descargando companyfacts y submissions…")
+    log("Downloading companyfacts and submissions…")
     companyfacts = json.loads(
         http_get(COMPANYFACTS_URL, DATA_DIR / "companyfacts.json", args.refresh)
     )
@@ -187,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     years = [fiscal_year_label(end, COMPANY.fiscal_year_end_month) for end in ends]
     log(f"Cierres fiscales: {', '.join(years)}")
 
-    # ---------- Estado de resultados ----------
+    # ---------- Income statement ----------
     revenue = build_series(
         gaap,
         [
@@ -322,14 +322,14 @@ def main(argv: list[str] | None = None) -> int:
         (dc or 0) + (cp or 0) + (dn or 0)
         for dc, cp, dn in zip(debt_current, commercial_paper, debt_noncurrent)
     ]
-    # Caja neta comparable: efectivo + inversiones a corto plazo - deuda total.
-    # Las inversiones a largo plazo son estratégicas y no se tratan como caja.
+    # Cash net comparable: cash + investments a corto plazo - debt total.
+    # Long-term investments are strategic and are not treated as cash.
     net_cash = [
         (c or 0) + (sti or 0) - (td or 0)
         for c, sti, td in zip(cash, short_term_investments, total_debt)
     ]
 
-    # ---------- Flujo de efectivo ----------
+    # ---------- Cash flow ----------
     cfo = build_series(
         gaap, ["NetCashProvidedByUsedInOperatingActivities"], ends, True
     )
@@ -365,13 +365,13 @@ def main(argv: list[str] | None = None) -> int:
         (o - c) if o is not None and c is not None else None
         for o, c in zip(cfo, capex)
     ]
-    # Efecto cambiario implícito: el estado de flujos incluye una línea de FX.
+    # Implied FX effect: the cash flow statement includes an FX line.
     fx_effect = [
         (ch - ((o or 0) + (i or 0) + (f or 0))) if ch is not None else None
         for o, i, f, ch in zip(cfo, cfi, cff, change_in_cash)
     ]
 
-    # ---------- Acciones y capitalización ----------
+    # ---------- Shares and market cap ----------
     shares = build_series(
         gaap,
         ["CommonStockSharesOutstanding", "EntityCommonStockSharesOutstanding"],
@@ -409,14 +409,14 @@ def main(argv: list[str] | None = None) -> int:
         "CSV" if market_cap_csv else "EntityPublicFloat (SEC, fiscal Q2 end)"
     )
 
-    # ---------- Segmentos por producto ----------
-    log("Descargando instancias 10-K para segmentos…")
+    # ---------- Segments by product ----------
+    log("Downloading 10-K instances for segments…")
     segments = {label: [] for label in SEGMENT_MAP.values()}
     segment_warnings: list[str] = []
     for year, end in zip(years, ends):
         accession = accn_by_end.get(end)
         if not accession:
-            segment_warnings.append(f"{year}: no se encontró el 10-K ({end})")
+            segment_warnings.append(f"{year}: 10-K not found ({end})")
             for label in segments:
                 segments[label].append(None)
             continue
@@ -424,13 +424,13 @@ def main(argv: list[str] | None = None) -> int:
             xml_bytes = get_instance(accession, year, args.refresh)
             by_end = parse_segments(xml_bytes)
         except Exception as exc:
-            segment_warnings.append(f"{year}: no se pudieron leer segmentos ({exc})")
+            segment_warnings.append(f"{year}: could not read segments ({exc})")
             for label in segments:
                 segments[label].append(None)
             continue
         data = by_end.get(end)
         if not data:
-            segment_warnings.append(f"{year}: la instancia no tiene {SEGMENT_AXIS}")
+            segment_warnings.append(f"{year}: the instance has no {SEGMENT_AXIS}")
         for member, label in SEGMENT_MAP.items():
             segments[label].append((data or {}).get(member))
 
@@ -442,29 +442,29 @@ def main(argv: list[str] | None = None) -> int:
         checks.append({"name": name, "ok": bool(ok), "detail": detail})
 
     check(
-        "serie completa",
+        "complete series",
         all(v is not None for v in revenue + net + total_assets + equity),
-        "5/5 años completos",
+        "5/5 years complete",
     )
     tol = 1e6
     check(
-        "activos = pasivos + patrimonio",
+        "assets = liabilities + equity",
         all(
             a is not None and l is not None and e is not None and abs(a - (l + e)) < tol
             for a, l, e in zip(total_assets, total_liabilities, equity)
         ),
-        "tolerancia USD 1M",
+        "USD 1M tolerance",
     )
     check(
-        "ganancia bruta = ingresos - costo",
+        "gross profit = revenue - cost",
         all(
             g is not None and r is not None and c is not None and abs(g - (r - c)) < tol
             for g, r, c in zip(gross, revenue, cogs)
         ),
-        "tolerancia USD 1M",
+        "USD 1M tolerance",
     )
     check(
-        "activo corriente reconcilia",
+        "current assets reconcile",
         all(
             all(v is not None for v in (ca, c, sti, ar, inv, oca))
             and abs(ca - (c + sti + ar + inv + oca)) < tol
@@ -477,10 +477,10 @@ def main(argv: list[str] | None = None) -> int:
                 other_current_assets,
             )
         ),
-        "efectivo + inversiones + cobrar + inventario + otros",
+        "cash + investments + receivables + inventory + other",
     )
     check(
-        "pasivo corriente reconcilia",
+        "current liabilities reconcile",
         all(
             all(v is not None for v in (cl, ap, dc, cp, ac, stit, stur, ocl))
             and abs(cl - (ap + dc + cp + ac + stit + stur + ocl)) < tol
@@ -495,10 +495,10 @@ def main(argv: list[str] | None = None) -> int:
                 other_current_liabilities,
             )
         ),
-        "proveedores + deuda + compensación + impuestos + diferido + otros",
+        "payables + debt + compensation + taxes + deferred + other",
     )
     check(
-        "activos no corrientes reconcilian",
+        "non-current assets reconcile",
         all(
             all(v is not None for v in (a, ca, p, ola, lti, g, i, on))
             and abs((a - ca) - (p + ola + lti + g + i + on)) < tol
@@ -513,10 +513,10 @@ def main(argv: list[str] | None = None) -> int:
                 other_noncurrent_assets,
             )
         ),
-        "PP&E + arrendamientos + inversiones + goodwill + intangibles + otros",
+        "PP&E + leases + investments + goodwill + intangibles + other",
     )
     check(
-        "pasivos no corrientes reconcilian",
+        "non-current liabilities reconcile",
         all(
             all(v is not None for v in (tl, cl, dn, ltit, ltur, dit, oll, oncl))
             and abs((tl - cl) - (dn + ltit + ltur + dit + oll + oncl)) < tol
@@ -531,10 +531,10 @@ def main(argv: list[str] | None = None) -> int:
                 other_noncurrent_liabilities,
             )
         ),
-        "deuda + impuestos + diferido + arrendamientos + otros",
+        "debt + taxes + deferred + leases + other",
     )
     check(
-        "segmentos suman ingresos",
+        "segments sum to revenue",
         all(
             r is not None
             and all(v is not None for v in values)
@@ -544,19 +544,19 @@ def main(argv: list[str] | None = None) -> int:
                 zip(*(segments[label] for label in SEGMENT_MAP.values())),
             )
         ),
-        "tolerancia USD 1M",
+        "USD 1M tolerance",
     )
     check(
-        "CFO + CFI + CFF + FX = cambio en efectivo",
+        "CFO + CFI + CFF + FX = change in cash",
         all(
             all(v is not None for v in (o, i, f, fx, ch))
             and abs((o + i + f + fx) - ch) < 5e6
             for o, i, f, fx, ch in zip(cfo, cfi, cff, fx_effect, change_in_cash)
         ),
-        "tolerancia USD 5M (incluye efecto cambiario)",
+        "USD 5M tolerance (includes FX effect)",
     )
     check(
-        "capitalización de mercado",
+        "market capitalization",
         all(v is not None and v > 0 for v in market_cap),
         market_cap_source,
     )
@@ -644,9 +644,9 @@ def main(argv: list[str] | None = None) -> int:
             "tax_rate_statutory": COMPANY.tax_rate,
         },
         "segments_note": (
-            "En FY2027 Microsoft cambió sus segmentos reportables a Agents & "
-            "Infrastructure y Devices & Consumer; las series anuales FY2022–FY2026 "
-            "usan la estructura anterior y no son directamente comparables."
+            "In FY2027 Microsoft changed its reportable segments to Agents & "
+            "Infrastructure and Devices & Consumer; the FY2022–FY2026 annual series "
+            "uses the previous structure and is not directly comparable."
         ),
         "segments": {label: values for label, values in segments.items()},
         "filings": annual_filings(gaap, ends),

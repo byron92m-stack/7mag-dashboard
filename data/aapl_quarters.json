@@ -563,11 +563,11 @@
         "end": "2025-06-28"
       }
     },
-    "note": "Apple reporta un solo segmento operativo. Los ingresos se muestran por categoría de producto y por región geográfica; las regiones son la desagregación de segmentos que publica la compañía."
+    "note": "Apple reports a single operating segment. Revenue is shown by product category and geographic region; regions are the segment breakdown published by the company."
   },
   "meta": {
     "shares_outstanding": 14532182000,
-    "note_q4_weeks": "El Q4 FY2026 se reporta en el 10-K; el próximo 10-Q será el Q1 FY2027.",
+    "note_q4_weeks": "Q4 FY2026 is reported in the 10-K; the next 10-Q will be Q1 FY2027.",
     "shares_outstanding_as_of": "2026-10-23"
   },
   "validation": {
@@ -576,56 +576,56 @@
       {
         "name": "Balance A=L+E 2025-12-27",
         "ok": true,
-        "detail": "activos 379.3 B vs pasivos+patrimonio 379.3 B"
+        "detail": "assets 379.3 B vs liabilities+equity 379.3 B"
       },
       {
         "name": "Balance A=L+E 2026-03-28",
         "ok": true,
-        "detail": "activos 371.1 B vs pasivos+patrimonio 371.1 B"
+        "detail": "assets 371.1 B vs liabilities+equity 371.1 B"
       },
       {
         "name": "Balance A=L+E 2026-06-27",
         "ok": true,
-        "detail": "activos 383.3 B vs pasivos+patrimonio 383.3 B"
+        "detail": "assets 383.3 B vs liabilities+equity 383.3 B"
       },
       {
-        "name": "Ingresos Q1–Q3 = 9M",
+        "name": "Revenue Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 364.4 B vs 9M 364.4 B"
+        "detail": "quarterly sum 364.4 B vs 9M 364.4 B"
       },
       {
-        "name": "Ganancia neta Q1–Q3 = 9M",
+        "name": "Net income Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 101.5 B vs 9M 101.5 B"
+        "detail": "quarterly sum 101.5 B vs 9M 101.5 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_current)",
+        "name": "Segments sum to revenue (q3_fy_current)",
         "ok": true,
-        "detail": "segmentos 109.4 B vs total 109.4 B"
+        "detail": "segments 109.4 B vs total 109.4 B"
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_prior)",
+        "name": "Segments sum to revenue (q3_fy_prior)",
         "ok": true,
-        "detail": "segmentos 94.0 B vs total 94.0 B"
+        "detail": "segments 94.0 B vs total 94.0 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_current)",
+        "name": "Segments sum to revenue (ytd_current)",
         "ok": true,
-        "detail": "segmentos 364.4 B vs total 364.4 B"
+        "detail": "segments 364.4 B vs total 364.4 B"
       },
       {
-        "name": "Segmentos suman ingresos (ytd_prior)",
+        "name": "Segments sum to revenue (ytd_prior)",
         "ok": true,
-        "detail": "segmentos 313.7 B vs total 313.7 B"
+        "detail": "segments 313.7 B vs total 313.7 B"
       },
       {
-        "name": "Mercado = ingresos Q3",
+        "name": "Market = Q3 revenue",
         "ok": true,
-        "detail": "mercado 109.4 B vs total 109.4 B"
+        "detail": "market 109.4 B vs total 109.4 B"
       }
     ],
     "warnings": [
-      "El 10-Q no desglosa ingresos por país; se muestran las regiones reportables."
+      "The 10-Q does not break out revenue by country; reportable regions are shown."
     ]
   }
 }

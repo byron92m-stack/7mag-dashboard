@@ -492,53 +492,53 @@
     "ok": true,
     "checks": [
       {
-        "name": "serie completa",
+        "name": "complete series",
         "ok": true,
-        "detail": "5/5 años completos"
+        "detail": "5/5 years complete"
       },
       {
-        "name": "activos = pasivos + patrimonio",
+        "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
-        "name": "ganancia bruta = ingresos - costo",
+        "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
-        "name": "activo corriente reconcilia",
+        "name": "current assets reconcile",
         "ok": true,
-        "detail": "efectivo + valores + cobrar + vendor + inventario + otros"
+        "detail": "cash + securities + receivables + nontrade + inventory + other"
       },
       {
-        "name": "pasivo corriente reconcilia",
+        "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "proveedores + otros + diferido + comercial + deuda"
+        "detail": "payables + other + deferred + commercial + debt"
       },
       {
-        "name": "activos no corrientes reconcilian",
+        "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "valores no corrientes + PP&E + intangibles + otros"
+        "detail": "non-current securities + PP&E + intangibles + other"
       },
       {
-        "name": "segmentos suman ingresos",
+        "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "USD 1M tolerance"
       },
       {
-        "name": "CFO + CFI + CFF = cambio en efectivo",
+        "name": "CFO + CFI + CFF = change in cash",
         "ok": true,
-        "detail": "tolerancia USD 5M"
+        "detail": "USD 5M tolerance"
       },
       {
-        "name": "capitalización de mercado",
+        "name": "market capitalization",
         "ok": true,
         "detail": "EntityPublicFloat (SEC, fiscal Q2 end)"
       }
     ],
     "warnings": [
-      "Apple no desglosa gasto financiero en el estado de resultados."
+      "Apple does not break out financial expense in the income statement."
     ]
   }
 }

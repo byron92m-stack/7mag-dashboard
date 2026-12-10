@@ -50,7 +50,7 @@ def test_comparison_html_builds_and_is_deterministic(tmp_path: Path) -> None:
     render(output)
     html = output.read_text(encoding="utf-8")
     assert "Mag7 Comparison" in html
-    assert "Fortalezas" in html
-    assert "Conclusiones" in html
+    assert "Strengths" in html
+    assert "Conclusions" in html
     assert "Rule of 40" in html
     assert _sha256(output) == _sha256(paths.comparison_dashboard_path())

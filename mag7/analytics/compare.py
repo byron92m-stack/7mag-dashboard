@@ -108,7 +108,7 @@ def _ttm_basis(fy: dict, q: dict | None, company) -> str:
     if prior_end:
         prior = quarter_label(prior_end, company.fiscal_year_end_month)
     else:
-        prior = "YTD anterior"
+        prior = "prior YTD"
     return f"{annual} + {current} − {prior}"
 
 
@@ -280,22 +280,22 @@ def build_comparison() -> dict:
     return {
         "generated_at": date.today().isoformat(),
         "as_of_note": (
-            "TTM construido con el último 10-K/10-Q disponible de cada empresa. "
-            "Las fechas de cierre no son idénticas: NVDA Q3 FY2027 (oct-2026), "
-            "AAPL FY2026 (sep-2026), MSFT Q1 FY2027 (sep-2026) y GOOGL/AMZN/META/TSLA "
-            "Q3 FY2026 (sep-2026)."
+            "TTM built from the latest available 10-K/10-Q for each company. "
+            "Period ends are not identical: NVDA Q3 FY2027 (Oct 2026), "
+            "AAPL FY2026 (Sep 2026), MSFT Q1 FY2027 (Sep 2026) and GOOGL/AMZN/META/TSLA "
+            "Q3 FY2026 (Sep 2026)."
         ),
         "companies": companies,
         "combined": combined,
         "methodology": [
-            "TTM = último año fiscal + YTD actual − YTD del año anterior, salvo AAPL, cuyo 10-K FY2026 ya es un periodo de doce meses.",
-            "Cada JSON anual guarda accession y fecha de presentación del 10-K original; el JSON trimestral guarda el 10-Q más reciente.",
-            "El balance usa el último trimestre disponible (o el 10-K en AAPL).",
-            "Capitalización = precio de cierre/last sale × acciones diluidas del último reporte.",
-            "ROIC = EBIT TTM × (1 − 21%) / (patrimonio + deuda total), sobre capital bruto; no descuenta la caja para evitar distorsiones en empresas con mucha liquidez.",
-            "Caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda financiera total (corriente + no corriente + commercial paper). Excluye inversiones estratégicas no negociables.",
-            "Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM.",
-            "Los múltiplos son referencias y no incorporan ajustes por partidas extraordinarias; GOOGL/AMZN/META incluyen ganancias de inversiones en algunos periodos.",
+            "TTM = latest fiscal year + current YTD − prior-year YTD, except AAPL, whose FY2026 10-K already covers twelve months.",
+            "Each annual JSON stores the original 10-K accession and filing date; the quarterly JSON stores the latest 10-Q.",
+            "The balance sheet uses the latest available quarter (or the 10-K for AAPL).",
+            "Market cap = closing/last-sale price × diluted shares from the latest report.",
+            "ROIC = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital; cash is not netted to avoid distortions at cash-rich companies.",
+            "Net cash = cash + short-term investments and marketable securities − total financial debt (current + non-current + commercial paper). Strategic non-marketable investments are excluded.",
+            "Rule of 40 = latest-quarter revenue growth + TTM FCF margin.",
+            "Multiples are references and do not adjust for extraordinary items; GOOGL/AMZN/META include investment gains in some periods.",
         ],
     }
 

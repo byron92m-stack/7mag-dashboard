@@ -157,27 +157,27 @@ def _join(items: list[dict], key: str, formatter) -> str:
 
 def _company_read(c: dict) -> str:
     parts = [
-        f"Crece {fmt_pct(c['growth_q'])} en el último trimestre con margen operativo "
-        f"{fmt_pct(c['operating_margin'])} y Rule of 40 de {fmt_pct(c['rule40'])}."
+        f"Grows {fmt_pct(c['growth_q'])} in the latest quarter with an operating margin of "
+        f"{fmt_pct(c['operating_margin'])} and a Rule of 40 of {fmt_pct(c['rule40'])}."
     ]
     if c.get("fcf") is not None:
         if c["fcf"] < 0:
             parts.append(
-                f"El FCF TTM es negativo ({_fmt_money(c['fcf'])}): el capex supera la caja operativa."
+                f"TTM FCF is negative ({_fmt_money(c['fcf'])}): capex exceeds operating cash flow."
             )
         else:
             parts.append(
-                f"Genera {_fmt_money(c['fcf'])} de FCF TTM (margen {fmt_pct(c['fcf_margin'])}, "
-                f"conversión {fmt_pct(c['fcf_conversion'])})."
+                f"Generates {_fmt_money(c['fcf'])} of TTM FCF (margin {fmt_pct(c['fcf_margin'])}, "
+                f"conversion {fmt_pct(c['fcf_conversion'])})."
             )
     if c.get("net_cash") is not None:
         if c["net_cash"] >= 0:
-            parts.append(f"Cierra con caja neta de {_fmt_money(c['net_cash'])}.")
+            parts.append(f"Ends with net cash of {_fmt_money(c['net_cash'])}.")
         else:
-            parts.append(f"Cierra con deuda neta de {_fmt_money(-c['net_cash'])}.")
+            parts.append(f"Ends with net debt of {_fmt_money(-c['net_cash'])}.")
     if c.get("pe") is not None:
         parts.append(
-            f"P/E TTM {fmt_x(c['pe'], 1)} y FCF yield {fmt_pct(c['fcf_yield'])}."
+            f"P/E TTM {fmt_x(c['pe'], 1)} and FCF yield {fmt_pct(c['fcf_yield'])}."
         )
     return " ".join(parts)
 
@@ -200,10 +200,10 @@ def build_html(report: dict) -> str:
             text=[_fmt_money(c["revenue"]) for c in companies],
             textposition="outside",
             customdata=names,
-            hovertemplate="%{customdata}<br>Ingresos TTM: %{text}<extra></extra>",
+            hovertemplate="%{customdata}<br>Revenue TTM: %{text}<extra></extra>",
         )
     )
-    f.update_layout(**_layout("Ingresos TTM (USD B)"))
+    f.update_layout(**_layout("Revenue TTM (USD B)"))
     f.update_yaxes(tickprefix="$", ticksuffix="B")
     figs["chart1"] = f
 
@@ -227,27 +227,27 @@ def build_html(report: dict) -> str:
             marker=dict(size=16, color=colors, line=dict(color="white", width=2)),
             customdata=names,
             hovertemplate=(
-                "%{customdata}<br>Crecimiento trimestral: %{x:.1f}%"
-                "<br>Margen operativo: %{y:.1f}%<extra></extra>"
+                "%{customdata}<br>Quarterly growth: %{x:.1f}%"
+                "<br>Operating margin: %{y:.1f}%<extra></extra>"
             ),
         )
     )
-    f.update_layout(**_layout("Crecimiento vs Margen Operativo"))
-    f.update_xaxes(title_text="Crecimiento trimestral de ingresos (%)", ticksuffix="%")
-    f.update_yaxes(title_text="Margen operativo TTM (%)", ticksuffix="%")
+    f.update_layout(**_layout("Growth vs Operating Margin"))
+    f.update_xaxes(title_text="Quarterly revenue growth (%)", ticksuffix="%")
+    f.update_yaxes(title_text="Operating margin TTM (%)", ticksuffix="%")
     figs["chart2"] = f
 
     # 3. Margins
     f = go.Figure()
     for name, key, color in [
-        ("Margen bruto", "gross_margin", "#7c3aed"),
-        ("Margen operativo", "operating_margin", "#175cd3"),
-        ("Margen neto", "net_margin", "#067647"),
+        ("Gross margin", "gross_margin", "#7c3aed"),
+        ("Operating margin", "operating_margin", "#175cd3"),
+        ("Net margin", "net_margin", "#067647"),
     ]:
         f.add_trace(
             go.Bar(x=tickers, y=[c.get(key) for c in companies], name=name, marker_color=color)
         )
-    f.update_layout(**_layout("Márgenes TTM"), barmode="group")
+    f.update_layout(**_layout("Margins TTM"), barmode="group")
     f.update_yaxes(ticksuffix="%")
     figs["chart3"] = f
 
@@ -275,7 +275,7 @@ def build_html(report: dict) -> str:
             textposition="outside",
         )
     )
-    f.update_layout(**_layout("Caja Neta / (Deuda Neta) (USD B)"))
+    f.update_layout(**_layout("Net Cash / (Net Debt) (USD B)"))
     f.update_yaxes(tickprefix="$", ticksuffix="B")
     figs["chart5"] = f
 
@@ -350,7 +350,7 @@ def build_html(report: dict) -> str:
         )
     )
     f.add_hline(y=40, line_dash="dash", line_color="#b42318", annotation_text="Rule of 40")
-    f.update_layout(**_layout("Rule of 40 = Crecimiento + Margen FCF"))
+    f.update_layout(**_layout("Rule of 40 = Growth + FCF Margin"))
     f.update_yaxes(ticksuffix="%")
     figs["chart10"] = f
 
@@ -379,16 +379,16 @@ def build_html(report: dict) -> str:
     table_master = _table(
         [
             "Ticker",
-            "Ingresos TTM",
+            "Revenue TTM",
             "Crec. trim.",
-            "Margen bruto",
-            "Margen op.",
-            "Margen neto",
+            "Gross margin",
+            "Op. margin",
+            "Net margin",
             "FCF TTM",
-            "Margen FCF",
+            "FCF margin",
             "ROE",
             "ROIC",
-            "Caja neta",
+            "Net cash",
             "P/E",
             "EV/EBITDA",
             "FCF yield",
@@ -414,7 +414,7 @@ def build_html(report: dict) -> str:
             ]
         )
     table_valuation = _table(
-        ["Ticker", "Precio", "Fecha", "Market cap", "P/E", "EV/EBITDA", "FCF yield", "Div. yield", "Caja neta / cap"],
+        ["Ticker", "Price", "Date", "Market cap", "P/E", "EV/EBITDA", "FCF yield", "Div. yield", "Net cash / cap"],
         valuation_rows,
         "table-valuation",
     )
@@ -430,7 +430,7 @@ def build_html(report: dict) -> str:
         for c in companies
     ]
     table_basis = _table(
-        ["Ticker", "Último 10-K", "Último 10-Q", "Base TTM", "Cierre del periodo"],
+        ["Ticker", "Latest 10-K", "Latest 10-Q", "TTM basis", "Period end"],
         basis_rows,
         "table-basis",
     )
@@ -448,7 +448,7 @@ def build_html(report: dict) -> str:
             ]
         )
     table_matrix = _table(
-        ["Ticker", "Fortaleza principal", "Debilidad principal", "Riesgo clave", "Oportunidad clave"],
+        ["Ticker", "Main strength", "Main weakness", "Key risk", "Key opportunity"],
         matrix_rows,
         "table-matrix",
     )
@@ -471,20 +471,20 @@ def build_html(report: dict) -> str:
   </div>
   <p class="company-summary">{escape(c.get('summary') or '')}</p>
   <div class="company-metrics">
-    <div class="mini"><div class="label">Ingresos TTM</div><div class="value">{_fmt_money(c['revenue'])}</div></div>
+    <div class="mini"><div class="label">Revenue TTM</div><div class="value">{_fmt_money(c['revenue'])}</div></div>
     <div class="mini"><div class="label">Crec. trim.</div><div class="value">{fmt_signed(c['growth_q'], 1, '%')}</div></div>
-    <div class="mini"><div class="label">Margen op.</div><div class="value">{fmt_pct(c['operating_margin'])}</div></div>
+    <div class="mini"><div class="label">Op. margin</div><div class="value">{fmt_pct(c['operating_margin'])}</div></div>
     <div class="mini"><div class="label">FCF TTM</div><div class="value">{_fmt_money(c['fcf'])}</div></div>
-    <div class="mini"><div class="label">Caja neta</div><div class="value">{_fmt_money(c['net_cash'])}</div></div>
+    <div class="mini"><div class="label">Net cash</div><div class="value">{_fmt_money(c['net_cash'])}</div></div>
     <div class="mini"><div class="label">P/E</div><div class="value">{fmt_x(c['pe'], 1)}</div></div>
   </div>
   <div class="thesis">
-    <div class="thesis-box strengths"><h4>Fortalezas</h4><ul>{bullets(c.get('strengths') or [])}</ul></div>
-    <div class="thesis-box weaknesses"><h4>Debilidades</h4><ul>{bullets(c.get('weaknesses') or [])}</ul></div>
-    <div class="thesis-box risks"><h4>Riesgos</h4><ul>{bullets(c.get('risks') or [])}</ul></div>
-    <div class="thesis-box opportunities"><h4>Oportunidades</h4><ul>{bullets(c.get('opportunities') or [])}</ul></div>
+    <div class="thesis-box strengths"><h4>Strengths</h4><ul>{bullets(c.get('strengths') or [])}</ul></div>
+    <div class="thesis-box weaknesses"><h4>Weaknesses</h4><ul>{bullets(c.get('weaknesses') or [])}</ul></div>
+    <div class="thesis-box risks"><h4>Risks</h4><ul>{bullets(c.get('risks') or [])}</ul></div>
+    <div class="thesis-box opportunities"><h4>Opportunities</h4><ul>{bullets(c.get('opportunities') or [])}</ul></div>
   </div>
-  <div class="read"><b>Lectura:</b> {escape(_company_read(c))}</div>
+  <div class="read"><b>Read:</b> {escape(_company_read(c))}</div>
 </div>
 """
         )
@@ -515,52 +515,52 @@ def build_html(report: dict) -> str:
     low_verb = "cae" if low_delta < 0 else "crece"
     low_value = fmt_pct(abs(low_delta))
     if len(rule_above) == 1:
-        rule_text = f"{rule_above[0]['ticker']} supera 40"
+        rule_text = f"{rule_above[0]['ticker']} exceeds 40"
     elif rule_above:
-        rule_text = f"{' y '.join(c['ticker'] for c in rule_above)} superan 40"
+        rule_text = f"{' y '.join(c['ticker'] for c in rule_above)} exceed 40"
     else:
-        rule_text = "ninguna compañía supera 40"
+        rule_text = "no company exceeds 40"
 
     conclusions = f"""
-<h2>Lectura transversal</h2>
+<h2>Cross-company read</h2>
 <div class="note">
-  <b>Escala:</b> {_join(top_rev, 'revenue', _fmt_money)} concentran
-  {fmt_pct(top3_share)} del ingreso TTM combinado.
+  <b>Scale:</b> {_join(top_rev, 'revenue', _fmt_money)} account for
+  {fmt_pct(top3_share)} of combined TTM revenue.
 </div>
 <div class="note">
-  <b>Crecimiento:</b> {_join(top_growth, 'growth_q', lambda v: fmt_signed(v, 1, '%'))}.
-  En el otro extremo, {low['ticker']} {low_verb} {low_value}.
+  <b>Growth:</b> {_join(top_growth, 'growth_q', lambda v: fmt_signed(v, 1, '%'))}.
+  At the other end, {low['ticker']} {low_verb} {low_value}.
 </div>
 <div class="note">
-  <b>Rentabilidad:</b> los mejores márgenes operativos son {_join(top_op, 'operating_margin', fmt_pct)}.
-  En ROIC sobre capital bruto lideran {_join(top_roic, 'roic', fmt_pct)}. El ROIC usa
-  patrimonio + deuda total, sin descontar la caja, para que las empresas con mucha liquidez no
-  aparezcan artificialmente por encima del resto.
+  <b>Profitability:</b> the best operating margins are {_join(top_op, 'operating_margin', fmt_pct)}.
+  On ROIC over gross capital, the leaders are {_join(top_roic, 'roic', fmt_pct)}. ROIC uses
+  equity + total debt, without netting cash, so that cash-rich companies do not
+  appear artificially above the rest.
 </div>
 <div class="note">
-  <b>Generación de caja:</b> {_join(top_fcf, 'fcf', _fmt_money)} lideran el FCF TTM.
-  {'FCF negativo en ' + ', '.join(c['ticker'] for c in fcf_neg) + '.' if fcf_neg else 'Todas las compañías generan FCF positivo.'}
-  Los mayores FCF yields son {_join(top_fcf_yield, 'fcf_yield', fmt_pct)}.
+  <b>Cash generation:</b> {_join(top_fcf, 'fcf', _fmt_money)} lead TTM FCF.
+  {'Negative FCF at ' + ', '.join(c['ticker'] for c in fcf_neg) + '.' if fcf_neg else 'All companies generate positive FCF.'}
+  The highest FCF yields are {_join(top_fcf_yield, 'fcf_yield', fmt_pct)}.
 </div>
 <div class="note">
-  <b>Balance:</b> con caja neta: {', '.join(c['ticker'] for c in net_cash_pos) or 'ninguna'}.
-  Con deuda neta: {', '.join(c['ticker'] for c in net_cash_neg) or 'ninguna'}.
+  <b>Balance sheet:</b> with net cash: {', '.join(c['ticker'] for c in net_cash_pos) or 'none'}.
+  With net debt: {', '.join(c['ticker'] for c in net_cash_neg) or 'none'}.
 </div>
 <div class="note">
-  <b>Valoración:</b> los P/E más exigentes son {_join(top_pe, 'pe', lambda v: fmt_x(v, 1))}.
-  Los más bajos son {_join(low_pe, 'pe', lambda v: fmt_x(v, 1))}. Los múltiplos no están ajustados
-  por crecimiento ni por partidas extraordinarias.
+  <b>Valuation:</b> the most demanding P/Es are {_join(top_pe, 'pe', lambda v: fmt_x(v, 1))}.
+  The lowest are {_join(low_pe, 'pe', lambda v: fmt_x(v, 1))}. Multiples are not adjusted
+  for growth or extraordinary items.
 </div>
 <div class="note">
   <b>Rule of 40:</b> {rule_text}.
-  El ranking completo está en la pestaña de conclusiones.
+  The full ranking is in the Conclusions tab.
 </div>
 <div class="alert">
-  <b>Implicación de cartera:</b> las compañías con caja neta y FCF positivo pueden financiar capex
-  e IA sin diluir; las de deuda neta o FCF negativo son más sensibles a tasas y a la disciplina de
-  inversión. El crecimiento extremo de NVDA y el margen de MSFT/META contrastan con la presión de
-  márgenes de TSLA y el capex de AMZN. La valoración debe leerse junto con la calidad del balance y
-  la conversión de caja, no de forma aislada.
+  <b>Portfolio implication:</b> companies with net cash and positive FCF can fund capex
+  and AI without dilution; those with net debt or negative FCF are more sensitive to rates and to
+  investment discipline. NVDA's extreme growth and MSFT/META margins contrast with pressure on
+  TSLA margins and AMZN capex. Valuation should be read together with balance-sheet quality and
+  cash conversion, not in isolation.
 </div>
 """
 
@@ -571,36 +571,36 @@ def build_html(report: dict) -> str:
 <header>
   <div>
     <div class="eyebrow">SEC XBRL · TTM · Seven companies</div>
-    <h1>Mag7 Comparison <span>TTM · crecimiento, márgenes, caja, valoración y tesis</span></h1>
+    <h1>Mag7 Comparison <span>TTM · growth, margins, cash, valuation and thesis</span></h1>
     <p class="sub">{escape(report.get('as_of_note', ''))}</p>
   </div>
   <div class="meta">
     <span class="pill">MAG7</span>
-    <a class="back" href="index.html">← Volver a la portada</a>
-    <span>Datos: SEC XBRL · precios Nasdaq</span>
+    <a class="back" href="index.html">← Back to landing page</a>
+    <span>Data: SEC XBRL · Nasdaq prices</span>
   </div>
 </header>
 
 <div class="kpi-grid">
-  <div class="kpi"><div class="label">Ingresos TTM combinados</div><div class="value">{_fmt_money(combined.get('revenue'))}</div><div class="delta">{combined.get('companies')} empresas</div></div>
-  <div class="kpi green"><div class="label">Ganancia neta TTM combinada</div><div class="value">{_fmt_money(combined.get('net_income'))}</div><div class="delta">Suma simple, sin eliminar partidas</div></div>
-  <div class="kpi green"><div class="label">FCF TTM combinado</div><div class="value">{_fmt_money(combined.get('fcf'))}</div><div class="delta">CFO − capex</div></div>
-  <div class="kpi"><div class="label">Crecimiento mediano</div><div class="value">{fmt_pct(combined.get('median_growth'))}</div><div class="delta">Último trimestre YoY</div></div>
-  <div class="kpi orange"><div class="label">P/E mediano</div><div class="value">{fmt_x(combined.get('median_pe'), 1)}</div><div class="delta">TTM · referencia</div></div>
-  <div class="kpi"><div class="label">Caja neta</div><div class="value">{combined.get('net_cash_positive')} / 7</div><div class="delta">{combined.get('net_cash_negative')} con deuda neta</div></div>
+  <div class="kpi"><div class="label">Combined TTM revenue</div><div class="value">{_fmt_money(combined.get('revenue'))}</div><div class="delta">{combined.get('companies')} companies</div></div>
+  <div class="kpi green"><div class="label">Combined TTM net income</div><div class="value">{_fmt_money(combined.get('net_income'))}</div><div class="delta">Simple sum, no eliminations</div></div>
+  <div class="kpi green"><div class="label">Combined TTM FCF</div><div class="value">{_fmt_money(combined.get('fcf'))}</div><div class="delta">CFO − capex</div></div>
+  <div class="kpi"><div class="label">Median growth</div><div class="value">{fmt_pct(combined.get('median_growth'))}</div><div class="delta">Latest quarter YoY</div></div>
+  <div class="kpi orange"><div class="label">Median P/E</div><div class="value">{fmt_x(combined.get('median_pe'), 1)}</div><div class="delta">TTM · reference</div></div>
+  <div class="kpi"><div class="label">Net cash</div><div class="value">{combined.get('net_cash_positive')} / 7</div><div class="delta">{combined.get('net_cash_negative')} with net debt</div></div>
 </div>
 
-<div class="tabs" role="tablist" aria-label="Secciones de la comparativa">
-  <button id="tabbtn-resumen" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-resumen" onclick="showTab('resumen', this)">📈 Resumen</button>
-  <button id="tabbtn-tabla" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-tabla" onclick="showTab('tabla', this)">📋 Tabla comparativa</button>
-  <button id="tabbtn-margenes" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-margenes" onclick="showTab('margenes', this)">📊 Crecimiento y márgenes</button>
-  <button id="tabbtn-caja" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-caja" onclick="showTab('caja', this)">💵 Caja y balance</button>
-  <button id="tabbtn-valoracion" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-valoracion" onclick="showTab('valoracion', this)">💰 Valoración</button>
-  <button id="tabbtn-tesis" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-tesis" onclick="showTab('tesis', this)">🧭 Fortalezas y riesgos</button>
-  <button id="tabbtn-conclusiones" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-conclusiones" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
+<div class="tabs" role="tablist" aria-label="Comparison sections">
+  <button id="tabbtn-overview" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-overview" onclick="showTab('overview', this)">📈 Overview</button>
+  <button id="tabbtn-table" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-table" onclick="showTab('table', this)">📋 Comparison table</button>
+  <button id="tabbtn-margins" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-margins" onclick="showTab('margins', this)">📊 Growth and margins</button>
+  <button id="tabbtn-cash" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cash" onclick="showTab('cash', this)">💵 Cash and balance sheet</button>
+  <button id="tabbtn-valuation" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-valuation" onclick="showTab('valuation', this)">💰 Valuation</button>
+  <button id="tabbtn-thesis" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-thesis" onclick="showTab('thesis', this)">🧭 Strengths and risks</button>
+  <button id="tabbtn-conclusions" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-conclusions" onclick="showTab('conclusions', this)">📌 Conclusions</button>
 </div>
 
-<div id="tab-resumen" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-resumen">
+<div id="tab-overview" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-overview">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart1"></div></div>
     <div class="card"><div class="plot" data-fig="chart2"></div></div>
@@ -611,33 +611,33 @@ def build_html(report: dict) -> str:
   </div>
 </div>
 
-<div id="tab-tabla" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-tabla" aria-hidden="true">
+<div id="tab-table" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-table" aria-hidden="true">
   <h2>Comparativa TTM</h2>
   {table_master}
-  <h2>Base temporal de cada empresa</h2>
+  <h2>Time basis by company</h2>
   {table_basis}
-  <div class="note">Las fechas de cierre no son idénticas. La tabla superior normaliza a TTM, pero no elimina partidas extraordinarias ni diferencias de calendario fiscal.</div>
+  <div class="note">Close dates are not identical. The table normalizes to TTM, but does not remove extraordinary items or fiscal-calendar differences.</div>
 </div>
 
-<div id="tab-margenes" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-margenes" aria-hidden="true">
+<div id="tab-margins" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-margins" aria-hidden="true">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart3"></div></div>
     <div class="card"><div class="plot" data-fig="chart10"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart2"></div></div>
-  <div class="note">Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM. Un valor superior a 40 indica un equilibrio saludable entre crecimiento y caja.</div>
+  <div class="note">Rule of 40 = latest-quarter revenue growth + TTM FCF margin. A value above 40 indicates a healthy balance between growth and cash.</div>
 </div>
 
-<div id="tab-caja" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-caja" aria-hidden="true">
+<div id="tab-cash" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-cash" aria-hidden="true">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart5"></div></div>
     <div class="card"><div class="plot" data-fig="chart6"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart4"></div></div>
-  <div class="note">Caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda financiera total (corriente + no corriente + commercial paper). Se excluyen inversiones estratégicas no negociables y de largo plazo. Un FCF negativo no implica necesariamente un balance frágil si la compañía tiene caja neta y acceso a financiamiento. El ROIC se calcula sobre capital bruto (patrimonio + deuda) y se muestra como referencia.</div>
+  <div class="note">Net cash = cash + short-term investments and marketable securities − total financial debt (current + non-current + commercial paper). Strategic non-marketable and long-term investments are excluded. Negative FCF does not necessarily imply a fragile balance sheet if the company has net cash and access to financing. ROIC is calculated on gross capital (equity + debt) and shown for reference.</div>
 </div>
 
-<div id="tab-valoracion" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valoracion" aria-hidden="true">
+<div id="tab-valuation" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valuation" aria-hidden="true">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart7"></div></div>
     <div class="card"><div class="plot" data-fig="chart8"></div></div>
@@ -646,26 +646,26 @@ def build_html(report: dict) -> str:
     <div class="card"><div class="plot" data-fig="chart9"></div></div>
     <div class="card"><div class="plot" data-fig="chart10"></div></div>
   </div>
-  <h2>Detalle de valoración</h2>
+  <h2>Valuation detail</h2>
   {table_valuation}
-  <div class="note">Market cap = precio × acciones diluidas del último reporte. P/E y EV/EBITDA usan ganancias TTM; no ajustan por crecimiento, recompras ni partidas extraordinarias.</div>
+  <div class="note">Market cap = price × diluted shares from the latest report. P/E and EV/EBITDA use TTM earnings; they do not adjust for growth, buybacks or extraordinary items.</div>
 </div>
 
-<div id="tab-tesis" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-tesis" aria-hidden="true">
-  <h2>Fortalezas, debilidades, riesgos y oportunidades</h2>
+<div id="tab-thesis" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-thesis" aria-hidden="true">
+  <h2>Strengths, weaknesses, risks and opportunities</h2>
   {''.join(cards)}
 </div>
 
-<div id="tab-conclusiones" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-conclusiones" aria-hidden="true">
+<div id="tab-conclusions" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-conclusions" aria-hidden="true">
   {conclusions}
-  <h2>Matriz de conclusiones</h2>
+  <h2>Conclusion matrix</h2>
   {table_matrix}
-  <h2>Metodología y límites</h2>
+  <h2>Methodology and limits</h2>
   <div class="note"><ul>{methodology}</ul></div>
-  <div class="alert">Análisis independiente con fines educativos; no es asesoría de inversión. Los múltiplos y el TTM son referencias y pueden cambiar con la próxima presentación trimestral.</div>
+  <div class="alert">Independent analysis for educational purposes; not investment advice. Multiples and TTM figures are references and may change with the next quarterly report.</div>
 </div>
 
-<footer>Datos: SEC XBRL y Nasdaq · TTM al último reporte disponible · Generado desde <code>mag7</code>.</footer>
+<footer>Data: SEC XBRL and Nasdaq · TTM as of the latest available report · Generated by <code>mag7</code>.</footer>
 </div>
 """
 
@@ -732,7 +732,7 @@ window.addEventListener('resize', function () {{
     )
 
     return f"""<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

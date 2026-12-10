@@ -456,7 +456,7 @@
     "market_cap_source": "EntityPublicFloat (SEC, fiscal Q2 end)",
     "tax_rate_statutory": 0.21
   },
-  "segments_note": "Alphabet reporta Google Services, Google Cloud y Other Bets. La desagregación por producto del 10-K (Search, YouTube, Network, suscripciones) no suma el total porque Cloud y Other Bets quedan fuera de Google Services.",
+  "segments_note": "Alphabet reports Google Services, Google Cloud and Other Bets. The 10-K product breakdown (Search, YouTube, Network, subscriptions) does not sum to the total because Cloud and Other Bets sit outside Google Services.",
   "segments": {
     "Google Services": [
       237529000000.0,
@@ -494,9 +494,9 @@
       "accrued_revenue_share"
     ],
     "notes": [
-      "Otros activos no corrientes, impuestos diferidos y revenue share se derivan como residuales.",
-      "Las comprobaciones marcadas como no independientes no validan el filing.",
-      "La caja neta excluye inversiones no negociables y suma deuda corriente y commercial paper."
+      "Other non-current assets, deferred taxes and revenue share are derived as residuals.",
+      "Checks marked as non-independent do not validate the filing.",
+      "Net cash excludes non-marketable investments and adds current debt and commercial paper."
     ]
   },
   "filings": {
@@ -540,61 +540,61 @@
     "ok": true,
     "checks": [
       {
-        "name": "serie completa",
+        "name": "complete series",
         "ok": true,
-        "detail": "5/5 años completos",
+        "detail": "5/5 years complete",
         "independent": true
       },
       {
-        "name": "activos = pasivos + patrimonio",
+        "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "ganancia bruta = ingresos - costo",
+        "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "activo corriente reconcilia",
+        "name": "current assets reconcile",
         "ok": true,
-        "detail": "efectivo + valores + cobrar + inventario + otros",
+        "detail": "cash + securities + receivables + inventory + other",
         "independent": true
       },
       {
-        "name": "pasivo corriente reconcilia",
+        "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "proveedores + compensación + gastos + revenue share + diferido",
+        "detail": "payables + compensation + expenses + revenue share + deferred",
         "independent": false
       },
       {
-        "name": "activos no corrientes reconcilian",
+        "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "no negociables + impuesto diferido + PP&E + arrendamientos + goodwill + intangibles",
+        "detail": "non-marketable + deferred tax + PP&E + leases + goodwill + intangibles",
         "independent": false
       },
       {
-        "name": "pasivos no corrientes reconcilian",
+        "name": "non-current liabilities reconcile",
         "ok": true,
-        "detail": "deuda + impuestos + diferido + arrendamientos + otros",
+        "detail": "debt + taxes + deferred + leases + other",
         "independent": false
       },
       {
-        "name": "segmentos suman ingresos",
+        "name": "segments sum to revenue",
         "ok": true,
-        "detail": "tolerancia USD 1M",
+        "detail": "USD 1M tolerance",
         "independent": true
       },
       {
-        "name": "CFO + CFI + CFF + FX = cambio en efectivo",
+        "name": "CFO + CFI + CFF + FX = change in cash",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)",
+        "detail": "USD 5M tolerance (includes FX effect)",
         "independent": true
       },
       {
-        "name": "capitalización de mercado",
+        "name": "market capitalization",
         "ok": true,
         "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
         "independent": true

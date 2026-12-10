@@ -506,11 +506,11 @@
         "end": "2025-09-30"
       }
     },
-    "note": "Tesla reporta Automotive y Energy Generation & Storage; Services and Other se incluye dentro de Automotive. La desagregación geográfica (US, China y otros países) suma el ingreso consolidado."
+    "note": "Tesla reports Automotive and Energy Generation & Storage; Services and Other is included inside Automotive. The geographic breakdown (US, China and other countries) sums to consolidated revenue."
   },
   "meta": {
     "shares_outstanding": 3952757946,
-    "note_q4_weeks": "Q1–Q3 FY2026 son los últimos 10-Q; Q4 FY2026 se reportará en el 10-K.",
+    "note_q4_weeks": "Q1–Q3 FY2026 are the latest 10-Qs; Q4 FY2026 will be reported in the 10-K.",
     "shares_outstanding_as_of": "2026-10-15"
   },
   "validation": {
@@ -519,61 +519,61 @@
       {
         "name": "Balance A=L+E 2026-03-31",
         "ok": true,
-        "detail": "activos 143.7 B vs pasivos+patrimonio 143.7 B",
+        "detail": "assets 143.7 B vs liabilities+equity 143.7 B",
         "independent": false
       },
       {
         "name": "Balance A=L+E 2026-06-30",
         "ok": true,
-        "detail": "activos 148.5 B vs pasivos+patrimonio 148.5 B",
+        "detail": "assets 148.5 B vs liabilities+equity 148.5 B",
         "independent": false
       },
       {
         "name": "Balance A=L+E 2026-09-30",
         "ok": true,
-        "detail": "activos 157.5 B vs pasivos+patrimonio 157.5 B",
+        "detail": "assets 157.5 B vs liabilities+equity 157.5 B",
         "independent": false
       },
       {
-        "name": "Ingresos Q1–Q3 = 9M",
+        "name": "Revenue Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 78.7 B vs 9M 78.7 B",
+        "detail": "quarterly sum 78.7 B vs 9M 78.7 B",
         "independent": true
       },
       {
-        "name": "Ganancia neta Q1–Q3 = 9M",
+        "name": "Net income Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 2.4 B vs 9M 2.4 B",
+        "detail": "quarterly sum 2.4 B vs 9M 2.4 B",
         "independent": true
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_current)",
+        "name": "Segments sum to revenue (q3_fy_current)",
         "ok": true,
-        "detail": "segmentos 28.0 B vs total 28.0 B",
+        "detail": "segments 28.0 B vs total 28.0 B",
         "independent": true
       },
       {
-        "name": "Segmentos suman ingresos (q3_fy_prior)",
+        "name": "Segments sum to revenue (q3_fy_prior)",
         "ok": true,
-        "detail": "segmentos 28.1 B vs total 28.1 B",
+        "detail": "segments 28.1 B vs total 28.1 B",
         "independent": true
       },
       {
-        "name": "Segmentos suman ingresos (ytd_current)",
+        "name": "Segments sum to revenue (ytd_current)",
         "ok": true,
-        "detail": "segmentos 78.7 B vs total 78.7 B",
+        "detail": "segments 78.7 B vs total 78.7 B",
         "independent": true
       },
       {
-        "name": "Segmentos suman ingresos (ytd_prior)",
+        "name": "Segments sum to revenue (ytd_prior)",
         "ok": true,
-        "detail": "segmentos 69.9 B vs total 69.9 B",
+        "detail": "segments 69.9 B vs total 69.9 B",
         "independent": true
       },
       {
-        "name": "Geografía reconcilia con ingresos Q3",
+        "name": "Geography reconciles with Q3 revenue",
         "ok": true,
-        "detail": "geografía 28.0 B vs total 28.0 B (diferencia 0.0 B)",
+        "detail": "geography 28.0 B vs total 28.0 B (difference 0.0 B)",
         "independent": true
       }
     ],

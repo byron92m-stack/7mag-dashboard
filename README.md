@@ -231,9 +231,9 @@ FY2025 segments: Google Services **$342.7B**, Google Cloud **$58.7B**, Other Bet
 Q3 FY2026 segments: Google Services **$96.3B**, Google Cloud **$30.7B**, Other Bets **$0.4B**.
 Geography: US **$67.7B**, EMEA **$32.7B**, Asia Pacific **$19.9B**, Americas ex-US **$7.1B**.
 
-> **Nota:** el 9M FY2026 incluye ganancias relevantes de otras inversiones (`Other income`),
-> por eso la utilidad neta y el margen neto no son comparables con el resultado operativo. La
-> pestaña trimestral muestra ambas métricas; el margen operativo es la referencia más limpia.
+> **Note:** 9M FY2026 includes material gains from other investments (`Other income`), so net
+> income and net margin are not comparable with operating results. The quarterly tab shows both
+> metrics; operating margin is the cleanest reference.
 
 **Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.33T**, P/E TTM **14.1x**
 (FY2025 **25.2x**).
@@ -276,10 +276,10 @@ Q3 FY2026 segments: North America **$112.9B**, International **$43.1B**, AWS **$
 Product mix: online stores **$68.5B**, third-party seller services **$46.5B**, AWS **$46.0B**,
 advertising **$19.6B**, subscriptions **$14.0B**, physical stores **$5.7B**, other **$1.6B**.
 
-> **Nota:** el Q2 FY2026 incluye ganancias relevantes de inversiones en otras compañías, por eso
-> la utilidad neta trimestral salta a ~$62.6B y luego vuelve a ~$20.7B en Q3. El margen operativo
-> es la referencia más estable. Además, al cierre Q3 FY2026 Amazon pasa a **deuda neta** por el
-> fuerte capex de IA.
+> **Note:** Q2 FY2026 includes material gains from investments in other companies, so quarterly
+> net income jumps to ~$62.6B and then returns to ~$20.7B in Q3. Operating margin is the most
+> stable reference. In addition, at the end of Q3 FY2026 Amazon moves to **net debt** because of
+> heavy AI capex.
 
 **Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E TTM **20.1x**
 (FY2025 **34.8x**).
@@ -321,9 +321,9 @@ FY2025 segments: Family of Apps **$198.8B**, Reality Labs **$2.2B**.
 Q3 FY2026 segments: Family of Apps **$64.2B**, Reality Labs **$0.4B**.
 Geography: US & Canada **$26.2B**, Europe **$14.0B**, Asia Pacific **$17.0B**, Rest of World **$7.4B**.
 
-> **Nota:** el Q3 FY2025 tuvo un cargo fiscal extraordinario que hundió la utilidad neta a ~$2.7B;
-> por eso el Q3 FY2026 crece +264% en utilidad neta. El margen operativo es la comparación más
-> limpia: 20.1% vs 40.1%, presionado por el gasto en IA y Reality Labs.
+> **Note:** Q3 FY2025 had an extraordinary tax charge that pushed net income down to ~$2.7B;
+> therefore Q3 FY2026 net income grows +264%. Operating margin is the cleaner comparison:
+> 20.1% vs 40.1%, pressured by AI and Reality Labs spending.
 
 **Market snapshot:** price **$644.41** (2026-12-10), market cap **~$1.66T**, P/E TTM **22.0x**
 (FY2025 **27.4x**).
@@ -365,10 +365,9 @@ FY2025 segments: Automotive **$82.1B**, Energy Generation & Storage **$12.8B**.
 Q3 FY2026 segments: Automotive **$25.2B**, Energy Generation & Storage **$2.9B**.
 Geography: United States **$12.5B**, China **$5.2B**, Other countries **$10.3B**.
 
-> **Nota:** el P/E de Tesla es muy alto (~381x TTM, ~322x FY2025) porque las ganancias están
-> deprimidas frente a una capitalización de ~$1.2T. Los múltiplos son referencias, no una
-> recomendación. El dashboard separa Automotive y Energy; los servicios y otros ingresos se
-> incluyen dentro de Automotive.
+> **Note:** Tesla's P/E is very high (~381x TTM, ~322x FY2025) because earnings are depressed
+> relative to a ~$1.2T market cap. Multiples are references, not recommendations. The dashboard
+> separates Automotive and Energy; services and other revenue are included inside Automotive.
 
 **Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E TTM **380.8x**
 (FY2025 **321.6x**).
@@ -400,11 +399,11 @@ Multiples are reference values, not investment advice.
 - Otherwise **TTM = latest fiscal year + current-year YTD − prior-year YTD**.
 - Balance-sheet figures use the latest available quarter (or the 10-K for AAPL); market cap uses
   the committed price snapshot and diluted shares from the latest report.
-- **ROIC (comparativa)** = EBIT TTM × (1 − 21%) / (equity + total debt), sobre capital bruto;
-  no descuenta la caja para evitar que las empresas con mucha liquidez aparezcan infladas.
-- **Caja neta** = efectivo + inversiones a corto plazo y valores negociables − deuda financiera
-  total (corriente + no corriente + commercial paper). Excluye inversiones estratégicas no
-  negociables y de largo plazo.
+- **ROIC (comparison)** = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital;
+  cash is not netted so that cash-rich companies do not appear artificially inflated.
+- **Net cash** = cash + short-term investments and marketable securities − total financial debt
+  (current + non-current + commercial paper). Strategic non-marketable and long-term investments
+  are excluded.
 - **Rule of 40** = latest-quarter revenue growth + TTM FCF margin.
 - TSLA's P/E (~381x TTM) is not directly comparable: TTM earnings are depressed relative to its
   market cap. It is shown as a reference, not as a valuation conclusion.
@@ -646,7 +645,6 @@ nvda-dashboard/
 ├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
 ├── fetch_nvda_price.py     Nasdaq close -> data/nvda_price.csv
 ├── nvda_dashboard.py       Legacy wrapper -> mag7.render.nvda
-├── translations.py         Spanish-to-English map for the NVDA dashboard
 ├── requirements.txt        Plotly 7.1.0 + PyYAML (pinned)
 ├── requirements-dev.txt    + pytest
 ├── data/
@@ -1172,8 +1170,8 @@ repository root.
 
 ## Customization
 
-- **NVDA language:** `translations.py` maps the NVIDIA renderer's Spanish labels to English. The
-  generic company renderer is written in Spanish with no translation layer.
+- **Language:** all dashboards and code are in English. The NVDA renderer no longer needs a
+  translation layer.
 - **NVDA forecast assumptions:** `G_REV`, `GM_TARGET`, `OPEX_GROWTH`, `DA_GROWTH`, `INTEREST_27`,
   `CAPEX_27`, `DIV_27`, `BUYBACK_27` in `mag7/render/nvda.py`.
 - **Theme:** NVIDIA colors live in `mag7/render/nvda.py`; the generic renderer reads
