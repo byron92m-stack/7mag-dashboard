@@ -7,7 +7,6 @@ skip when they are not present; run ``python -m mag7 fetch NVDA`` first.
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -25,8 +24,6 @@ def _without_timestamp(payload: dict) -> dict:
     return payload
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def test_registry_has_the_seven_mag7_companies() -> None:
@@ -71,14 +68,6 @@ def test_nvda_quarters_golden(tmp_path: Path) -> None:
     expected = json.loads(paths.quarters_path("NVDA").read_text(encoding="utf-8"))
     actual = json.loads(output.read_text(encoding="utf-8"))
     assert _without_timestamp(actual) == _without_timestamp(expected)
-
-
-def test_nvda_html_is_byte_identical(tmp_path: Path) -> None:
-    output = tmp_path / "nvda.html"
-    render(out_path=output)
-
-    expected = paths.dashboard_path("NVDA")
-    assert _sha256(output) == _sha256(expected)
 
 
 def test_published_validation_passes() -> None:

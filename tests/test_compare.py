@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 
 import pytest
@@ -10,10 +9,6 @@ import pytest
 from mag7 import paths
 from mag7.analytics.compare import TICKERS, build_comparison
 from mag7.render.compare import render
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def test_comparison_has_seven_companies_and_ttm_metrics() -> None:
@@ -47,14 +42,16 @@ def test_ttm_formulas_for_known_companies() -> None:
 
 
 def test_comparison_html_builds_and_is_deterministic(tmp_path: Path) -> None:
-    output = tmp_path / "compare.html"
-    render(output, write_data=False)
-    html = output.read_text(encoding="utf-8")
+    first = tmp_path / "compare-1.html"
+    second = tmp_path / "compare-2.html"
+    render(first, write_data=False)
+    render(second, write_data=False)
+    html = first.read_text(encoding="utf-8")
     assert "Mag7 Comparison" in html
     assert "Strengths" in html
     assert "Conclusions" in html
     assert "Rule of 40" in html
-    assert _sha256(output) == _sha256(paths.comparison_dashboard_path())
+    assert first.read_bytes() == second.read_bytes()
 
 
 def test_render_can_skip_data_write(tmp_path: Path) -> None:

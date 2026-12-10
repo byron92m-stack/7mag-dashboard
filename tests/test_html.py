@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
 
-from mag7 import paths
+import pytest
 
+from mag7 import paths
+from mag7.render import company, nvda
+from mag7.render.compare import render as render_comparison
+
+TICKERS = ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA"]
 SPANISH = re.compile(
     r"[áéíóúñ¿¡]|\b("
     r"Ingresos|Ganancia|Caja neta|Deuda|Trimestre|Segmento|Valoración|Resumen|"
@@ -49,8 +56,8 @@ class _Structure(HTMLParser):
         super().__init__()
         self.external: list[tuple[str, str]] = []
         self.ids: list[str] = []
-        self.tabs: list[tuple[str, bool, bool]] = []
-        self.panels: list[tuple[str, bool, bool]] = []
+        self.tabs: list[tuple[bool, bool, str]] = []
+        self.panels: list[tuple[bool, bool, str]] = []
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
@@ -71,15 +78,24 @@ class _Structure(HTMLParser):
             )
 
 
-def _html_files() -> list[Path]:
-    return sorted(paths.ROOT.glob("*_dashboard.html")) + [
-        paths.comparison_dashboard_path(),
-        paths.ROOT / "index.html",
-    ]
+@pytest.fixture(scope="session")
+def built_html(tmp_path_factory) -> dict[str, Path]:
+    out = tmp_path_factory.mktemp("dashboards")
+    nvda.render(out_path=out / "nvda_dashboard.html")
+    for ticker in TICKERS:
+        if ticker == "NVDA":
+            continue
+        company.render(ticker, out_path=out / f"{ticker.lower()}_dashboard.html")
+    render_comparison(out / "mag7_comparison.html", write_data=False)
+    return {
+        path.name: path
+        for path in out.glob("*.html")
+    }
 
 
-def test_visible_text_is_english() -> None:
-    for path in _html_files():
+def test_visible_text_is_english(built_html: dict[str, Path]) -> None:
+    files = [*built_html.values(), paths.ROOT / "index.html"]
+    for path in files:
         parser = _VisibleText()
         parser.feed(path.read_text(encoding="utf-8"))
         assert parser.lang == "en", path
@@ -88,10 +104,8 @@ def test_visible_text_is_english() -> None:
         assert not hits, f"{path.name}: Spanish terms {hits}"
 
 
-def test_tabs_have_panels_and_aria() -> None:
-    for path in _html_files():
-        if path.name == "index.html":
-            continue
+def test_tabs_have_panels_and_aria(built_html: dict[str, Path]) -> None:
+    for path in built_html.values():
         html = path.read_text(encoding="utf-8")
         calls = set(re.findall(r"showTab\('([^']+)'", html))
         panels = set(re.findall(r'id="tab-([^"]+)"', html))
@@ -110,11 +124,20 @@ def test_tabs_have_panels_and_aria() -> None:
         )
 
 
-def test_html_is_self_contained() -> None:
-    for path in _html_files():
+def test_html_is_self_contained(built_html: dict[str, Path]) -> None:
+    for path in [*built_html.values(), paths.ROOT / "index.html"]:
         parser = _Structure()
         parser.feed(path.read_text(encoding="utf-8"))
         assert not parser.external, f"{path.name}: external resources {parser.external[:3]}"
+
+
+def test_generated_html_matches_hash_manifest(built_html: dict[str, Path]) -> None:
+    manifest = json.loads(
+        (paths.ROOT / "tests" / "golden_html.json").read_text(encoding="utf-8")
+    )
+    for name, path in built_html.items():
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest == manifest[name], f"{name} changed; run: make hashes"
 
 
 def test_agents_md_stays_short_and_links_readme() -> None:

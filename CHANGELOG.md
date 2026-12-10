@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.6 — 2026-12-10
+
+- Added a GitHub Pages artifact workflow (`pages.yml`) that builds all
+  dashboards and deploys `_site/` with `actions/deploy-pages`.
+- Added `tests/golden_html.json`; HTML golden checks now use SHA256 hashes
+  instead of committed multi-megabyte files.
+- Added `make hashes` to refresh the manifest after an intentional UI change.
+- Prepared generated dashboards to be removed from git tracking.
+
 ## 0.9.5 — 2026-12-10
 
 - Renamed the GitHub repository to `7mag-dashboard` and updated all clone,

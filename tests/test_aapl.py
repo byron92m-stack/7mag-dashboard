@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -13,8 +12,6 @@ from mag7.companies.aapl import annual, quarterly
 from mag7.render.company import render
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _without_timestamp(payload: dict) -> dict:
@@ -61,9 +58,3 @@ def test_aapl_dashboard_builds(tmp_path: Path) -> None:
     assert 'id="chart1"' in html
     assert 'id="chart6"' in html
     assert "Q3 FY2026" in html
-
-
-def test_aapl_html_is_byte_identical(tmp_path: Path) -> None:
-    output = tmp_path / "aapl.html"
-    render("AAPL", out_path=output)
-    assert _sha256(output) == _sha256(paths.dashboard_path("AAPL"))

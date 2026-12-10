@@ -15,14 +15,14 @@ The root `index.html` is a landing page linking to the seven dashboards and the 
 
 | Ticker | Company | Status | Dashboard |
 |---|---|---|---|
-| **NVDA** | NVIDIA Corporation | Implemented (FY2022–FY2026 + Q3 FY2027) | [`nvda_dashboard.html`](nvda_dashboard.html) |
-| **AAPL** | Apple Inc. | Implemented (FY2022–FY2026 + Q1–Q3 FY2026) | [`aapl_dashboard.html`](aapl_dashboard.html) |
-| **MSFT** | Microsoft Corporation | Implemented (FY2022–FY2026 + Q1 FY2027) | [`msft_dashboard.html`](msft_dashboard.html) |
-| **GOOGL** | Alphabet Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`googl_dashboard.html`](googl_dashboard.html) |
-| **AMZN** | Amazon.com, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`amzn_dashboard.html`](amzn_dashboard.html) |
-| **META** | Meta Platforms, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`meta_dashboard.html`](meta_dashboard.html) |
-| **TSLA** | Tesla, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`tsla_dashboard.html`](tsla_dashboard.html) |
-| **MAG7** | Cross-company comparison | Implemented (TTM) | [`mag7_comparison.html`](mag7_comparison.html) |
+| **NVDA** | NVIDIA Corporation | Implemented (FY2022–FY2026 + Q3 FY2027) | [`nvda_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/nvda_dashboard.html) |
+| **AAPL** | Apple Inc. | Implemented (FY2022–FY2026 + Q1–Q3 FY2026) | [`aapl_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/aapl_dashboard.html) |
+| **MSFT** | Microsoft Corporation | Implemented (FY2022–FY2026 + Q1 FY2027) | [`msft_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/msft_dashboard.html) |
+| **GOOGL** | Alphabet Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`googl_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/googl_dashboard.html) |
+| **AMZN** | Amazon.com, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`amzn_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/amzn_dashboard.html) |
+| **META** | Meta Platforms, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`meta_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/meta_dashboard.html) |
+| **TSLA** | Tesla, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`tsla_dashboard.html`](https://byron92m-stack.github.io/7mag-dashboard/tsla_dashboard.html) |
+| **MAG7** | Cross-company comparison | Implemented (TTM) | [`mag7_comparison.html`](https://byron92m-stack.github.io/7mag-dashboard/mag7_comparison.html) |
 
 The comparison dashboard is live and closes the final phase of the project.
 
@@ -377,7 +377,7 @@ Multiples are reference values, not investment advice.
 
 ## Mag7 TTM comparison
 
-[`mag7_comparison.html`](mag7_comparison.html) combines the seven companies on a trailing-twelve-month
+[`mag7_comparison.html`](https://byron92m-stack.github.io/7mag-dashboard/mag7_comparison.html) combines the seven companies on a trailing-twelve-month
 (TTM) basis and adds a qualitative layer on top of the numbers.
 
 ### What the dashboard includes
@@ -631,7 +631,7 @@ Tesla's fiscal year ends on December 31:
 │       ├── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META/TSLA)
 │       └── compare.py      Mag7 TTM comparison dashboard
 ├── tests/
-│   ├── test_golden.py      NVIDIA golden tests: JSON + byte-identical HTML
+│   ├── test_golden.py      NVIDIA golden tests: JSON + hash manifest
 │   ├── test_aapl.py        Apple golden tests: JSON + renderer smoke test
 │   ├── test_msft.py        Microsoft golden tests + Q4 derivation
 │   ├── test_googl.py       Alphabet golden tests + segment reconciliation
@@ -639,6 +639,7 @@ Tesla's fiscal year ends on December 31:
 │   ├── test_meta.py        Meta golden tests
 │   ├── test_tsla.py        Tesla golden tests
 │   ├── test_compare.py     Mag7 TTM comparison tests
+│   ├── test_html.py         HTML language, ARIA and hash-manifest checks
 │   ├── test_cli.py         CLI dispatch and SEC contact guard
 │   ├── test_quality.py     Validation/net-cash/ROIC invariants
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT/GOOGL
@@ -672,15 +673,10 @@ Tesla's fiscal year ends on December 31:
 │   ├── tsla_price.csv      Market price used by the valuation (committed)
 │   ├── mag7_comparison.json  Combined TTM metrics + qualitative profiles (committed)
 │   └── raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META,TSLA}/  SEC caches (ignored)
-├── nvda_dashboard.html     Generated NVIDIA dashboard (committed)
-├── aapl_dashboard.html     Generated Apple dashboard (committed)
-├── msft_dashboard.html     Generated Microsoft dashboard (committed)
-├── googl_dashboard.html    Generated Alphabet dashboard (committed)
-├── amzn_dashboard.html     Generated Amazon dashboard (committed)
-├── meta_dashboard.html     Generated Meta dashboard (committed)
-├── tsla_dashboard.html     Generated Tesla dashboard (committed)
-├── mag7_comparison.html    Generated Mag7 TTM comparison (committed)
-├── index.html              Multi-company landing page
+├── index.html              Source landing page (committed)
+├── _site/                  Pages artifact assembled by CI (ignored)
+│                           generated dashboards are not versioned
+├── .github/workflows/pages.yml  Build and deploy generated HTML
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
 ├── .nojekyll               Disable Jekyll processing on GitHub Pages
@@ -829,16 +825,17 @@ bash.
 .venv/bin/python -m pytest -q
 ```
 
-The tests compare the refactored pipeline against the committed JSON, require the NVIDIA HTML to be
-byte-identical to `nvda_dashboard.html`, and check the seven-company TTM model and comparison HTML.
+The tests compare the refactored pipeline against the committed JSON, check the seven-company TTM
+model, and verify generated HTML against `tests/golden_html.json`. The manifest is updated with
+`make hashes` after an intentional dashboard change.
 Tests that need the ignored `data/raw` caches are marked `raw`; in a clean clone run:
 
 ```bash
 .venv/bin/python -m pytest -q -m "not raw"
 ```
 
-With local caches, `pytest -q` runs the full suite. CI runs the non-raw suite and rebuilds the
-committed dashboards to detect drift.
+With local caches, `pytest -q` runs the full suite. CI runs the non-raw suite and rebuilds all dashboards; the Pages workflow publishes the generated
+HTML as an artifact.
 
 ---
 
@@ -1081,9 +1078,9 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
 ## Publishing the dashboard
 
 The dashboards are static, self-contained HTML files. Any static host can serve them; no server-side
-runtime is needed. The repository includes `index.html`, a landing page that links to every
-implemented company (`nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
-`googl_dashboard.html`, `amzn_dashboard.html`, `meta_dashboard.html`, `tsla_dashboard.html`).
+runtime is needed. `index.html` is committed; the eight dashboard HTML files are generated by
+`make build` and are **not versioned**. GitHub Actions builds them and deploys the resulting
+artifact to Pages.
 
 ### Option A — GitHub Pages (recommended)
 
@@ -1101,15 +1098,16 @@ GitHub Pages is free for public repositories and is the natural choice for this 
    Use your GitHub username and a **personal access token** as the password. Never commit the token.
 
 3. In the repository, open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select branch **`main`** and folder **`/ (root)`**, then **Save**.
-6. Wait one or two minutes. The dashboard will be at:
+4. Under **Build and deployment**, choose **GitHub Actions**.
+5. Push to `main` or run the **Deploy Pages** workflow manually.
+6. Wait for the workflow. The dashboard will be at:
 
    ```
    https://byron92m-stack.github.io/7mag-dashboard/
    ```
 
-   The root `index.html` is the landing page for the implemented companies.
+   The workflow runs `make build`, copies `index.html` and the generated dashboards into `_site/`,
+   uploads the artifact and deploys it. Generated HTML stays out of git.
 
 **Important:** GitHub Pages sites are public. NVIDIA's data is public SEC data, so this is fine for
 this project. Do not use GitHub Pages for confidential company data.
@@ -1117,8 +1115,8 @@ this project. Do not use GitHub Pages for confidential company data.
 ### Option B — Netlify Drop (fastest, no git)
 
 1. Open <https://app.netlify.com/drop>.
-2. Drag the project folder (or just `index.html` and the three `*_dashboard.html` files) into the
-   page.
+2. Run `make build`, then drag `index.html`, `.nojekyll` and the eight generated HTML files into
+   the page.
 3. Netlify returns a public URL immediately.
 4. Create a free account to keep the site and rename it.
 
@@ -1130,8 +1128,8 @@ the new HTML again.
 1. Push the repository to GitHub (steps A1–A2).
 2. In Cloudflare Pages, connect the repository.
 3. Framework preset: **None**.
-4. Build command: leave empty.
-5. Output directory: `/` (the repository root).
+4. Build command: `make build`.
+5. Output directory: `/` (the repository root; generated HTML is created there).
 6. Deploy.
 
 Cloudflare Pages is free for static sites. If you need restricted access, **Cloudflare Access**
@@ -1142,7 +1140,7 @@ private link.
 
 1. Import the GitHub repository into Vercel.
 2. Framework preset: **Other**.
-3. Build command: leave empty.
+3. Build command: `make build`.
 4. Output directory: `.`.
 5. Deploy.
 

@@ -17,13 +17,5 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Unit and render tests (no SEC raw caches)
         run: python -m pytest -q -m "not raw"
-      - name: Rebuild committed dashboards and detect drift
-        run: |
-          python -m mag7 build NVDA
-          python -m mag7 build AAPL
-          python -m mag7 build MSFT
-          python -m mag7 build GOOGL
-          python -m mag7 build AMZN
-          python -m mag7 build META
-          python -m mag7 build TSLA
-          git diff --exit-code
+      - name: Verify all dashboards build
+        run: make build

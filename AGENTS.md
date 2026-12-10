@@ -24,6 +24,7 @@ make test-full            # full suite (requires data/raw)
 make build                # rebuild all dashboards + comparison
 make compare              # rebuild the Mag7 comparison only
 make validate             # stored validation checks for all companies
+make hashes               # update tests/golden_html.json after an intentional UI change
 ```
 
 Canonical data refresh:
@@ -37,6 +38,7 @@ export SEC_USER_AGENT="Your Name your@email.com"   # required for network
 ## Non-negotiables
 
 - Never hand-edit generated `*_dashboard.html` or `mag7_comparison.html`; rebuild them.
+- Generated HTML is not versioned; `pages.yml` builds and deploys `_site/` as a Pages artifact.
 - Keep committed JSON deterministic: no `date.today()` or timestamps in generated artifacts.
 - Keep comparison and company dashboards consistent: P/E TTM, net-cash definition, ROIC basis, TTM windows.
 - Do not change metric definitions or fiscal logic without updating the relevant `README.md` section and tests.
@@ -58,7 +60,7 @@ export SEC_USER_AGENT="Your Name your@email.com"   # required for network
 ## Definition of done
 
 - Tests pass and the working tree is clean after build.
-- Dashboards rebuild deterministically (no unexpected diff).
+- Dashboards rebuild deterministically and match `tests/golden_html.json`.
 - No Spanish, PII or secrets in tracked files or generated HTML.
 - CI is green and changed live HTML matches the local SHA256.
 - Affected companies, metrics and data diffs are listed in the final summary.

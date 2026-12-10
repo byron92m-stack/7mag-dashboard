@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -19,8 +18,6 @@ def _without_timestamp(payload: dict) -> dict:
     return payload
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 @pytest.mark.raw
@@ -72,4 +69,3 @@ def test_msft_dashboard_builds(tmp_path: Path) -> None:
     assert "Microsoft Corporation" in html
     assert "Q1 FY2027" in html
     assert "Agents &amp; Infrastructure" in html
-    assert _sha256(output) == _sha256(paths.dashboard_path("MSFT"))
