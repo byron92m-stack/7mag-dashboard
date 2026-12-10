@@ -593,6 +593,7 @@ nvda-dashboard/
 │   ├── normalize/
 │   │   └── periods.py      Fiscal calendars, quarter labels, 10-Q selection
 │   ├── companies/
+│   │   ├── price.py        Shared Nasdaq price fetcher (tenant wrappers)
 │   │   ├── provenance.py   Accession/filed metadata for annual periods
 │   │   ├── nvda/
 │   │   │   ├── annual.py       NVDA 10-K -> data/nvda_fy.json

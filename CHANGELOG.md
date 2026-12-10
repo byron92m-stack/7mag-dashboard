@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.4 — 2026-12-10
+
+- Replaced seven duplicated Nasdaq price adapters with one shared
+  `mag7/companies/price.py`; tenant modules are thin compatibility wrappers.
+- Updated the CLI to use the shared price fetcher.
+- Added parser/CSV tests for the price pipeline.
+
 ## 0.9.3 — 2026-12-10
 
 - Removed the generation date from the comparison JSON and added a

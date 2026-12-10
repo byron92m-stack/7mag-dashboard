@@ -93,23 +93,9 @@ def cmd_build(args: argparse.Namespace) -> int:
 def cmd_price(args: argparse.Namespace) -> int:
     company = get_company(args.ticker)
     _require_implemented(company)
-    if company.ticker == "NVDA":
-        from mag7.companies.nvda.price import main as price_main
-    elif company.ticker == "AAPL":
-        from mag7.companies.aapl.price import main as price_main
-    elif company.ticker == "MSFT":
-        from mag7.companies.msft.price import main as price_main
-    elif company.ticker == "GOOGL":
-        from mag7.companies.googl.price import main as price_main
-    elif company.ticker == "AMZN":
-        from mag7.companies.amzn.price import main as price_main
-    elif company.ticker == "META":
-        from mag7.companies.meta.price import main as price_main
-    elif company.ticker == "TSLA":
-        from mag7.companies.tsla.price import main as price_main
-    else:
-        raise SystemExit(f"No price fetcher for {company.ticker} yet.")
-    return price_main()
+    from mag7.companies.price import fetch_price
+
+    return fetch_price(company.ticker)
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
