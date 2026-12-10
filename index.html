@@ -17,6 +17,8 @@
     --googl: #4285f4;
     --amzn: #ff9900;
     --meta: #0866ff;
+    --tsla: #e82127;
+    --compare: #7c3aed;
   }
   * { box-sizing: border-box; }
   body {
@@ -33,7 +35,7 @@
   .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
   h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.02; letter-spacing: -.04em; margin: 12px 0 14px; }
   .sub { color: var(--muted); font-size: 16px; max-width: 720px; line-height: 1.55; margin: 0 0 34px; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .card {
     display: block;
     background: var(--card);
@@ -52,6 +54,9 @@
   .card.googl:hover { border-color: var(--googl); }
   .card.amzn:hover { border-color: var(--amzn); }
   .card.meta:hover { border-color: var(--meta); }
+  .card.tsla:hover { border-color: var(--tsla); }
+  .card.comparison { border-style: dashed; }
+  .card.comparison:hover { border-color: var(--compare); }
   .ticker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; padding: 5px 10px; border-radius: 999px; }
   .nvda .ticker { color: #3d6400; background: rgba(118, 185, 0, .12); }
   .aapl .ticker { color: #0050a8; background: rgba(0, 113, 227, .10); }
@@ -59,6 +64,8 @@
   .googl .ticker { color: #174ea6; background: rgba(66, 133, 244, .12); }
   .amzn .ticker { color: #8a4b00; background: rgba(255, 153, 0, .14); }
   .meta .ticker { color: #0047b3; background: rgba(8, 102, 255, .10); }
+  .tsla .ticker { color: #8a1116; background: rgba(232, 33, 39, .10); }
+  .comparison .ticker { color: #5b21b6; background: rgba(124, 58, 237, .10); }
   h2 { font-size: 26px; margin: 14px 0 6px; letter-spacing: -.02em; }
   .desc { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
   .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0 20px; }
@@ -72,6 +79,8 @@
   .googl .cta { color: #174ea6; }
   .amzn .cta { color: #8a4b00; }
   .meta .cta { color: #0047b3; }
+  .tsla .cta { color: #8a1116; }
+  .comparison .cta { color: #5b21b6; }
   .soon { margin-top: 28px; background: rgba(255, 255, 255, .7); border: 1px dashed var(--line); border-radius: 16px; padding: 18px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
   footer { margin-top: 34px; color: var(--muted); font-size: 12px; }
   footer a { color: var(--muted); }
@@ -166,11 +175,37 @@
       </div>
       <div class="cta">Abrir dashboard →</div>
     </a>
+
+    <a class="card tsla" href="tsla_dashboard.html">
+      <span class="ticker">TSLA</span>
+      <h2>Tesla, Inc.</h2>
+      <p class="desc">FY2021–FY2025 + Q1–Q3 FY2026. Automotive, Energy, geografía y valoración.</p>
+      <div class="metrics">
+        <div class="metric"><div class="label">Ingresos FY2025</div><div class="value">$94.8B</div></div>
+        <div class="metric"><div class="label">Ingresos Q3 FY2026</div><div class="value">$28.0B</div></div>
+        <div class="metric"><div class="label">Ganancia neta FY2025</div><div class="value">$3.8B</div></div>
+        <div class="metric"><div class="label">Margen bruto Q3</div><div class="value">19.6%</div></div>
+      </div>
+      <div class="cta">Abrir dashboard →</div>
+    </a>
+
+    <div class="card comparison">
+      <span class="ticker">NEXT</span>
+      <h2>Mag7 Comparison — TTM</h2>
+      <p class="desc">Vista comparativa de las siete magníficas: ingresos TTM, márgenes, FCF, ROIC y múltiplos.</p>
+      <div class="metrics">
+        <div class="metric"><div class="label">Empresas</div><div class="value">7</div></div>
+        <div class="metric"><div class="label">Base</div><div class="value">TTM</div></div>
+        <div class="metric"><div class="label">Estado</div><div class="value">Por construir</div></div>
+        <div class="metric"><div class="label">Fase</div><div class="value">Final</div></div>
+      </div>
+      <div class="cta">Próximamente →</div>
+    </div>
   </div>
 
   <div class="soon">
-    <b>Roadmap:</b> el registro ya incluye TSLA. Cuando esté implementado, la última fase añade la
-    vista comparativa TTM de las siete magníficas.
+    <b>Roadmap:</b> las siete magníficas ya están implementadas. La última fase es la vista
+    comparativa TTM que unirá NVDA, AAPL, MSFT, GOOGL, AMZN, META y TSLA.
   </div>
 
   <footer>

@@ -1,9 +1,9 @@
-# Mag7 Financial Dashboards — NVIDIA + Apple + Microsoft + Alphabet + Amazon + Meta
+# Mag7 Financial Dashboards — the full seven
 
 Self-contained, interactive financial dashboards built from official **SEC XBRL** data. The project
-started with **NVIDIA (NVDA)** and now includes **Apple (AAPL)**, **Microsoft (MSFT)**,
-**Alphabet (GOOGL)**, **Amazon (AMZN)** and **Meta (META)**. Each company renders to one offline
-HTML file with no server, database or internet connection.
+now includes all seven Magnificent Seven companies: **NVIDIA (NVDA)**, **Apple (AAPL)**,
+**Microsoft (MSFT)**, **Alphabet (GOOGL)**, **Amazon (AMZN)**, **Meta (META)** and **Tesla (TSLA)**.
+Each company renders to one offline HTML file with no server, database or internet connection.
 
 **Live demo / landing page:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
 
@@ -19,7 +19,9 @@ The root `index.html` is a landing page linking to the implemented companies.
 | **GOOGL** | Alphabet Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`googl_dashboard.html`](googl_dashboard.html) |
 | **AMZN** | Amazon.com, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`amzn_dashboard.html`](amzn_dashboard.html) |
 | **META** | Meta Platforms, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`meta_dashboard.html`](meta_dashboard.html) |
-| TSLA | Tesla, Inc. | Registered (FYE December) | Phase 3 |
+| **TSLA** | Tesla, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`tsla_dashboard.html`](tsla_dashboard.html) |
+
+The comparison dashboard (TTM across the seven) is the remaining final phase.
 
 The registry lives in [`config/companies.yaml`](config/companies.yaml). Adding a company means
 adding its tag/segment mappings and a thin normalization adapter; the SEC client, fiscal-calendar
@@ -322,6 +324,49 @@ Multiples are reference values, not investment advice.
 
 ---
 
+## Tesla dashboard
+
+Tesla's dashboard covers FY2021–FY2025 plus Q1–Q3 FY2026. Tesla's fiscal year ends on December 31;
+the latest annual report is FY2025.
+
+### Tesla FY2025 snapshot
+
+| Metric | FY2025 |
+|---|---:|
+| Revenue | $94.8B |
+| Net income | $3.8B |
+| Gross margin | 18.0% |
+| Operating margin | 4.6% |
+| Net margin | 4.0% |
+| Diluted EPS | $1.08 |
+| Free cash flow | $6.2B |
+| Net cash | $35.7B |
+| Total debt | $8.4B |
+
+FY2025 segments: Automotive **$82.1B**, Energy Generation & Storage **$12.8B**.
+
+### Tesla Q3 FY2026 snapshot (10-Q filed 2026-10-22)
+
+| Metric | Q3 FY2026 | Q3 FY2025 | YoY |
+|---|---:|---:|---:|
+| Revenue | $28.0B | $28.1B | -0.2% |
+| Gross margin | 19.6% | 17.0% | +2.6 pp |
+| Operating margin | 2.6% | 6.9% | -4.3 pp |
+| Net income | $0.8B | $1.4B | -42.7% |
+| Diluted EPS | $0.22 | $0.39 | -43.6% |
+
+Q3 FY2026 segments: Automotive **$25.2B**, Energy Generation & Storage **$2.9B**.
+Geography: United States **$12.5B**, China **$5.2B**, Other countries **$10.3B**.
+
+> **Nota:** el P/E de Tesla es muy alto (~322x) porque las ganancias están deprimidas frente a una
+> capitalización de ~$1.2T. Los múltiplos son referencias, no una recomendación. El dashboard separa
+> Automotive y Energy; los servicios y otros ingresos se incluyen dentro de Automotive.
+
+**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E **321.6x**.
+Multiples are reference values, not investment advice.
+
+---
+
 ## Data sources
 
 - **Consolidated financials:** [SEC XBRL companyfacts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json)
@@ -370,6 +415,10 @@ Multiples are reference values, not investment advice.
   2025-12-31); latest 10-Qs are Q1–Q3 FY2026. Segments use `StatementBusinessSegmentsAxis`
   (Family of Apps, Reality Labs); geography uses `StatementGeographicalAxis`
   (US & Canada, Europe, Asia Pacific, Rest of World). Price snapshot: `data/meta_price.csv`.
+- **Tesla (TSLA):** companyfacts CIK `0001318605`; latest 10-K is FY2025 (period ended
+  2025-12-31); latest 10-Qs are Q1–Q3 FY2026. Segments use `StatementBusinessSegmentsAxis`
+  (Automotive, Energy Generation & Storage); geography uses `StatementGeographicalAxis`
+  (US, China, Other countries). Price snapshot: `data/tsla_price.csv`.
 
 ### Fiscal years — NVIDIA
 
@@ -443,6 +492,18 @@ Meta's fiscal year ends on December 31:
 | FY2024 | 2024-12-31 |
 | FY2025 | 2025-12-31 |
 
+### Fiscal years — Tesla
+
+Tesla's fiscal year ends on December 31:
+
+| Fiscal year | Fiscal-year end |
+|---|---|
+| FY2021 | 2021-12-31 |
+| FY2022 | 2022-12-31 |
+| FY2023 | 2023-12-31 |
+| FY2024 | 2024-12-31 |
+| FY2025 | 2025-12-31 |
+
 ---
 
 ## Project structure
@@ -481,15 +542,19 @@ nvda-dashboard/
 │   │   │   ├── annual.py       AMZN 10-K -> data/amzn_fy.json
 │   │   │   ├── quarterly.py    AMZN 10-Q -> data/amzn_quarters.json
 │   │   │   └── price.py        Nasdaq close -> data/amzn_price.csv
-│   │   └── meta/
-│   │       ├── annual.py       META 10-K -> data/meta_fy.json
-│   │       ├── quarterly.py    META 10-Q -> data/meta_quarters.json
-│   │       └── price.py        Nasdaq close -> data/meta_price.csv
+│   │   ├── meta/
+│   │   │   ├── annual.py       META 10-K -> data/meta_fy.json
+│   │   │   ├── quarterly.py    META 10-Q -> data/meta_quarters.json
+│   │   │   └── price.py        Nasdaq close -> data/meta_price.csv
+│   │   └── tsla/
+│   │       ├── annual.py       TSLA 10-K -> data/tsla_fy.json
+│   │       ├── quarterly.py    TSLA 10-Q -> data/tsla_quarters.json
+│   │       └── price.py        Nasdaq close -> data/tsla_price.csv
 │   ├── analytics/
 │   │   └── metrics.py      Pure ratio and formatting helpers
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
-│       └── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META)
+│       └── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META/TSLA)
 ├── tests/
 │   ├── test_golden.py      NVIDIA golden tests: JSON + byte-identical HTML
 │   ├── test_aapl.py        Apple golden tests: JSON + renderer smoke test
@@ -497,6 +562,7 @@ nvda-dashboard/
 │   ├── test_googl.py       Alphabet golden tests + segment reconciliation
 │   ├── test_amzn.py        Amazon golden tests
 │   ├── test_meta.py        Meta golden tests
+│   ├── test_tsla.py        Tesla golden tests
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT/GOOGL
 ├── fetch_sec_nvda.py       Legacy wrapper -> mag7.companies.nvda.annual
 ├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
@@ -524,13 +590,17 @@ nvda-dashboard/
 │   ├── meta_fy.json        Normalized FY2021–FY2025 dataset (committed)
 │   ├── meta_quarters.json  Normalized Q1–Q3 FY2026 + prior-year Q3 (committed)
 │   ├── meta_price.csv      Market price used by the valuation (committed)
-│   └── raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META}/  SEC caches (ignored)
+│   ├── tsla_fy.json        Normalized FY2021–FY2025 dataset (committed)
+│   ├── tsla_quarters.json  Normalized Q1–Q3 FY2026 + prior-year Q3 (committed)
+│   ├── tsla_price.csv      Market price used by the valuation (committed)
+│   └── raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META,TSLA}/  SEC caches (ignored)
 ├── nvda_dashboard.html     Generated NVIDIA dashboard (committed)
 ├── aapl_dashboard.html     Generated Apple dashboard (committed)
 ├── msft_dashboard.html     Generated Microsoft dashboard (committed)
 ├── googl_dashboard.html    Generated Alphabet dashboard (committed)
 ├── amzn_dashboard.html     Generated Amazon dashboard (committed)
 ├── meta_dashboard.html     Generated Meta dashboard (committed)
+├── tsla_dashboard.html     Generated Tesla dashboard (committed)
 ├── index.html              Multi-company landing page
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
@@ -548,10 +618,10 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
 - `mag7.sec` knows nothing about a specific company: it downloads, caches and selects SEC facts.
 - `mag7.normalize.periods` owns the generic fiscal calendar, quarter labels and 10-Q selection.
 - `config/companies.yaml` owns CIKs, fiscal calendars, colors and segment mappings.
-- `mag7.companies.{nvda,aapl,msft,googl,amzn,meta}` only own their tag lists, balance-sheet quirks
-  and segment calendars.
+- `mag7.companies.{nvda,aapl,msft,googl,amzn,meta,tsla}` only own their tag lists,
+  balance-sheet quirks and segment calendars.
 - `mag7.render.nvda` keeps the custom NVIDIA presentation; `mag7.render.company` is the generic
-  renderer used by Apple, Microsoft, Alphabet, Amazon, Meta and future tenants.
+  renderer used by the other six tenants.
 - The legacy top-level scripts remain as thin wrappers, so existing commands and the published
   GitHub Pages build keep working.
 
@@ -595,6 +665,7 @@ still declare your contact.
 .venv/bin/python -m mag7 fetch GOOGL --refresh
 .venv/bin/python -m mag7 fetch AMZN --refresh
 .venv/bin/python -m mag7 fetch META --refresh
+.venv/bin/python -m mag7 fetch TSLA --refresh
 ```
 
 Each command downloads `companyfacts`, submissions, the five 10-K instances, the latest 10-Qs and
@@ -610,6 +681,7 @@ Useful variants:
 .venv/bin/python -m mag7 fetch GOOGL --offline
 .venv/bin/python -m mag7 fetch AMZN --offline
 .venv/bin/python -m mag7 fetch META --offline
+.venv/bin/python -m mag7 fetch TSLA --offline
 ```
 
 ### 5. Refresh the market price (optional)
@@ -621,6 +693,7 @@ Useful variants:
 .venv/bin/python -m mag7 price GOOGL
 .venv/bin/python -m mag7 price AMZN
 .venv/bin/python -m mag7 price META
+.venv/bin/python -m mag7 price TSLA
 ```
 
 This writes the committed price CSV for each company. The repository already contains snapshots, so
@@ -635,10 +708,12 @@ this step is optional; the dashboards build offline with the committed CSVs.
 .venv/bin/python -m mag7 build GOOGL
 .venv/bin/python -m mag7 build AMZN
 .venv/bin/python -m mag7 build META
+.venv/bin/python -m mag7 build TSLA
 ```
 
 Outputs: `nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
-`googl_dashboard.html`, `amzn_dashboard.html` and `meta_dashboard.html`. The root
+`googl_dashboard.html`, `amzn_dashboard.html`, `meta_dashboard.html` and `tsla_dashboard.html`.
+The root
 `index.html` links to all implemented companies.
 
 ### 7. Validate and open them
@@ -650,6 +725,7 @@ Outputs: `nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
 .venv/bin/python -m mag7 validate GOOGL
 .venv/bin/python -m mag7 validate AMZN
 .venv/bin/python -m mag7 validate META
+.venv/bin/python -m mag7 validate TSLA
 xdg-open index.html
 ```
 
@@ -679,6 +755,7 @@ to be byte-identical to `nvda_dashboard.html`.
 .venv/bin/python -m mag7 fetch GOOGL
 .venv/bin/python -m mag7 fetch AMZN
 .venv/bin/python -m mag7 fetch META
+.venv/bin/python -m mag7 fetch TSLA
 
 # Force a fresh download
 .venv/bin/python -m mag7 fetch NVDA --refresh
@@ -687,9 +764,10 @@ to be byte-identical to `nvda_dashboard.html`.
 .venv/bin/python -m mag7 fetch GOOGL --refresh
 .venv/bin/python -m mag7 fetch AMZN --refresh
 .venv/bin/python -m mag7 fetch META --refresh
+.venv/bin/python -m mag7 fetch TSLA --refresh
 
-# Work without network, using data/raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META}
-.venv/bin/python -m mag7 fetch META --offline
+# Work without network, using data/raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META,TSLA}
+.venv/bin/python -m mag7 fetch TSLA --offline
 
 # Rebuild the HTML from the normalized JSON files
 .venv/bin/python -m mag7 build NVDA
@@ -698,6 +776,7 @@ to be byte-identical to `nvda_dashboard.html`.
 .venv/bin/python -m mag7 build GOOGL
 .venv/bin/python -m mag7 build AMZN
 .venv/bin/python -m mag7 build META
+.venv/bin/python -m mag7 build TSLA
 
 # Print the stored validation checks
 .venv/bin/python -m mag7 validate NVDA
@@ -706,10 +785,11 @@ to be byte-identical to `nvda_dashboard.html`.
 .venv/bin/python -m mag7 validate GOOGL
 .venv/bin/python -m mag7 validate AMZN
 .venv/bin/python -m mag7 validate META
+.venv/bin/python -m mag7 validate TSLA
 ```
 
 The large caches (`companyfacts`, 10-K/10-Q instances and filing indexes) live in
-`data/raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META}/` and are ignored by git. The small normalized datasets
+`data/raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META,TSLA}/` and are ignored by git. The small normalized datasets
 (`data/*_fy.json`, `data/*_quarters.json`) and price CSVs are committed, so the dashboards can be
 rebuilt without redownloading anything.
 
@@ -881,9 +961,9 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
 ```
 
 Expected result: NVDA has 17 Plotly containers (`chart1`–`chart16` plus `chart4b`); AAPL and AMZN
-have 8 (`chart1`–`chart8`); MSFT, GOOGL and META each have 7 (`chart1`–`chart7`, because they have
-no product-platform chart). There should be no JavaScript errors and no external `<script src>` or
-`<link href>` resources.
+have 8 (`chart1`–`chart8`); MSFT, GOOGL, META and TSLA each have 7 (`chart1`–`chart7`, because they
+have no product-platform chart). There should be no JavaScript errors and no external
+`<script src>` or `<link href>` resources.
 The generic renderer can be checked the same way:
 
 ```bash
@@ -901,7 +981,7 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
 The dashboards are static, self-contained HTML files. Any static host can serve them; no server-side
 runtime is needed. The repository includes `index.html`, a landing page that links to every
 implemented company (`nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
-`googl_dashboard.html`, `amzn_dashboard.html`, `meta_dashboard.html`).
+`googl_dashboard.html`, `amzn_dashboard.html`, `meta_dashboard.html`, `tsla_dashboard.html`).
 
 ### Option A — GitHub Pages (recommended)
 
@@ -1059,6 +1139,15 @@ repository root.
 - Meta's recent PP&E tag includes finance leases, and intangibles can be embedded in “Other
   assets”; the adapter derives intangibles/other assets and non-current taxes as residuals to keep
   the balance sheet reconciling across years.
+- Tesla's latest annual report is FY2025 because FY2026 ends on 2026-12-31; the annual series is
+  FY2021–FY2025 and the quarterly tab covers Q1–Q3 FY2026.
+- Tesla reports Automotive and Energy Generation & Storage; Services and Other is inside
+  Automotive. The dashboard shows both segments and the US/China/Other geography mix.
+- Tesla's P/E is extremely high (~322x) because earnings are depressed relative to a ~$1.2T market
+  cap. Multiples are reference values, not investment advice.
+- Tesla's balance includes operating lease vehicles, energy generation systems, digital assets and
+  noncontrolling interests; the adapter derives “other non-current assets” and total equity so the
+  balance sheet reconciles with and without NCI.
 - `companyfacts` may contain restatements. The script picks the most recently filed 10-K value for
   each fiscal year-end.
 - Customer concentration (two customers = 22% + 14% of FY2026 revenue) and geographic revenue

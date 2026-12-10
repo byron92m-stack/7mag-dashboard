@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch build validate price test
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build validate price test
 
 list:
 	$(PYTHON) -m mag7 list
@@ -23,6 +23,9 @@ fetch-amzn:
 fetch-meta:
 	$(PYTHON) -m mag7 fetch META --refresh
 
+fetch-tsla:
+	$(PYTHON) -m mag7 fetch TSLA --refresh
+
 fetch:
 	$(PYTHON) -m mag7 fetch NVDA
 	$(PYTHON) -m mag7 fetch AAPL
@@ -30,6 +33,7 @@ fetch:
 	$(PYTHON) -m mag7 fetch GOOGL
 	$(PYTHON) -m mag7 fetch AMZN
 	$(PYTHON) -m mag7 fetch META
+	$(PYTHON) -m mag7 fetch TSLA
 
 build:
 	$(PYTHON) -m mag7 build NVDA
@@ -38,6 +42,7 @@ build:
 	$(PYTHON) -m mag7 build GOOGL
 	$(PYTHON) -m mag7 build AMZN
 	$(PYTHON) -m mag7 build META
+	$(PYTHON) -m mag7 build TSLA
 
 validate:
 	$(PYTHON) -m mag7 validate NVDA
@@ -46,6 +51,7 @@ validate:
 	$(PYTHON) -m mag7 validate GOOGL
 	$(PYTHON) -m mag7 validate AMZN
 	$(PYTHON) -m mag7 validate META
+	$(PYTHON) -m mag7 validate TSLA
 
 price:
 	$(PYTHON) -m mag7 price NVDA
@@ -54,6 +60,7 @@ price:
 	$(PYTHON) -m mag7 price GOOGL
 	$(PYTHON) -m mag7 price AMZN
 	$(PYTHON) -m mag7 price META
+	$(PYTHON) -m mag7 price TSLA
 
 test:
 	$(PYTHON) -m pytest -q

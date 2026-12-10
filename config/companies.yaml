@@ -388,4 +388,57 @@ companies:
     cik: "0001318605"
     fiscal_year_end_month: 12
     sector: Consumer Discretionary
-    implemented: false
+    beta: 1.5
+    tax_rate: 0.21
+    implemented: true
+    colors:
+      primary: "#e82127"
+      dark: "#171a20"
+    annual_segments:
+      axis: StatementBusinessSegmentsAxis
+      members:
+        AutomotiveSegmentMember: Automotive
+        EnergyGenerationAndStorageSegmentMember: Energy Generation & Storage
+    quarterly:
+      reportable_segments:
+        axis: StatementBusinessSegmentsAxis
+        members:
+          AutomotiveSegmentMember: Automotive
+          EnergyGenerationAndStorageSegmentMember: Energy Generation & Storage
+      market_platform: {}
+      geography:
+        axis: StatementGeographicalAxis
+        members:
+          US: United States
+          CN: China
+          NonUsMember: Other countries
+      note: >-
+        Tesla reporta Automotive y Energy Generation & Storage; Services and
+        Other se incluye dentro de Automotive. La desagregación geográfica
+        (US, China y otros países) suma el ingreso consolidado.
+    balance_rows:
+      - {key: cash, label: Efectivo y equivalentes}
+      - {key: short_term_investments, label: Inversiones a corto plazo}
+      - {key: accounts_receivable, label: Cuentas por cobrar}
+      - {key: inventory, label: Inventarios}
+      - {key: prepaid_other_current, label: Prepagos y otros corrientes}
+      - {key: current_assets, label: Total activo corriente}
+      - {key: ppe, label: PP&E neto}
+      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
+      - {key: digital_assets, label: Activos digitales}
+      - {key: deferred_tax_assets, label: Impuesto a la renta diferido}
+      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
+      - {key: total_assets, label: TOTAL ACTIVOS}
+      - {key: accounts_payable, label: Cuentas por pagar}
+      - {key: accrued_liabilities, label: Gastos acumulados y otros}
+      - {key: deferred_revenue_current, label: Ingresos diferidos corrientes}
+      - {key: debt_current, label: Deuda y leases corrientes}
+      - {key: current_liabilities, label: Total pasivo corriente}
+      - {key: debt_noncurrent, label: Deuda y leases no corrientes}
+      - {key: deferred_revenue_noncurrent, label: Ingresos diferidos no corrientes}
+      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
+      - {key: total_liabilities, label: TOTAL PASIVOS}
+      - {key: equity, label: Patrimonio total (incl. NCI)}
+      - {key: retained_earnings, label: Ganancias retenidas}
+      - {key: total_debt, label: Deuda total}
+      - {key: net_cash, label: Caja neta}

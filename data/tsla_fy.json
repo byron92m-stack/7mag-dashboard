@@ -1,0 +1,490 @@
+{
+  "company": "Tesla, Inc.",
+  "ticker": "TSLA",
+  "cik": "0001318605",
+  "source": "SEC XBRL companyfacts + 10-K instances",
+  "generated_at": "2026-12-10",
+  "fiscal_years": [
+    "FY2021",
+    "FY2022",
+    "FY2023",
+    "FY2024",
+    "FY2025"
+  ],
+  "fiscal_year_ends": [
+    "2021-12-31",
+    "2022-12-31",
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+  ],
+  "currency": "USD",
+  "income": {
+    "revenue": [
+      53823000000,
+      81462000000,
+      96773000000,
+      97690000000,
+      94827000000
+    ],
+    "cost_of_revenue": [
+      40217000000,
+      60609000000,
+      79113000000,
+      80240000000,
+      77733000000
+    ],
+    "gross_profit": [
+      13606000000,
+      20853000000,
+      17660000000,
+      17450000000,
+      17094000000
+    ],
+    "operating_expenses": [
+      7083000000,
+      7197000000,
+      8769000000,
+      10374000000,
+      12739000000
+    ],
+    "research_development": [
+      2593000000,
+      3075000000,
+      3969000000,
+      4540000000,
+      6411000000
+    ],
+    "selling_general_admin": [
+      4517000000,
+      3946000000,
+      4800000000,
+      5150000000,
+      5834000000
+    ],
+    "operating_income": [
+      6523000000,
+      13656000000,
+      8891000000,
+      7076000000,
+      4355000000
+    ],
+    "nonoperating_income": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "interest_expense": [
+      371000000,
+      191000000,
+      156000000,
+      350000000,
+      338000000
+    ],
+    "pretax_income": [
+      6343000000,
+      13719000000,
+      9973000000,
+      8990000000,
+      5278000000
+    ],
+    "income_tax": [
+      699000000,
+      1132000000,
+      -5001000000,
+      1837000000,
+      1423000000
+    ],
+    "net_income": [
+      5519000000,
+      12556000000,
+      14997000000,
+      7091000000,
+      3794000000
+    ],
+    "eps_diluted": [
+      1.63,
+      3.62,
+      4.3,
+      2.04,
+      1.08
+    ]
+  },
+  "balance": {
+    "cash": [
+      17576000000,
+      16253000000,
+      16398000000,
+      16139000000,
+      16513000000
+    ],
+    "short_term_investments": [
+      131000000,
+      5932000000,
+      12696000000,
+      20424000000,
+      27546000000
+    ],
+    "accounts_receivable": [
+      1913000000,
+      2952000000,
+      3508000000,
+      4418000000,
+      4576000000
+    ],
+    "inventory": [
+      5757000000,
+      12839000000,
+      13626000000,
+      12017000000,
+      12392000000
+    ],
+    "prepaid_other_current": [
+      1723000000,
+      2941000000,
+      3388000000,
+      5362000000,
+      7615000000
+    ],
+    "current_assets": [
+      27100000000,
+      40917000000,
+      49616000000,
+      58360000000,
+      68642000000
+    ],
+    "ppe": [
+      18884000000,
+      23548000000,
+      29725000000,
+      35836000000,
+      40643000000
+    ],
+    "operating_lease_assets": [
+      2016000000,
+      2563000000,
+      4180000000,
+      5160000000,
+      6027000000
+    ],
+    "digital_assets": [
+      0.0,
+      0.0,
+      0.0,
+      1076000000,
+      1008000000
+    ],
+    "deferred_tax_assets": [
+      0.0,
+      328000000,
+      6733000000,
+      6524000000,
+      6925000000
+    ],
+    "other_noncurrent_assets": [
+      14131000000.0,
+      14982000000.0,
+      16364000000.0,
+      15114000000,
+      14561000000
+    ],
+    "total_assets": [
+      62131000000,
+      82338000000,
+      106618000000,
+      122070000000,
+      137806000000
+    ],
+    "accounts_payable": [
+      10025000000,
+      15255000000,
+      14431000000,
+      12474000000,
+      13371000000
+    ],
+    "accrued_liabilities": [
+      6644000000,
+      8205000000,
+      9080000000,
+      10723000000,
+      13279000000
+    ],
+    "deferred_revenue_current": [
+      1447000000,
+      1747000000,
+      2864000000,
+      3168000000,
+      3424000000
+    ],
+    "debt_current": [
+      1589000000,
+      1502000000,
+      2373000000,
+      2456000000,
+      1640000000
+    ],
+    "current_liabilities": [
+      19705000000,
+      26709000000,
+      28748000000,
+      28821000000,
+      31714000000
+    ],
+    "debt_noncurrent": [
+      5245000000,
+      1597000000,
+      2857000000,
+      5757000000,
+      6736000000
+    ],
+    "deferred_revenue_noncurrent": [
+      2052000000,
+      2804000000,
+      3251000000,
+      3317000000,
+      3631000000
+    ],
+    "other_noncurrent_liabilities": [
+      3546000000,
+      5330000000,
+      8153000000,
+      10495000000,
+      12860000000
+    ],
+    "total_liabilities": [
+      30548000000,
+      36440000000,
+      43009000000,
+      48390000000,
+      54941000000
+    ],
+    "equity": [
+      31583000000,
+      45898000000,
+      63609000000,
+      73680000000,
+      82865000000
+    ],
+    "retained_earnings": [
+      329000000,
+      12885000000,
+      27882000000,
+      35209000000,
+      39003000000
+    ],
+    "additional_paid_in_capital": [
+      29803000000,
+      32177000000,
+      34892000000,
+      38371000000,
+      42770000000
+    ],
+    "accumulated_other_comprehensive_income": [
+      54000000,
+      -361000000,
+      -143000000,
+      -670000000,
+      361000000
+    ],
+    "noncontrolling_interest": [
+      826000000,
+      785000000,
+      733000000,
+      704000000,
+      670000000
+    ],
+    "total_debt": [
+      6834000000,
+      3099000000,
+      5230000000,
+      8213000000,
+      8376000000
+    ],
+    "net_cash": [
+      10873000000,
+      19086000000,
+      23864000000,
+      28350000000,
+      35683000000
+    ]
+  },
+  "cashflow": {
+    "cfo": [
+      11497000000,
+      14724000000,
+      13256000000,
+      14923000000,
+      14747000000
+    ],
+    "capex": [
+      6482000000,
+      7158000000,
+      8899000000,
+      11342000000,
+      8527000000
+    ],
+    "fcf": [
+      5015000000,
+      7566000000,
+      4357000000,
+      3581000000,
+      6220000000
+    ],
+    "cfi": [
+      -7868000000,
+      -11973000000,
+      -15584000000,
+      -18787000000,
+      -15478000000
+    ],
+    "cff": [
+      -5203000000,
+      -3527000000,
+      2589000000,
+      3853000000,
+      1139000000
+    ],
+    "dividends": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "buybacks": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "depreciation_amortization": [
+      1910000000,
+      2420000000,
+      3330000000,
+      4120000000,
+      5030000000
+    ],
+    "share_based_comp": [
+      2121000000,
+      1560000000,
+      1812000000,
+      1999000000,
+      2825000000
+    ],
+    "change_in_cash": [
+      -1757000000,
+      -1220000000,
+      265000000,
+      -152000000,
+      579000000
+    ]
+  },
+  "meta": {
+    "shares_outstanding": [
+      3100000000,
+      3164000000,
+      3185000000,
+      3216000000,
+      3751000000
+    ],
+    "shares_diluted": [
+      3386000000,
+      3475000000,
+      3485000000,
+      3498000000,
+      3528000000
+    ],
+    "public_float": [
+      541280000000,
+      580480000000,
+      722520000000,
+      550170000000,
+      892930000000
+    ],
+    "market_cap": [
+      541280000000,
+      580480000000,
+      722520000000,
+      550170000000,
+      892930000000
+    ],
+    "market_cap_source": "EntityPublicFloat (SEC, fiscal Q2 end)",
+    "tax_rate_statutory": 0.21
+  },
+  "segments_note": "Tesla reporta Automotive y Energy Generation & Storage; Services and Other se incluye dentro de Automotive. La geografía US, China y otros países suma el ingreso consolidado.",
+  "segments": {
+    "Automotive": [
+      51034000000.0,
+      77553000000.0,
+      90738000000.0,
+      87604000000.0,
+      82056000000.0
+    ],
+    "Energy Generation & Storage": [
+      2789000000.0,
+      3909000000.0,
+      6035000000.0,
+      10086000000.0,
+      12771000000.0
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "serie completa",
+        "ok": true,
+        "detail": "5/5 años completos"
+      },
+      {
+        "name": "activos = pasivos + patrimonio",
+        "ok": true,
+        "detail": "tolerancia USD 1M"
+      },
+      {
+        "name": "ganancia bruta = ingresos - costo",
+        "ok": true,
+        "detail": "tolerancia USD 1M"
+      },
+      {
+        "name": "activo corriente reconcilia",
+        "ok": true,
+        "detail": "efectivo + inversiones + cobrar + inventario + prepagos"
+      },
+      {
+        "name": "pasivo corriente reconcilia",
+        "ok": true,
+        "detail": "proveedores + gastos + diferido + deuda corriente"
+      },
+      {
+        "name": "activos no corrientes reconcilian",
+        "ok": true,
+        "detail": "PP&E + arrendamientos + digitales + impuesto diferido + otros"
+      },
+      {
+        "name": "pasivos no corrientes reconcilian",
+        "ok": true,
+        "detail": "deuda + ingresos diferidos + otros"
+      },
+      {
+        "name": "segmentos suman ingresos",
+        "ok": true,
+        "detail": "tolerancia USD 1M"
+      },
+      {
+        "name": "CFO + CFI + CFF + FX = cambio en efectivo",
+        "ok": true,
+        "detail": "tolerancia USD 5M (incluye efecto cambiario)"
+      },
+      {
+        "name": "capitalización de mercado",
+        "ok": true,
+        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)"
+      }
+    ],
+    "warnings": []
+  }
+}

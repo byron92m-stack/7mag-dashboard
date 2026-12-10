@@ -261,7 +261,7 @@ def build_dashboard(
     f = go.Figure()
     f.add_trace(go.Bar(x=years, y=[v / 1e9 for v in assets], name="Activos", marker_color="#98a2b3"))
     f.add_trace(go.Bar(x=years, y=[v / 1e9 for v in balance["total_liabilities"]], name="Pasivos", marker_color="#f04438"))
-    f.add_trace(go.Bar(x=years, y=[v / 1e9 for v in equity], name="Patrimonio", marker_color=company.colors.get("primary", "#175cd3")))
+    f.add_trace(go.Bar(x=years, y=[v / 1e9 for v in equity], name="Patrimonio", marker_color=company.colors.get("dark", "#1d1d1f")))
     f.update_layout(**_layout("Activos, Pasivos y Patrimonio (USD B)"), barmode="group")
     f.update_yaxes(tickprefix="$", ticksuffix="B")
     figs["chart4"] = f
