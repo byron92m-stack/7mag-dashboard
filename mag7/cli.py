@@ -31,6 +31,7 @@ def cmd_list(_: argparse.Namespace) -> int:
     for company in load_companies().values():
         status = "implemented" if company.implemented else "registered"
         print(f"{company.ticker:<6} {company.name:<30} CIK {company.cik}  {status}")
+    print(f"{'MAG7':<6} {'Comparison (TTM)':<30} {'':<10}  available")
     return 0
 
 
@@ -161,6 +162,13 @@ def cmd_price(args: argparse.Namespace) -> int:
     return price_main()
 
 
+def cmd_compare(args: argparse.Namespace) -> int:
+    from mag7.render.compare import render
+
+    render(args.output)
+    return 0
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     company = get_company(args.ticker)
     _require_implemented(company)
@@ -214,6 +222,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_price = sub.add_parser("price", help="refresh the market price snapshot")
     p_price.add_argument("ticker")
     p_price.set_defaults(func=cmd_price)
+
+    p_compare = sub.add_parser("compare", help="build the Mag7 TTM comparison dashboard")
+    p_compare.add_argument("--output", type=Path, default=paths.comparison_dashboard_path())
+    p_compare.set_defaults(func=cmd_compare)
 
     p_validate = sub.add_parser("validate", help="print stored validation checks")
     p_validate.add_argument("ticker")

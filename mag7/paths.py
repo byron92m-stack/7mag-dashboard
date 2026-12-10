@@ -34,3 +34,11 @@ def price_path(ticker: str) -> Path:
 def dashboard_path(ticker: str) -> Path:
     """Default self-contained HTML output, published at the repository root."""
     return ROOT / f"{ticker.lower()}_dashboard.html"
+
+
+def comparison_data_path() -> Path:
+    return DATA_DIR / "mag7_comparison.json"
+
+
+def comparison_dashboard_path() -> Path:
+    return ROOT / "mag7_comparison.html"

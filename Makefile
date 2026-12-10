@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build validate price test
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test
 
 list:
 	$(PYTHON) -m mag7 list
@@ -43,6 +43,10 @@ build:
 	$(PYTHON) -m mag7 build AMZN
 	$(PYTHON) -m mag7 build META
 	$(PYTHON) -m mag7 build TSLA
+	$(PYTHON) -m mag7 compare
+
+compare:
+	$(PYTHON) -m mag7 compare
 
 validate:
 	$(PYTHON) -m mag7 validate NVDA

@@ -1,0 +1,754 @@
+#!/usr/bin/env python3
+"""Self-contained Mag7 comparison dashboard.
+
+The comparison is TTM-based and adds a qualitative layer (strengths,
+weaknesses, risks, opportunities) plus dynamic interpretations of the metrics.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from html import escape
+from pathlib import Path
+
+import plotly.graph_objects as go
+from plotly.offline import get_plotlyjs
+
+from mag7 import paths
+from mag7.analytics.compare import build_comparison
+from mag7.analytics.metrics import fmt_b, fmt_pct, fmt_signed, fmt_x
+
+
+def _fmt_money(v) -> str:
+    if v is None:
+        return "—"
+    if v < 0:
+        return "-$" + fmt_b(-v)[1:]
+    return fmt_b(v)
+
+
+CSS = """
+:root {
+  --primary: #7c3aed;
+  --dark: #171a20;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --line: #dfe3e8;
+  --text: #1d1d1f;
+  --muted: #667085;
+  --green: #067647;
+  --red: #b42318;
+  --amber: #b54708;
+  --blue: #175cd3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: linear-gradient(180deg, #ffffff, var(--bg) 35%, var(--bg));
+  min-height: 100vh;
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 34px 22px 70px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--primary); font-weight: 800; }
+h1 { font-size: clamp(30px, 4.2vw, 50px); line-height: 1.03; margin: 8px 0 6px; letter-spacing: -.035em; }
+h1 span { color: var(--muted); font-weight: 600; font-size: .48em; display: block; margin-top: 6px; }
+.sub { color: var(--muted); margin: 0; font-size: 14px; max-width: 820px; line-height: 1.55; }
+.meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12px; color: var(--muted); }
+.pill { border: 1px solid rgba(124,58,237,.35); background: rgba(124,58,237,.08); color: var(--primary); padding: 6px 11px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+.back { color: var(--primary); text-decoration: none; font-weight: 700; font-size: 13px; }
+.back:hover { text-decoration: underline; }
+.kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 12px 30px rgba(16,24,40,.05); }
+.kpi .label { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.kpi .value { font-size: 26px; font-weight: 800; margin-top: 5px; letter-spacing: -.02em; }
+.kpi .delta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.kpi.green .value { color: var(--green); }
+.kpi.orange .value { color: var(--amber); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; }
+.tab-btn { background: var(--card); border: 1px solid var(--line); padding: 9px 14px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); }
+.tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+h2 { font-size: 21px; margin: 26px 0 12px; letter-spacing: -.015em; }
+h3 { font-size: 16px; margin: 18px 0 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: 0 12px 30px rgba(16,24,40,.04); }
+.table-wrap { width: 100%; overflow-x: auto; margin-bottom: 18px; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(16,24,40,.04); }
+table.data-table th { background: var(--dark); color: white; padding: 9px 7px; text-align: left; font-weight: 700; white-space: nowrap; }
+table.data-table td { padding: 8px 7px; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
+table.data-table tr:hover { background: #f8fafc; }
+table.data-table tr:last-child td { font-weight: 700; background: #f2f6fb; }
+#table-matrix th, #table-matrix td { white-space: normal; vertical-align: top; }
+#table-matrix td { min-width: 170px; line-height: 1.45; }
+#table-matrix td:first-child, #table-matrix th:first-child { width: 70px; min-width: 70px; }
+.note { background: #fff; border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 8px; color: #475467; font-size: 13px; margin: 14px 0; line-height: 1.55; }
+.alert { background: #fff8f7; border-left: 4px solid var(--red); padding: 12px 14px; border-radius: 8px; color: #7a271a; font-size: 13px; margin: 14px 0; }
+.company-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 30px rgba(16,24,40,.04); }
+.company-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.company-title { font-size: 22px; font-weight: 800; margin: 0; }
+.company-summary { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 8px 0 12px; }
+.company-metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+.mini { background: #f8fafc; border: 1px solid #eef1f4; border-radius: 10px; padding: 9px; }
+.mini .label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.mini .value { font-size: 15px; font-weight: 800; margin-top: 2px; }
+.thesis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.thesis-box { border-radius: 10px; padding: 11px 12px; font-size: 12.5px; line-height: 1.5; }
+.thesis-box h4 { margin: 0 0 5px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.thesis-box ul { margin: 0; padding-left: 16px; }
+.strengths { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.strengths h4 { color: var(--green); }
+.weaknesses { background: #fef2f2; border: 1px solid #fecaca; }
+.weaknesses h4 { color: var(--red); }
+.risks { background: #fffbeb; border: 1px solid #fde68a; }
+.risks h4 { color: var(--amber); }
+.opportunities { background: #eff6ff; border: 1px solid #bfdbfe; }
+.opportunities h4 { color: var(--blue); }
+.read { background: #faf5ff; border-left: 4px solid var(--primary); padding: 10px 12px; border-radius: 8px; color: #4c1d95; font-size: 12.5px; margin-top: 12px; line-height: 1.5; }
+footer { color: var(--muted); font-size: 12px; margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; }
+code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
+@media (max-width: 1000px) {
+  .kpi-grid, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .kpi-grid, .grid2, .grid3, .thesis { grid-template-columns: 1fr; }
+  .company-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meta { align-items: flex-start; }
+}
+"""
+
+
+def _layout(title: str, height: int = 380) -> dict:
+    return dict(
+        title=dict(text=title, font=dict(size=14)),
+        template="plotly_white",
+        height=height,
+        margin=dict(l=55, r=25, t=60, b=50),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        hovermode="x unified",
+    )
+
+
+def _table(headers: list[str], rows: list[list[str]], table_id: str) -> str:
+    th = "".join(f"<th>{escape(str(h))}</th>" for h in headers)
+    trs = "".join(
+        "<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in row) + "</tr>"
+        for row in rows
+    )
+    return (
+        f'<div class="table-wrap"><table id="{table_id}" class="data-table">'
+        f"<thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>"
+    )
+
+
+def _top(companies: list[dict], key: str, n: int = 3, reverse: bool = True) -> list[dict]:
+    items = [c for c in companies if c.get(key) is not None]
+    return sorted(items, key=lambda c: c[key], reverse=reverse)[:n]
+
+
+def _join(items: list[dict], key: str, formatter) -> str:
+    return ", ".join(f"{c['ticker']} ({formatter(c[key])})" for c in items)
+
+
+def _company_read(c: dict) -> str:
+    parts = [
+        f"Crece {fmt_pct(c['growth_q'])} en el último trimestre con margen operativo "
+        f"{fmt_pct(c['operating_margin'])} y Rule of 40 de {fmt_pct(c['rule40'])}."
+    ]
+    if c.get("fcf") is not None:
+        if c["fcf"] < 0:
+            parts.append(
+                f"El FCF TTM es negativo ({_fmt_money(c['fcf'])}): el capex supera la caja operativa."
+            )
+        else:
+            parts.append(
+                f"Genera {_fmt_money(c['fcf'])} de FCF TTM (margen {fmt_pct(c['fcf_margin'])}, "
+                f"conversión {fmt_pct(c['fcf_conversion'])})."
+            )
+    if c.get("net_cash") is not None:
+        if c["net_cash"] >= 0:
+            parts.append(f"Cierra con caja neta de {_fmt_money(c['net_cash'])}.")
+        else:
+            parts.append(f"Cierra con deuda neta de {_fmt_money(-c['net_cash'])}.")
+    if c.get("pe") is not None:
+        parts.append(
+            f"P/E TTM {fmt_x(c['pe'], 1)} y FCF yield {fmt_pct(c['fcf_yield'])}."
+        )
+    return " ".join(parts)
+
+
+def build_html(report: dict) -> str:
+    companies = report["companies"]
+    combined = report["combined"]
+    tickers = [c["ticker"] for c in companies]
+    names = [c["name"] for c in companies]
+    colors = [c["color"] for c in companies]
+
+    figs: dict[str, go.Figure] = {}
+
+    # 1. Revenue TTM
+    f = go.Figure(
+        go.Bar(
+            x=tickers,
+            y=[(c["revenue"] or 0) / 1e9 for c in companies],
+            marker_color=colors,
+            text=[_fmt_money(c["revenue"]) for c in companies],
+            textposition="outside",
+            customdata=names,
+            hovertemplate="%{customdata}<br>Ingresos TTM: %{text}<extra></extra>",
+        )
+    )
+    f.update_layout(**_layout("Ingresos TTM (USD B)"))
+    f.update_yaxes(tickprefix="$", ticksuffix="B")
+    figs["chart1"] = f
+
+    # 2. Growth vs operating margin
+    label_positions = {
+        "NVDA": "top left",
+        "AAPL": "bottom center",
+        "MSFT": "top center",
+        "GOOGL": "top left",
+        "AMZN": "top center",
+        "META": "top right",
+        "TSLA": "top center",
+    }
+    f = go.Figure(
+        go.Scatter(
+            x=[c["growth_q"] for c in companies],
+            y=[c["operating_margin"] for c in companies],
+            mode="markers+text",
+            text=tickers,
+            textposition=[label_positions.get(c["ticker"], "top center") for c in companies],
+            marker=dict(size=16, color=colors, line=dict(color="white", width=2)),
+            customdata=names,
+            hovertemplate=(
+                "%{customdata}<br>Crecimiento trimestral: %{x:.1f}%"
+                "<br>Margen operativo: %{y:.1f}%<extra></extra>"
+            ),
+        )
+    )
+    f.update_layout(**_layout("Crecimiento vs Margen Operativo"))
+    f.update_xaxes(title_text="Crecimiento trimestral de ingresos (%)", ticksuffix="%")
+    f.update_yaxes(title_text="Margen operativo TTM (%)", ticksuffix="%")
+    figs["chart2"] = f
+
+    # 3. Margins
+    f = go.Figure()
+    for name, key, color in [
+        ("Margen bruto", "gross_margin", "#7c3aed"),
+        ("Margen operativo", "operating_margin", "#175cd3"),
+        ("Margen neto", "net_margin", "#067647"),
+    ]:
+        f.add_trace(
+            go.Bar(x=tickers, y=[c.get(key) for c in companies], name=name, marker_color=color)
+        )
+    f.update_layout(**_layout("Márgenes TTM"), barmode="group")
+    f.update_yaxes(ticksuffix="%")
+    figs["chart3"] = f
+
+    # 4. FCF TTM
+    f = go.Figure(
+        go.Bar(
+            x=tickers,
+            y=[(c["fcf"] or 0) / 1e9 for c in companies],
+            marker_color=["#067647" if (c["fcf"] or 0) >= 0 else "#b42318" for c in companies],
+            text=[_fmt_money(c["fcf"]) for c in companies],
+            textposition="outside",
+        )
+    )
+    f.update_layout(**_layout("Free Cash Flow TTM (USD B)"))
+    f.update_yaxes(tickprefix="$", ticksuffix="B")
+    figs["chart4"] = f
+
+    # 5. Net cash
+    f = go.Figure(
+        go.Bar(
+            x=tickers,
+            y=[(c["net_cash"] or 0) / 1e9 for c in companies],
+            marker_color=["#067647" if (c["net_cash"] or 0) >= 0 else "#b42318" for c in companies],
+            text=[_fmt_money(c["net_cash"]) for c in companies],
+            textposition="outside",
+        )
+    )
+    f.update_layout(**_layout("Caja Neta / (Deuda Neta) (USD B)"))
+    f.update_yaxes(tickprefix="$", ticksuffix="B")
+    figs["chart5"] = f
+
+    # 6. ROE / ROIC
+    f = go.Figure()
+    f.add_trace(
+        go.Bar(x=tickers, y=[c.get("roe") for c in companies], name="ROE", marker_color="#175cd3")
+    )
+    f.add_trace(
+        go.Bar(x=tickers, y=[c.get("roic") for c in companies], name="ROIC", marker_color="#7c3aed")
+    )
+    f.update_layout(**_layout("ROE vs ROIC TTM"), barmode="group")
+    f.update_yaxes(ticksuffix="%")
+    figs["chart6"] = f
+
+    # 7. P/E
+    pe_companies = [c for c in companies if c.get("pe") is not None and c["pe"] > 0]
+    pe_companies.sort(key=lambda c: c["pe"], reverse=True)
+    f = go.Figure(
+        go.Bar(
+            x=[c["ticker"] for c in pe_companies],
+            y=[c["pe"] for c in pe_companies],
+            marker_color=[c["color"] for c in pe_companies],
+            text=[fmt_x(c["pe"], 1) for c in pe_companies],
+            textposition="outside",
+        )
+    )
+    f.update_layout(**_layout("P/E TTM"))
+    f.update_yaxes(ticksuffix="x")
+    figs["chart7"] = f
+
+    # 8. EV/EBITDA
+    ev_companies = [c for c in companies if c.get("ev_ebitda") is not None and c["ev_ebitda"] > 0]
+    ev_companies.sort(key=lambda c: c["ev_ebitda"], reverse=True)
+    f = go.Figure(
+        go.Bar(
+            x=[c["ticker"] for c in ev_companies],
+            y=[c["ev_ebitda"] for c in ev_companies],
+            marker_color=[c["color"] for c in ev_companies],
+            text=[fmt_x(c["ev_ebitda"], 1) for c in ev_companies],
+            textposition="outside",
+        )
+    )
+    f.update_layout(**_layout("EV/EBITDA TTM"))
+    f.update_yaxes(ticksuffix="x")
+    figs["chart8"] = f
+
+    # 9. FCF yield
+    f = go.Figure(
+        go.Bar(
+            x=tickers,
+            y=[c.get("fcf_yield") for c in companies],
+            marker_color=colors,
+            text=[fmt_pct(c.get("fcf_yield")) for c in companies],
+            textposition="outside",
+        )
+    )
+    f.update_layout(**_layout("FCF Yield TTM"))
+    f.update_yaxes(ticksuffix="%")
+    figs["chart9"] = f
+
+    # 10. Rule of 40
+    rule = [c for c in companies if c.get("rule40") is not None]
+    rule.sort(key=lambda c: c["rule40"], reverse=True)
+    f = go.Figure(
+        go.Bar(
+            x=[c["ticker"] for c in rule],
+            y=[c["rule40"] for c in rule],
+            marker_color=[c["color"] for c in rule],
+            text=[fmt_pct(c["rule40"]) for c in rule],
+            textposition="outside",
+        )
+    )
+    f.add_hline(y=40, line_dash="dash", line_color="#b42318", annotation_text="Rule of 40")
+    f.update_layout(**_layout("Rule of 40 = Crecimiento + Margen FCF"))
+    f.update_yaxes(ticksuffix="%")
+    figs["chart10"] = f
+
+    # Master table
+    master_rows = []
+    for c in companies:
+        master_rows.append(
+            [
+                c["ticker"],
+                _fmt_money(c["revenue"]),
+                fmt_signed(c["growth_q"], 1, "%"),
+                fmt_pct(c["gross_margin"]),
+                fmt_pct(c["operating_margin"]),
+                fmt_pct(c["net_margin"]),
+                _fmt_money(c["fcf"]),
+                fmt_pct(c["fcf_margin"]),
+                fmt_pct(c["roe"]),
+                fmt_pct(c["roic"]),
+                _fmt_money(c["net_cash"]),
+                fmt_x(c["pe"], 1),
+                fmt_x(c["ev_ebitda"], 1),
+                fmt_pct(c["fcf_yield"]),
+                fmt_pct(c["rule40"]),
+            ]
+        )
+    table_master = _table(
+        [
+            "Ticker",
+            "Ingresos TTM",
+            "Crec. trim.",
+            "Margen bruto",
+            "Margen op.",
+            "Margen neto",
+            "FCF TTM",
+            "Margen FCF",
+            "ROE",
+            "ROIC",
+            "Caja neta",
+            "P/E",
+            "EV/EBITDA",
+            "FCF yield",
+            "Rule of 40",
+        ],
+        master_rows,
+        "table-master",
+    )
+
+    valuation_rows = []
+    for c in companies:
+        valuation_rows.append(
+            [
+                c["ticker"],
+                f"${c['price']:,.2f}" if c.get("price") else "—",
+                c.get("price_date", ""),
+                _fmt_money(c["market_cap"]),
+                fmt_x(c["pe"], 1),
+                fmt_x(c["ev_ebitda"], 1),
+                fmt_pct(c["fcf_yield"]),
+                fmt_pct(c["dividend_yield"]),
+                fmt_pct(c["net_cash_to_market_cap"]),
+            ]
+        )
+    table_valuation = _table(
+        ["Ticker", "Precio", "Fecha", "Market cap", "P/E", "EV/EBITDA", "FCF yield", "Div. yield", "Caja neta / cap"],
+        valuation_rows,
+        "table-valuation",
+    )
+
+    basis_rows = [
+        [
+            c["ticker"],
+            c["annual_latest"],
+            c.get("quarter_latest") or "—",
+            c["ttm_basis"],
+            c["period_end"],
+        ]
+        for c in companies
+    ]
+    table_basis = _table(
+        ["Ticker", "Último 10-K", "Último 10-Q", "Base TTM", "Cierre del periodo"],
+        basis_rows,
+        "table-basis",
+    )
+
+    # Conclusion matrix: first bullet of each qualitative list.
+    matrix_rows = []
+    for c in companies:
+        matrix_rows.append(
+            [
+                c["ticker"],
+                (c.get("strengths") or ["—"])[0],
+                (c.get("weaknesses") or ["—"])[0],
+                (c.get("risks") or ["—"])[0],
+                (c.get("opportunities") or ["—"])[0],
+            ]
+        )
+    table_matrix = _table(
+        ["Ticker", "Fortaleza principal", "Debilidad principal", "Riesgo clave", "Oportunidad clave"],
+        matrix_rows,
+        "table-matrix",
+    )
+
+    # Company cards
+    cards = []
+    for c in companies:
+        def bullets(items):
+            return "".join(f"<li>{escape(str(item))}</li>" for item in items) or "<li>—</li>"
+
+        cards.append(
+            f"""
+<div class="company-card">
+  <div class="company-head">
+    <div>
+      <div class="eyebrow">{escape(c['ticker'])} · {escape(c.get('sector') or '')}</div>
+      <h3 class="company-title">{escape(c['name'])}</h3>
+    </div>
+    <div class="meta"><span class="pill">{escape(c['ticker'])}</span><span>TTM al {escape(str(c['period_end']))}</span></div>
+  </div>
+  <p class="company-summary">{escape(c.get('summary') or '')}</p>
+  <div class="company-metrics">
+    <div class="mini"><div class="label">Ingresos TTM</div><div class="value">{_fmt_money(c['revenue'])}</div></div>
+    <div class="mini"><div class="label">Crec. trim.</div><div class="value">{fmt_signed(c['growth_q'], 1, '%')}</div></div>
+    <div class="mini"><div class="label">Margen op.</div><div class="value">{fmt_pct(c['operating_margin'])}</div></div>
+    <div class="mini"><div class="label">FCF TTM</div><div class="value">{_fmt_money(c['fcf'])}</div></div>
+    <div class="mini"><div class="label">Caja neta</div><div class="value">{_fmt_money(c['net_cash'])}</div></div>
+    <div class="mini"><div class="label">P/E</div><div class="value">{fmt_x(c['pe'], 1)}</div></div>
+  </div>
+  <div class="thesis">
+    <div class="thesis-box strengths"><h4>Fortalezas</h4><ul>{bullets(c.get('strengths') or [])}</ul></div>
+    <div class="thesis-box weaknesses"><h4>Debilidades</h4><ul>{bullets(c.get('weaknesses') or [])}</ul></div>
+    <div class="thesis-box risks"><h4>Riesgos</h4><ul>{bullets(c.get('risks') or [])}</ul></div>
+    <div class="thesis-box opportunities"><h4>Oportunidades</h4><ul>{bullets(c.get('opportunities') or [])}</ul></div>
+  </div>
+  <div class="read"><b>Lectura:</b> {escape(_company_read(c))}</div>
+</div>
+"""
+        )
+
+    # Dynamic conclusions
+    top_rev = _top(companies, "revenue")
+    top_growth = _top(companies, "growth_q")
+    low_growth = _top(companies, "growth_q", n=1, reverse=False)
+    top_op = _top(companies, "operating_margin")
+    top_fcf = _top(companies, "fcf")
+    top_fcf_yield = _top(companies, "fcf_yield")
+    top_roic = _top(companies, "roic")
+    top_rule = _top(companies, "rule40")
+    top_pe = _top([c for c in companies if (c.get("pe") or 0) > 0], "pe")
+    low_pe = _top([c for c in companies if (c.get("pe") or 0) > 0], "pe", n=3, reverse=False)
+    net_cash_pos = [c for c in companies if (c.get("net_cash") or 0) > 0]
+    net_cash_neg = [c for c in companies if (c.get("net_cash") or 0) < 0]
+    fcf_neg = [c for c in companies if (c.get("fcf") or 0) < 0]
+    rule_above = [c for c in companies if (c.get("rule40") or 0) >= 40]
+    revenue_total = combined.get("revenue") or 0
+    top3_share = (
+        sum((c["revenue"] or 0) for c in top_rev) / revenue_total * 100
+        if revenue_total
+        else None
+    )
+    low = low_growth[0]
+    low_delta = low.get("growth_q") or 0
+    low_verb = "cae" if low_delta < 0 else "crece"
+    low_value = fmt_pct(abs(low_delta))
+    if len(rule_above) == 1:
+        rule_text = f"{rule_above[0]['ticker']} supera 40"
+    elif rule_above:
+        rule_text = f"{' y '.join(c['ticker'] for c in rule_above)} superan 40"
+    else:
+        rule_text = "ninguna compañía supera 40"
+
+    conclusions = f"""
+<h2>Lectura transversal</h2>
+<div class="note">
+  <b>Escala:</b> {_join(top_rev, 'revenue', _fmt_money)} concentran
+  {fmt_pct(top3_share)} del ingreso TTM combinado.
+</div>
+<div class="note">
+  <b>Crecimiento:</b> {_join(top_growth, 'growth_q', lambda v: fmt_signed(v, 1, '%'))}.
+  En el otro extremo, {low['ticker']} {low_verb} {low_value}.
+</div>
+<div class="note">
+  <b>Rentabilidad:</b> los mejores márgenes operativos son {_join(top_op, 'operating_margin', fmt_pct)}.
+  En ROIC lideran {_join(top_roic, 'roic', fmt_pct)}; Apple aparece muy arriba porque su capital
+  invertido es bajo tras la caja neta y las recompras, así que su ROIC debe leerse con cautela.
+</div>
+<div class="note">
+  <b>Generación de caja:</b> {_join(top_fcf, 'fcf', _fmt_money)} lideran el FCF TTM.
+  {'FCF negativo en ' + ', '.join(c['ticker'] for c in fcf_neg) + '.' if fcf_neg else 'Todas las compañías generan FCF positivo.'}
+  Los mayores FCF yields son {_join(top_fcf_yield, 'fcf_yield', fmt_pct)}.
+</div>
+<div class="note">
+  <b>Balance:</b> con caja neta: {', '.join(c['ticker'] for c in net_cash_pos) or 'ninguna'}.
+  Con deuda neta: {', '.join(c['ticker'] for c in net_cash_neg) or 'ninguna'}.
+</div>
+<div class="note">
+  <b>Valoración:</b> los P/E más exigentes son {_join(top_pe, 'pe', lambda v: fmt_x(v, 1))}.
+  Los más bajos son {_join(low_pe, 'pe', lambda v: fmt_x(v, 1))}. Los múltiplos no están ajustados
+  por crecimiento ni por partidas extraordinarias.
+</div>
+<div class="note">
+  <b>Rule of 40:</b> {rule_text}.
+  El ranking completo está en la pestaña de conclusiones.
+</div>
+<div class="alert">
+  <b>Implicación de cartera:</b> las compañías con caja neta y FCF positivo pueden financiar capex
+  e IA sin diluir; las de deuda neta o FCF negativo son más sensibles a tasas y a la disciplina de
+  inversión. El crecimiento extremo de NVDA y el margen de MSFT/META contrastan con la presión de
+  márgenes de TSLA y el capex de AMZN. La valoración debe leerse junto con la calidad del balance y
+  la conversión de caja, no de forma aislada.
+</div>
+"""
+
+    methodology = "".join(f"<li>{escape(item)}</li>" for item in report.get("methodology", []))
+
+    body = f"""
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">SEC XBRL · TTM · Seven companies</div>
+    <h1>Mag7 Comparison <span>TTM · crecimiento, márgenes, caja, valoración y tesis</span></h1>
+    <p class="sub">{escape(report.get('as_of_note', ''))}</p>
+  </div>
+  <div class="meta">
+    <span class="pill">MAG7</span>
+    <a class="back" href="index.html">← Volver a la portada</a>
+    <span>Datos: SEC XBRL · precios Nasdaq</span>
+  </div>
+</header>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">Ingresos TTM combinados</div><div class="value">{_fmt_money(combined.get('revenue'))}</div><div class="delta">{combined.get('companies')} empresas</div></div>
+  <div class="kpi green"><div class="label">Ganancia neta TTM combinada</div><div class="value">{_fmt_money(combined.get('net_income'))}</div><div class="delta">Suma simple, sin eliminar partidas</div></div>
+  <div class="kpi green"><div class="label">FCF TTM combinado</div><div class="value">{_fmt_money(combined.get('fcf'))}</div><div class="delta">CFO − capex</div></div>
+  <div class="kpi"><div class="label">Crecimiento mediano</div><div class="value">{fmt_pct(combined.get('median_growth'))}</div><div class="delta">Último trimestre YoY</div></div>
+  <div class="kpi orange"><div class="label">P/E mediano</div><div class="value">{fmt_x(combined.get('median_pe'), 1)}</div><div class="delta">TTM · referencia</div></div>
+  <div class="kpi"><div class="label">Caja neta</div><div class="value">{combined.get('net_cash_positive')} / 7</div><div class="delta">{combined.get('net_cash_negative')} con deuda neta</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('resumen', this)">📈 Resumen</button>
+  <button class="tab-btn" onclick="showTab('tabla', this)">📋 Tabla comparativa</button>
+  <button class="tab-btn" onclick="showTab('margenes', this)">📊 Crecimiento y márgenes</button>
+  <button class="tab-btn" onclick="showTab('caja', this)">💵 Caja y balance</button>
+  <button class="tab-btn" onclick="showTab('valoracion', this)">💰 Valoración</button>
+  <button class="tab-btn" onclick="showTab('tesis', this)">🧭 Fortalezas y riesgos</button>
+  <button class="tab-btn" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
+</div>
+
+<div id="tab-resumen" class="tab-content active">
+  <div class="grid2">
+    <div class="card"><div class="plot" data-fig="chart1"></div></div>
+    <div class="card"><div class="plot" data-fig="chart2"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><div class="plot" data-fig="chart3"></div></div>
+    <div class="card"><div class="plot" data-fig="chart4"></div></div>
+  </div>
+</div>
+
+<div id="tab-tabla" class="tab-content">
+  <h2>Comparativa TTM</h2>
+  {table_master}
+  <h2>Base temporal de cada empresa</h2>
+  {table_basis}
+  <div class="note">Las fechas de cierre no son idénticas. La tabla superior normaliza a TTM, pero no elimina partidas extraordinarias ni diferencias de calendario fiscal.</div>
+</div>
+
+<div id="tab-margenes" class="tab-content">
+  <div class="grid2">
+    <div class="card"><div class="plot" data-fig="chart3"></div></div>
+    <div class="card"><div class="plot" data-fig="chart10"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart2"></div></div>
+  <div class="note">Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM. Un valor superior a 40 indica un equilibrio saludable entre crecimiento y caja.</div>
+</div>
+
+<div id="tab-caja" class="tab-content">
+  <div class="grid2">
+    <div class="card"><div class="plot" data-fig="chart5"></div></div>
+    <div class="card"><div class="plot" data-fig="chart6"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart4"></div></div>
+  <div class="note">Caja neta = efectivo + valores negociables − deuda total. Un FCF negativo no implica necesariamente un balance frágil si la compañía tiene caja neta y acceso a financiamiento. El ROIC puede distorsionarse cuando la caja neta reduce mucho el capital invertido (caso Apple); se muestra como referencia, no como ranking puro.</div>
+</div>
+
+<div id="tab-valoracion" class="tab-content">
+  <div class="grid2">
+    <div class="card"><div class="plot" data-fig="chart7"></div></div>
+    <div class="card"><div class="plot" data-fig="chart8"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><div class="plot" data-fig="chart9"></div></div>
+    <div class="card"><div class="plot" data-fig="chart10"></div></div>
+  </div>
+  <h2>Detalle de valoración</h2>
+  {table_valuation}
+  <div class="note">Market cap = precio × acciones diluidas del último reporte. P/E y EV/EBITDA usan ganancias TTM; no ajustan por crecimiento, recompras ni partidas extraordinarias.</div>
+</div>
+
+<div id="tab-tesis" class="tab-content">
+  <h2>Fortalezas, debilidades, riesgos y oportunidades</h2>
+  {''.join(cards)}
+</div>
+
+<div id="tab-conclusiones" class="tab-content">
+  {conclusions}
+  <h2>Matriz de conclusiones</h2>
+  {table_matrix}
+  <h2>Metodología y límites</h2>
+  <div class="note"><ul>{methodology}</ul></div>
+  <div class="alert">Análisis independiente con fines educativos; no es asesoría de inversión. Los múltiplos y el TTM son referencias y pueden cambiar con la próxima presentación trimestral.</div>
+</div>
+
+<footer>Datos: SEC XBRL y Nasdaq · TTM al último reporte disponible · Generado desde <code>mag7</code>.</footer>
+</div>
+"""
+
+    charts_js = ""
+    for key, fig in figs.items():
+        charts_js += f"var {key} = {fig.to_json()};\n"
+    figures_map = ", ".join(f"{key}: {key}" for key in figs)
+
+    script = (
+        "<script>\n"
+        + charts_js
+        + f"""
+var FIGURES = {{{figures_map}}};
+function mountPlot(el) {{
+  if (!el || el.dataset.mounted === '1') return;
+  var fig = FIGURES[el.dataset.fig];
+  if (!fig) return;
+  Plotly.newPlot(el, fig.data, fig.layout, {{responsive: true, displaylogo: false}});
+  el.dataset.mounted = '1';
+}}
+function mountVisible(root) {{
+  (root || document).querySelectorAll('.tab-content.active .plot').forEach(mountPlot);
+}}
+function showTab(id, btn) {{
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  var pane = document.getElementById('tab-' + id);
+  pane.classList.add('active');
+  btn.classList.add('active');
+  mountVisible(pane);
+  setTimeout(function () {{
+    pane.querySelectorAll('.plot').forEach(function (el) {{
+      if (el.data) Plotly.Plots.resize(el);
+    }});
+  }}, 30);
+}}
+mountVisible(document);
+window.addEventListener('resize', function () {{
+  document.querySelectorAll('.plot').forEach(function (el) {{
+    if (el.data) Plotly.Plots.resize(el);
+  }});
+}});
+</script>
+</body>
+</html>
+"""
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mag7 Comparison — TTM</title>
+<script>{get_plotlyjs()}</script>
+<style>{CSS}</style>
+</head>
+<body>
+{body}
+{script}
+"""
+
+
+def render(out_path: Path | str | None = None) -> Path:
+    report = build_comparison()
+    out_path = Path(out_path) if out_path else paths.comparison_dashboard_path()
+    data_path = paths.comparison_data_path()
+    data_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    html = build_html(report)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+    print(f"✅ Comparison generated: {out_path}")
+    print(f"📊 {len(report['companies'])} companies · TTM")
+    print(f"📦 Size: {out_path.stat().st_size / 1e6:.1f} MB")
+    return out_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Render the Mag7 comparison")
+    parser.add_argument("--output", type=Path, default=paths.comparison_dashboard_path())
+    args = parser.parse_args(argv)
+    render(args.output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,149 @@
+# Qualitative profiles used by the Mag7 comparison dashboard.
+# Keep each list to 3 concise bullets; the numbers come from the TTM model.
+
+NVDA:
+  summary: >-
+    Líder de aceleradores de IA con márgenes excepcionales y caja neta, pero con
+    concentración extrema en Data Center y sensibilidad a la cadena de suministro.
+  strengths:
+    - Liderazgo en aceleradores de IA y ecosistema CUDA.
+    - Márgenes bruto y operativo muy superiores a la media del sector.
+    - Balance con caja neta y fuerte generación de free cash flow.
+  weaknesses:
+    - Concentración en Data Center (~93% del ingreso trimestral).
+    - Dependencia de pocos clientes y de TSMC/HBM.
+    - Valoración muy sensible a las expectativas de crecimiento.
+  risks:
+    - Controles de exportación a China y tensiones geopolíticas.
+    - Ciclo de capex de IA y riesgo de sobrecapacidad.
+    - Competencia de silicio propietario y ASICs de hiperescaladores.
+  opportunities:
+    - IA soberana, enterprise AI y software de plataforma.
+    - Robótica, automoción y edge computing.
+    - Monetización adicional del ecosistema CUDA.
+
+AAPL:
+  summary: >-
+    Ecosistema de hardware y servicios con enorme generación de caja y caja neta;
+    crecimiento más maduro y exposición a iPhone y China.
+  strengths:
+    - Marca, ecosistema y lealtad de clientes.
+    - Servicios de alto margen y crecientes.
+    - FCF robusto y balance con caja neta.
+  weaknesses:
+    - Alta dependencia del iPhone.
+    - Crecimiento de hardware más maduro.
+    - Exposición a China en producción y demanda.
+  risks:
+    - Ciclo de renovación del smartphone.
+    - Presión regulatoria sobre App Store y servicios.
+    - Competencia en IA y cadena de suministro.
+  opportunities:
+    - Expansión de servicios y suscripciones.
+    - IA en dispositivo y nuevas categorías.
+    - Wearables, salud e India.
+
+MSFT:
+  summary: >-
+    Cloud y software recurrente con márgenes sólidos; el capex de IA y la
+    dependencia de OpenAI son los puntos a vigilar.
+  strengths:
+    - Azure y la nube empresarial con ingresos recurrentes.
+    - Márgenes operativos altos y balance muy sólido.
+    - Integración de IA en productividad y datos.
+  weaknesses:
+    - Capex intensivo en centros de datos e IA.
+    - Dependencia estratégica de OpenAI.
+    - Menor tracción en consumo y gaming.
+  risks:
+    - Competencia en cloud e IA.
+    - Escrutinio antimonopolio.
+    - Retorno incierto del capex de IA.
+  opportunities:
+    - Copilot y agentes empresariales.
+    - Azure AI y plataforma de datos.
+    - Ciberseguridad y software vertical.
+
+GOOGL:
+  summary: >-
+    Motor de búsqueda y publicidad con Google Cloud acelerando y caja neta; la
+    regulación y la disrupción de la búsqueda por IA son los riesgos clave.
+  strengths:
+    - Liderazgo en búsqueda y publicidad digital.
+    - Google Cloud con crecimiento y mejora de márgenes.
+    - Caja neta y ecosistema de productos.
+  weaknesses:
+    - Dependencia de la publicidad.
+    - Pérdidas de Other Bets.
+    - Presión regulatoria creciente.
+  risks:
+    - Antimonopolio y cambios en distribución.
+    - Disrupción de la búsqueda por asistentes de IA.
+    - Privacidad y competencia en cloud.
+  opportunities:
+    - Gemini y monetización de IA.
+    - Google Cloud empresarial.
+    - YouTube, Waymo y suscripciones.
+
+AMZN:
+  summary: >-
+    AWS y publicidad sostienen la rentabilidad, mientras el retail y el capex de
+    IA presionan el FCF; el balance pasó a deuda neta.
+  strengths:
+    - AWS como motor de beneficio y caja.
+    - Escala logística y de marketplace.
+    - Publicidad de alto margen.
+  weaknesses:
+    - Márgenes finos en retail.
+    - Capex muy elevado en IA y logística.
+    - Deuda neta tras el ciclo de inversión.
+  risks:
+    - Competencia en cloud e IA.
+    - Presión laboral y regulatoria.
+    - Desaceleración del consumo.
+  opportunities:
+    - AWS AI y servicios gestionados.
+    - Publicidad y retail media.
+    - Salud, logística y automatización.
+
+META:
+  summary: >-
+    Máquina publicitaria de altísimo margen con caja neta; Reality Labs sigue
+    perdiendo dinero y el capex de IA es intensivo.
+  strengths:
+    - Escala social y motor publicitario.
+    - Margen bruto ~82% y caja neta.
+    - Fuerte generación de FCF operativo.
+  weaknesses:
+    - Pérdidas persistentes de Reality Labs.
+    - Dependencia de la publicidad.
+    - Crecimiento de usuarios maduro.
+  risks:
+    - Privacidad y regulación.
+    - Ciclo publicitario.
+    - Retorno del capex de IA.
+  opportunities:
+    - IA para recomendación y anuncios.
+    - Mensajería empresarial.
+    - Gafas inteligentes y nuevas plataformas.
+
+TSLA:
+  summary: >-
+    Marca EV y crecimiento en energía, pero márgenes automotrices presionados y
+    valoración muy exigente frente a ganancias deprimidas.
+  strengths:
+    - Marca EV e integración vertical.
+    - Crecimiento de Energy Generation & Storage.
+    - Balance con caja neta.
+  weaknesses:
+    - Márgenes automotrices bajo presión.
+    - Crecimiento de volumen más lento.
+    - Valoración muy exigente.
+  risks:
+    - Competencia y guerra de precios.
+    - Debilidad de demanda y regulatoria.
+    - Riesgo de concentración en el CEO.
+  opportunities:
+    - Almacenamiento de energía.
+    - FSD, robotaxi y Optimus.
+    - IA y manufactura automatizada.

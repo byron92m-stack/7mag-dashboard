@@ -3,11 +3,13 @@
 Self-contained, interactive financial dashboards built from official **SEC XBRL** data. The project
 now includes all seven Magnificent Seven companies: **NVIDIA (NVDA)**, **Apple (AAPL)**,
 **Microsoft (MSFT)**, **Alphabet (GOOGL)**, **Amazon (AMZN)**, **Meta (META)** and **Tesla (TSLA)**.
-Each company renders to one offline HTML file with no server, database or internet connection.
+Each company renders to one offline HTML file with no server, database or internet connection, and
+a combined TTM dashboard compares all seven on growth, margins, cash generation, returns and
+valuation, with explicit strengths, weaknesses, risks and opportunities.
 
 **Live demo / landing page:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
 
-The root `index.html` is a landing page linking to the implemented companies.
+The root `index.html` is a landing page linking to the seven dashboards and the Mag7 TTM comparison.
 
 ## Companies
 
@@ -20,8 +22,9 @@ The root `index.html` is a landing page linking to the implemented companies.
 | **AMZN** | Amazon.com, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`amzn_dashboard.html`](amzn_dashboard.html) |
 | **META** | Meta Platforms, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`meta_dashboard.html`](meta_dashboard.html) |
 | **TSLA** | Tesla, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`tsla_dashboard.html`](tsla_dashboard.html) |
+| **MAG7** | Cross-company comparison | Implemented (TTM) | [`mag7_comparison.html`](mag7_comparison.html) |
 
-The comparison dashboard (TTM across the seven) is the remaining final phase.
+The comparison dashboard is live and closes the final phase of the project.
 
 The registry lives in [`config/companies.yaml`](config/companies.yaml). Adding a company means
 adding its tag/segment mappings and a thin normalization adapter; the SEC client, fiscal-calendar
@@ -367,6 +370,48 @@ Multiples are reference values, not investment advice.
 
 ---
 
+## Mag7 TTM comparison
+
+[`mag7_comparison.html`](mag7_comparison.html) combines the seven companies on a trailing-twelve-month
+(TTM) basis and adds a qualitative layer on top of the numbers.
+
+### What the dashboard includes
+
+- Seven tabs: summary, comparison table, growth and margins, cash and balance, valuation, thesis
+  (strengths, weaknesses, risks, opportunities) and conclusions.
+- Ten charts: TTM revenue, growth vs operating margin, margins, FCF, net cash, ROE/ROIC, P/E,
+  EV/EBITDA, FCF yield and Rule of 40.
+- Master table with TTM revenue, quarterly growth, gross/operating/net margins, FCF, FCF margin,
+  ROE, ROIC, net cash, P/E, EV/EBITDA, FCF yield and Rule of 40.
+- A card per company with its short thesis and a dynamic “Lectura” generated from the metrics.
+- Cross-company conclusions plus a matrix with the main strength, weakness, risk and opportunity
+  of each company.
+
+### TTM construction
+
+- If the latest 10-K is newer than the latest 10-Q (AAPL), the annual report is already a
+  twelve-month period.
+- Otherwise **TTM = latest fiscal year + current-year YTD − prior-year YTD**.
+- Balance-sheet figures use the latest available quarter (or the 10-K for AAPL); market cap uses
+  the committed price snapshot and diluted shares from the latest report.
+- **ROIC** = EBIT TTM × (1 − 21%) / (equity + total debt − cash and marketable securities).
+- **Rule of 40** = latest-quarter revenue growth + TTM FCF margin.
+- TSLA's P/E (~381x TTM) is not directly comparable: TTM earnings are depressed relative to its
+  market cap. It is shown as a reference, not as a valuation conclusion.
+- GOOGL, AMZN and META include gains on investments in some periods; the comparison does not
+  adjust for those extraordinary items.
+
+### Generate the comparison
+
+```bash
+.venv/bin/python -m mag7 compare
+```
+
+Outputs `data/mag7_comparison.json` and `mag7_comparison.html`. The qualitative profiles live in
+[`config/narratives.yaml`](config/narratives.yaml).
+
+---
+
 ## Data sources
 
 - **Consolidated financials:** [SEC XBRL companyfacts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json)
@@ -511,9 +556,10 @@ Tesla's fiscal year ends on December 31:
 ```
 nvda-dashboard/
 ├── config/
-│   └── companies.yaml      Registry: 7 CIKs, fiscal calendars, NVDA segment maps
+│   ├── companies.yaml      Registry: 7 CIKs, fiscal calendars, segment maps
+│   └── narratives.yaml     Qualitative profiles for the Mag7 comparison
 ├── mag7/
-│   ├── cli.py              python -m mag7 list|fetch|build|validate
+│   ├── cli.py              python -m mag7 list|fetch|build|compare|validate
 │   ├── config.py           Company dataclass + YAML loader
 │   ├── paths.py            Raw, normalized, price and build paths
 │   ├── sec/
@@ -551,10 +597,12 @@ nvda-dashboard/
 │   │       ├── quarterly.py    TSLA 10-Q -> data/tsla_quarters.json
 │   │       └── price.py        Nasdaq close -> data/tsla_price.csv
 │   ├── analytics/
-│   │   └── metrics.py      Pure ratio and formatting helpers
+│   │   ├── metrics.py      Pure ratio and formatting helpers
+│   │   └── compare.py      TTM model for the seven-company comparison
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
-│       └── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META/TSLA)
+│       ├── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META/TSLA)
+│       └── compare.py      Mag7 TTM comparison dashboard
 ├── tests/
 │   ├── test_golden.py      NVIDIA golden tests: JSON + byte-identical HTML
 │   ├── test_aapl.py        Apple golden tests: JSON + renderer smoke test
@@ -563,6 +611,7 @@ nvda-dashboard/
 │   ├── test_amzn.py        Amazon golden tests
 │   ├── test_meta.py        Meta golden tests
 │   ├── test_tsla.py        Tesla golden tests
+│   ├── test_compare.py     Mag7 TTM comparison tests
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT/GOOGL
 ├── fetch_sec_nvda.py       Legacy wrapper -> mag7.companies.nvda.annual
 ├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
@@ -593,6 +642,7 @@ nvda-dashboard/
 │   ├── tsla_fy.json        Normalized FY2021–FY2025 dataset (committed)
 │   ├── tsla_quarters.json  Normalized Q1–Q3 FY2026 + prior-year Q3 (committed)
 │   ├── tsla_price.csv      Market price used by the valuation (committed)
+│   ├── mag7_comparison.json  Combined TTM metrics + qualitative profiles (committed)
 │   └── raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META,TSLA}/  SEC caches (ignored)
 ├── nvda_dashboard.html     Generated NVIDIA dashboard (committed)
 ├── aapl_dashboard.html     Generated Apple dashboard (committed)
@@ -601,6 +651,7 @@ nvda-dashboard/
 ├── amzn_dashboard.html     Generated Amazon dashboard (committed)
 ├── meta_dashboard.html     Generated Meta dashboard (committed)
 ├── tsla_dashboard.html     Generated Tesla dashboard (committed)
+├── mag7_comparison.html    Generated Mag7 TTM comparison (committed)
 ├── index.html              Multi-company landing page
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
@@ -621,7 +672,8 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
 - `mag7.companies.{nvda,aapl,msft,googl,amzn,meta,tsla}` only own their tag lists,
   balance-sheet quirks and segment calendars.
 - `mag7.render.nvda` keeps the custom NVIDIA presentation; `mag7.render.company` is the generic
-  renderer used by the other six tenants.
+  renderer used by the other six tenants; `mag7.render.compare` builds the cross-company TTM view.
+- `mag7.analytics.compare` owns the TTM formulas, derived ratios and the combined portfolio view.
 - The legacy top-level scripts remain as thin wrappers, so existing commands and the published
   GitHub Pages build keep working.
 
@@ -709,12 +761,16 @@ this step is optional; the dashboards build offline with the committed CSVs.
 .venv/bin/python -m mag7 build AMZN
 .venv/bin/python -m mag7 build META
 .venv/bin/python -m mag7 build TSLA
+
+# Build the seven-company TTM comparison
+.venv/bin/python -m mag7 compare
 ```
 
 Outputs: `nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
-`googl_dashboard.html`, `amzn_dashboard.html`, `meta_dashboard.html` and `tsla_dashboard.html`.
+`googl_dashboard.html`, `amzn_dashboard.html`, `meta_dashboard.html`, `tsla_dashboard.html` and
+`mag7_comparison.html`.
 The root
-`index.html` links to all implemented companies.
+`index.html` links to all implemented companies and the comparison.
 
 ### 7. Validate and open them
 
@@ -740,8 +796,8 @@ bash.
 .venv/bin/python -m pytest -q
 ```
 
-The tests compare the refactored pipeline against the committed JSON and require the generated HTML
-to be byte-identical to `nvda_dashboard.html`.
+The tests compare the refactored pipeline against the committed JSON, require the NVIDIA HTML to be
+byte-identical to `nvda_dashboard.html`, and check the seven-company TTM model and comparison HTML.
 
 ---
 
@@ -777,6 +833,9 @@ to be byte-identical to `nvda_dashboard.html`.
 .venv/bin/python -m mag7 build AMZN
 .venv/bin/python -m mag7 build META
 .venv/bin/python -m mag7 build TSLA
+
+# Rebuild the comparison from the normalized JSON files
+.venv/bin/python -m mag7 compare
 
 # Print the stored validation checks
 .venv/bin/python -m mag7 validate NVDA
@@ -962,8 +1021,9 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
 
 Expected result: NVDA has 17 Plotly containers (`chart1`–`chart16` plus `chart4b`); AAPL and AMZN
 have 8 (`chart1`–`chart8`); MSFT, GOOGL, META and TSLA each have 7 (`chart1`–`chart7`, because they
-have no product-platform chart). There should be no JavaScript errors and no external
-`<script src>` or `<link href>` resources.
+have no product-platform chart). The comparison uses 10 charts across 7 tabs and mounts them lazily,
+so its summary tab should show 4 Plotly containers on load and the other tabs mount on demand.
+There should be no JavaScript errors and no external `<script src>` or `<link href>` resources.
 The generic renderer can be checked the same way:
 
 ```bash
@@ -1070,13 +1130,14 @@ repository root.
 ## Customization
 
 - **NVDA language:** `translations.py` maps the NVIDIA renderer's Spanish labels to English. The
-  generic AAPL renderer is written in Spanish with no translation layer.
+  generic company renderer is written in Spanish with no translation layer.
 - **NVDA forecast assumptions:** `G_REV`, `GM_TARGET`, `OPEX_GROWTH`, `DA_GROWTH`, `INTEREST_27`,
   `CAPEX_27`, `DIV_27`, `BUYBACK_27` in `mag7/render/nvda.py`.
 - **Theme:** NVIDIA colors live in `mag7/render/nvda.py`; the generic renderer reads
   `company.colors` from `config/companies.yaml`.
-- **Generic renderer:** `mag7/render/company.py` is shared by AAPL and future tenants. Add a
-  company adapter under `mag7/companies/<ticker>/` and wire it in `mag7/cli.py`.
+- **Generic renderer:** `mag7/render/company.py` is shared by AAPL, MSFT, GOOGL, AMZN, META and
+  TSLA. The cross-company view lives in `mag7/render/compare.py` and `mag7/analytics/compare.py`.
+  Add a company adapter under `mag7/companies/<ticker>/` and wire it in `mag7/cli.py`.
 - **Segment mappings:** edit `config/companies.yaml` (`annual_segments` and `quarterly`) instead of
   touching the normalization code.
 - **Data refresh:** run `python -m mag7 fetch <TICKER> --refresh`, then
