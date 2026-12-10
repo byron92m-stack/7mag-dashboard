@@ -1,0 +1,70 @@
+# AGENTS.md
+
+Operational guide for coding agents. Human documentation lives in `README.md`; do not duplicate it here.
+
+## Project
+
+- Real repo: `/media/SSD4T/projects/nvda-dashboard` (symlink: `/home/linux/Projects/nvda-dashboard`).
+- Live site: `https://byron92m-stack.github.io/nvda-dashboard/`.
+- Stack: Python 3, Plotly, PyYAML, pytest, static HTML on GitHub Pages.
+- Language: English only in code, comments, docs, UI, validation messages and commits.
+
+## Read first
+
+- `README.md` — architecture, data sources, fiscal calendars, metric definitions, limitations.
+- `CHANGELOG.md` — release history.
+- `config/companies.yaml` — company registry, balance rows, segment/geography mappings.
+- `.github/workflows/ci.yml` — required checks.
+
+## Commands
+
+```bash
+make test                 # pytest -m "not raw" (no SEC caches needed)
+make test-full            # full suite (requires data/raw)
+make build                # rebuild all dashboards + comparison
+make compare              # rebuild the Mag7 comparison only
+make validate             # stored validation checks for all companies
+```
+
+Canonical data refresh:
+
+```bash
+export SEC_USER_AGENT="Your Name your@email.com"   # required for network
+.venv/bin/python -m mag7 fetch <TICKER> --refresh
+.venv/bin/python -m mag7 build <TICKER>
+```
+
+## Non-negotiables
+
+- Never hand-edit generated `*_dashboard.html` or `mag7_comparison.html`; rebuild them.
+- Keep comparison and company dashboards consistent: P/E TTM, net-cash definition, ROIC basis, TTM windows.
+- Do not change metric definitions or fiscal logic without updating the relevant `README.md` section and tests.
+- Never commit `data/raw/`, secrets or personal data.
+- Network SEC downloads require `SEC_USER_AGENT`; use `--offline` when caches are present.
+- Do not mix data updates with structural refactors in the same change.
+- Do not rewrite git history or force-push.
+- Preserve the deployed URLs and the root `index.html` links.
+
+## Change workflow
+
+1. Change the adapter/config or renderer.
+2. Regenerate normalized JSON: `mag7 fetch <TICKER> --offline`.
+3. Rebuild: `make build` (or `make compare`).
+4. Run `make test-full`; run `make test` for a cache-free check.
+5. Update `README.md`, `CHANGELOG.md` and the version when behavior changes.
+6. Verify `git diff --check`, CI and the live SHA for changed HTML.
+
+## Definition of done
+
+- Tests pass and the working tree is clean after build.
+- Dashboards rebuild deterministically (no unexpected diff).
+- No Spanish, PII or secrets in tracked files or generated HTML.
+- CI is green and changed live HTML matches the local SHA256.
+- Affected companies, metrics and data diffs are listed in the final summary.
+
+## Known debt (do not “fix” opportunistically)
+
+- Annual/quarterly adapters and `price.py` are highly duplicated.
+- Generated HTML makes `.git` large; there is no LFS or CI-based deployment yet.
+
+Address these only in a dedicated refactor with its own tests and audit.
