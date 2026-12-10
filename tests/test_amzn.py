@@ -1,0 +1,61 @@
+"""Golden tests for the Amazon tenant."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from mag7 import paths
+from mag7.companies.amzn import annual, quarterly
+from mag7.render.company import render
+
+
+def _without_timestamp(payload: dict) -> dict:
+    payload = json.loads(json.dumps(payload))
+    payload.pop("generated_at", None)
+    return payload
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_amzn_annual_golden(tmp_path: Path) -> None:
+    raw = paths.raw_dir("AMZN")
+    if not (raw / "companyfacts.json").exists():
+        pytest.skip("raw AMZN caches missing; run: python -m mag7 fetch AMZN --refresh")
+    output = tmp_path / "amzn_fy.json"
+    assert annual.main(["--offline", "--output", str(output)]) == 0
+    expected = json.loads(paths.annual_path("AMZN").read_text(encoding="utf-8"))
+    actual = json.loads(output.read_text(encoding="utf-8"))
+    assert _without_timestamp(actual) == _without_timestamp(expected)
+
+
+def test_amzn_quarters_golden(tmp_path: Path) -> None:
+    raw = paths.raw_dir("AMZN")
+    if not (raw / "companyfacts.json").exists():
+        pytest.skip("raw AMZN caches missing; run: python -m mag7 fetch AMZN --refresh")
+    output = tmp_path / "amzn_quarters.json"
+    assert quarterly.main(["--offline", "--output", str(output)]) == 0
+    expected = json.loads(paths.quarters_path("AMZN").read_text(encoding="utf-8"))
+    actual = json.loads(output.read_text(encoding="utf-8"))
+    assert _without_timestamp(actual) == _without_timestamp(expected)
+
+
+def test_amzn_validation_passes() -> None:
+    for path in (paths.annual_path("AMZN"), paths.quarters_path("AMZN")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        assert payload["validation"]["ok"] is True
+
+
+def test_amzn_dashboard_builds(tmp_path: Path) -> None:
+    output = tmp_path / "amzn.html"
+    render("AMZN", out_path=output)
+    html = output.read_text(encoding="utf-8")
+    assert "Amazon.com, Inc." in html
+    assert "Q3 FY2026" in html
+    assert "North America" in html
+    assert _sha256(output) == _sha256(paths.dashboard_path("AMZN"))

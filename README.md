@@ -1,9 +1,9 @@
-# Mag7 Financial Dashboards — NVIDIA + Apple + Microsoft + Alphabet
+# Mag7 Financial Dashboards — NVIDIA + Apple + Microsoft + Alphabet + Amazon
 
 Self-contained, interactive financial dashboards built from official **SEC XBRL** data. The project
-started with **NVIDIA (NVDA)** and now includes **Apple (AAPL)**, **Microsoft (MSFT)** and
-**Alphabet (GOOGL)**. Each company renders to one offline HTML file with no server, database or
-internet connection.
+started with **NVIDIA (NVDA)** and now includes **Apple (AAPL)**, **Microsoft (MSFT)**,
+**Alphabet (GOOGL)** and **Amazon (AMZN)**. Each company renders to one offline HTML file with no
+server, database or internet connection.
 
 **Live demo / landing page:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
 
@@ -17,7 +17,7 @@ The root `index.html` is a landing page linking to the implemented companies.
 | **AAPL** | Apple Inc. | Implemented (FY2022–FY2026 + Q1–Q3 FY2026) | [`aapl_dashboard.html`](aapl_dashboard.html) |
 | **MSFT** | Microsoft Corporation | Implemented (FY2022–FY2026 + Q1 FY2027) | [`msft_dashboard.html`](msft_dashboard.html) |
 | **GOOGL** | Alphabet Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`googl_dashboard.html`](googl_dashboard.html) |
-| AMZN | Amazon.com, Inc. | Registered (FYE December) | Phase 3 |
+| **AMZN** | Amazon.com, Inc. | Implemented (FY2021–FY2025 + Q1–Q3 FY2026) | [`amzn_dashboard.html`](amzn_dashboard.html) |
 | META | Meta Platforms, Inc. | Registered (FYE December) | Phase 3 |
 | TSLA | Tesla, Inc. | Registered (FYE December) | Phase 3 |
 
@@ -234,6 +234,51 @@ Multiples are reference values, not investment advice.
 
 ---
 
+## Amazon dashboard
+
+Amazon's dashboard covers FY2021–FY2025 plus Q1–Q3 FY2026. FY2026 is still open because Amazon's
+fiscal year ends on December 31; the latest annual report is FY2025.
+
+### Amazon FY2025 snapshot
+
+| Metric | FY2025 |
+|---|---:|
+| Revenue | $716.9B |
+| Net income | $77.7B |
+| Gross margin | 50.3% |
+| Operating margin | 11.2% |
+| Net margin | 10.8% |
+| Diluted EPS | $7.17 |
+| Free cash flow | $7.7B |
+| Net cash | $57.4B |
+| Total debt | $65.6B |
+
+FY2025 segments: North America **$426.3B**, International **$161.9B**, AWS **$128.7B**.
+
+### Amazon Q3 FY2026 snapshot (10-Q filed 2026-10-30)
+
+| Metric | Q3 FY2026 | Q3 FY2025 | YoY |
+|---|---:|---:|---:|
+| Revenue | $201.9B | $180.2B | +12.1% |
+| Gross margin | 53.2% | 50.5% | +2.7 pp |
+| Operating margin | 13.9% | 12.5% | +1.4 pp |
+| Net income | $20.7B | $21.2B | -2.4% |
+| Diluted EPS | $1.89 | $1.95 | -3.1% |
+
+Q3 FY2026 segments: North America **$112.9B**, International **$43.1B**, AWS **$46.0B**.
+Product mix: online stores **$68.5B**, third-party seller services **$46.5B**, AWS **$46.0B**,
+advertising **$19.6B**, subscriptions **$14.0B**, physical stores **$5.7B**, other **$1.6B**.
+
+> **Nota:** el Q2 FY2026 incluye ganancias relevantes de inversiones en otras compañías, por eso
+> la utilidad neta trimestral salta a ~$62.6B y luego vuelve a ~$20.7B en Q3. El margen operativo
+> es la referencia más estable. Además, al cierre Q3 FY2026 Amazon pasa a **deuda neta** por el
+> fuerte capex de IA.
+
+**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E **34.8x**.
+Multiples are reference values, not investment advice.
+
+---
+
 ## Data sources
 
 - **Consolidated financials:** [SEC XBRL companyfacts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json)
@@ -273,6 +318,11 @@ Multiples are reference values, not investment advice.
   (US, EMEA, Asia Pacific, Americas ex-US); product lines use `ProductOrServiceAxis`
   (Search, YouTube, Network, subscriptions), which do not sum the total because Cloud and
   Other Bets are outside Google Services. Price snapshot: `data/googl_price.csv`.
+- **Amazon (AMZN):** companyfacts CIK `0001018724`; latest 10-K is FY2025 (period ended
+  2025-12-31); latest 10-Qs are Q1–Q3 FY2026. Segments use `StatementBusinessSegmentsAxis`
+  (North America, International, AWS); product lines use `ProductOrServiceAxis`
+  (online stores, physical stores, third-party seller services, advertising, subscriptions,
+  AWS, other), which sum the consolidated total. Price snapshot: `data/amzn_price.csv`.
 
 ### Fiscal years — NVIDIA
 
@@ -322,6 +372,18 @@ Alphabet's fiscal year ends on December 31:
 | FY2024 | 2024-12-31 |
 | FY2025 | 2025-12-31 |
 
+### Fiscal years — Amazon
+
+Amazon's fiscal year ends on December 31:
+
+| Fiscal year | Fiscal year-end |
+|---|---|
+| FY2021 | 2021-12-31 |
+| FY2022 | 2022-12-31 |
+| FY2023 | 2023-12-31 |
+| FY2024 | 2024-12-31 |
+| FY2025 | 2025-12-31 |
+
 ---
 
 ## Project structure
@@ -352,20 +414,25 @@ nvda-dashboard/
 │   │   │   ├── annual.py       MSFT 10-K -> data/msft_fy.json
 │   │   │   ├── quarterly.py    MSFT 10-Q + Q4 derived -> data/msft_quarters.json
 │   │   │   └── price.py        Nasdaq close -> data/msft_price.csv
-│   │   └── googl/
-│   │       ├── annual.py       GOOGL 10-K -> data/googl_fy.json
-│   │       ├── quarterly.py    GOOGL 10-Q -> data/googl_quarters.json
-│   │       └── price.py        Nasdaq close -> data/googl_price.csv
+│   │   ├── googl/
+│   │   │   ├── annual.py       GOOGL 10-K -> data/googl_fy.json
+│   │   │   ├── quarterly.py    GOOGL 10-Q -> data/googl_quarters.json
+│   │   │   └── price.py        Nasdaq close -> data/googl_price.csv
+│   │   └── amzn/
+│   │       ├── annual.py       AMZN 10-K -> data/amzn_fy.json
+│   │       ├── quarterly.py    AMZN 10-Q -> data/amzn_quarters.json
+│   │       └── price.py        Nasdaq close -> data/amzn_price.csv
 │   ├── analytics/
 │   │   └── metrics.py      Pure ratio and formatting helpers
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
-│       └── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL and next tenants)
+│       └── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN and next)
 ├── tests/
 │   ├── test_golden.py      NVIDIA golden tests: JSON + byte-identical HTML
 │   ├── test_aapl.py        Apple golden tests: JSON + renderer smoke test
 │   ├── test_msft.py        Microsoft golden tests + Q4 derivation
 │   ├── test_googl.py       Alphabet golden tests + segment reconciliation
+│   ├── test_amzn.py        Amazon golden tests
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT/GOOGL
 ├── fetch_sec_nvda.py       Legacy wrapper -> mag7.companies.nvda.annual
 ├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
@@ -387,11 +454,15 @@ nvda-dashboard/
 │   ├── googl_fy.json       Normalized FY2021–FY2025 dataset (committed)
 │   ├── googl_quarters.json Normalized Q1–Q3 FY2026 + prior-year Q3 (committed)
 │   ├── googl_price.csv     Market price used by the valuation (committed)
-│   └── raw/{NVDA,AAPL,MSFT,GOOGL}/  SEC caches: companyfacts, 10-K/10-Q, indexes (ignored)
+│   ├── amzn_fy.json        Normalized FY2021–FY2025 dataset (committed)
+│   ├── amzn_quarters.json  Normalized Q1–Q3 FY2026 + prior-year Q3 (committed)
+│   ├── amzn_price.csv      Market price used by the valuation (committed)
+│   └── raw/{NVDA,AAPL,MSFT,GOOGL,AMZN}/  SEC caches (ignored)
 ├── nvda_dashboard.html     Generated NVIDIA dashboard (committed)
 ├── aapl_dashboard.html     Generated Apple dashboard (committed)
 ├── msft_dashboard.html     Generated Microsoft dashboard (committed)
 ├── googl_dashboard.html    Generated Alphabet dashboard (committed)
+├── amzn_dashboard.html     Generated Amazon dashboard (committed)
 ├── index.html              Multi-company landing page
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
@@ -409,10 +480,10 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
 - `mag7.sec` knows nothing about a specific company: it downloads, caches and selects SEC facts.
 - `mag7.normalize.periods` owns the generic fiscal calendar, quarter labels and 10-Q selection.
 - `config/companies.yaml` owns CIKs, fiscal calendars, colors and segment mappings.
-- `mag7.companies.{nvda,aapl,msft,googl}` only own their tag lists, balance-sheet quirks and segment
-  calendars.
+- `mag7.companies.{nvda,aapl,msft,googl,amzn}` only own their tag lists, balance-sheet quirks and
+  segment calendars.
 - `mag7.render.nvda` keeps the custom NVIDIA presentation; `mag7.render.company` is the generic
-  renderer used by Apple, Microsoft, Alphabet and future tenants.
+  renderer used by Apple, Microsoft, Alphabet, Amazon and future tenants.
 - The legacy top-level scripts remain as thin wrappers, so existing commands and the published
   GitHub Pages build keep working.
 
@@ -454,6 +525,7 @@ still declare your contact.
 .venv/bin/python -m mag7 fetch AAPL --refresh
 .venv/bin/python -m mag7 fetch MSFT --refresh
 .venv/bin/python -m mag7 fetch GOOGL --refresh
+.venv/bin/python -m mag7 fetch AMZN --refresh
 ```
 
 Each command downloads `companyfacts`, submissions, the five 10-K instances, the latest 10-Qs and
@@ -467,6 +539,7 @@ Useful variants:
 .venv/bin/python -m mag7 fetch AAPL --quarters-only
 .venv/bin/python -m mag7 fetch MSFT --offline
 .venv/bin/python -m mag7 fetch GOOGL --offline
+.venv/bin/python -m mag7 fetch AMZN --offline
 ```
 
 ### 5. Refresh the market price (optional)
@@ -476,6 +549,7 @@ Useful variants:
 .venv/bin/python -m mag7 price AAPL
 .venv/bin/python -m mag7 price MSFT
 .venv/bin/python -m mag7 price GOOGL
+.venv/bin/python -m mag7 price AMZN
 ```
 
 This writes the committed price CSV for each company. The repository already contains snapshots, so
@@ -488,10 +562,11 @@ this step is optional; the dashboards build offline with the committed CSVs.
 .venv/bin/python -m mag7 build AAPL
 .venv/bin/python -m mag7 build MSFT
 .venv/bin/python -m mag7 build GOOGL
+.venv/bin/python -m mag7 build AMZN
 ```
 
-Outputs: `nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html` and
-`googl_dashboard.html`. The root
+Outputs: `nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
+`googl_dashboard.html` and `amzn_dashboard.html`. The root
 `index.html` links to all implemented companies.
 
 ### 7. Validate and open them
@@ -501,6 +576,7 @@ Outputs: `nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html` and
 .venv/bin/python -m mag7 validate AAPL
 .venv/bin/python -m mag7 validate MSFT
 .venv/bin/python -m mag7 validate GOOGL
+.venv/bin/python -m mag7 validate AMZN
 xdg-open index.html
 ```
 
@@ -528,31 +604,35 @@ to be byte-identical to `nvda_dashboard.html`.
 .venv/bin/python -m mag7 fetch AAPL
 .venv/bin/python -m mag7 fetch MSFT
 .venv/bin/python -m mag7 fetch GOOGL
+.venv/bin/python -m mag7 fetch AMZN
 
 # Force a fresh download
 .venv/bin/python -m mag7 fetch NVDA --refresh
 .venv/bin/python -m mag7 fetch AAPL --refresh
 .venv/bin/python -m mag7 fetch MSFT --refresh
 .venv/bin/python -m mag7 fetch GOOGL --refresh
+.venv/bin/python -m mag7 fetch AMZN --refresh
 
-# Work without network, using data/raw/{NVDA,AAPL,MSFT,GOOGL}
-.venv/bin/python -m mag7 fetch GOOGL --offline
+# Work without network, using data/raw/{NVDA,AAPL,MSFT,GOOGL,AMZN}
+.venv/bin/python -m mag7 fetch AMZN --offline
 
 # Rebuild the HTML from the normalized JSON files
 .venv/bin/python -m mag7 build NVDA
 .venv/bin/python -m mag7 build AAPL
 .venv/bin/python -m mag7 build MSFT
 .venv/bin/python -m mag7 build GOOGL
+.venv/bin/python -m mag7 build AMZN
 
 # Print the stored validation checks
 .venv/bin/python -m mag7 validate NVDA
 .venv/bin/python -m mag7 validate AAPL
 .venv/bin/python -m mag7 validate MSFT
 .venv/bin/python -m mag7 validate GOOGL
+.venv/bin/python -m mag7 validate AMZN
 ```
 
 The large caches (`companyfacts`, 10-K/10-Q instances and filing indexes) live in
-`data/raw/{NVDA,AAPL,MSFT,GOOGL}/` and are ignored by git. The small normalized datasets
+`data/raw/{NVDA,AAPL,MSFT,GOOGL,AMZN}/` and are ignored by git. The small normalized datasets
 (`data/*_fy.json`, `data/*_quarters.json`) and price CSVs are committed, so the dashboards can be
 rebuilt without redownloading anything.
 
@@ -723,8 +803,8 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
   > /tmp/nvda_dom.html
 ```
 
-Expected result: NVDA has 17 Plotly containers (`chart1`–`chart16` plus `chart4b`); AAPL has 8
-(`chart1`–`chart8`); MSFT and GOOGL each have 7 (`chart1`–`chart7`, because they have no
+Expected result: NVDA has 17 Plotly containers (`chart1`–`chart16` plus `chart4b`); AAPL and AMZN
+have 8 (`chart1`–`chart8`); MSFT and GOOGL each have 7 (`chart1`–`chart7`, because they have no
 product-platform chart). There should be no JavaScript errors and no external `<script src>` or
 `<link href>` resources.
 The generic renderer can be checked the same way:
@@ -744,7 +824,7 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
 The dashboards are static, self-contained HTML files. Any static host can serve them; no server-side
 runtime is needed. The repository includes `index.html`, a landing page that links to every
 implemented company (`nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboard.html`,
-`googl_dashboard.html`).
+`googl_dashboard.html`, `amzn_dashboard.html`).
 
 ### Option A — GitHub Pages (recommended)
 
@@ -883,6 +963,15 @@ repository root.
   geography table reconciles with a 0.5% tolerance and carries a note.
 - Alphabet's Q2 FY2026 net income includes large gains from other investments. Net margin and EPS
   therefore spike in that quarter; operating margin is the cleaner comparison.
+- Amazon's latest annual report is FY2025 because FY2026 ends on 2026-12-31; the annual series is
+  FY2021–FY2025 and the quarterly tab covers Q1–Q3 FY2026.
+- Amazon's Q2 FY2026 net income includes large investment gains, so the net margin spikes and then
+  normalizes in Q3. The operating margin is the cleaner comparison.
+- Amazon's FY2021–FY2023 PP&E is tagged as
+  `PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization`
+  rather than `PropertyPlantAndEquipmentNet`; the adapter handles both.
+- Amazon's Q3 FY2026 cash plus marketable securities is below long-term debt, so the market
+  snapshot shows **net debt** despite positive FY2025 net cash.
 - `companyfacts` may contain restatements. The script picks the most recently filed 10-K value for
   each fiscal year-end.
 - Customer concentration (two customers = 22% + 14% of FY2026 revenue) and geographic revenue
