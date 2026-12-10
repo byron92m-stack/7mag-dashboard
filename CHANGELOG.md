@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.9 — 2026-12-10
+
+- Added `make check` (tests + build + HTML hash verification).
+- CI now runs `pip-audit`, a pinned gitleaks secret scan and pip dependency caching.
+- Documented the retired `nvda-dashboard` Pages URL and the new
+  `7mag-dashboard` URL.
+- Updated the GitHub repository description for the seven-company scope.
+
 ## 0.9.8 — 2026-12-10
 
 - Added `mag7/companies/base.py` with shared SEC client, fiscal, instance

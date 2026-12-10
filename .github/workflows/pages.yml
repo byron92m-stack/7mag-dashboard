@@ -22,12 +22,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
-      - name: Tests without SEC raw caches
-        run: python -m pytest -q -m "not raw"
-      - name: Build self-contained dashboards
-        run: make PYTHON=python build
+      - name: Tests, build and hash check
+        run: make PYTHON=python check
       - name: Assemble Pages artifact
         run: |
           mkdir -p _site

@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test test-full hashes
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test test-full hashes check
 
 list:
 	$(PYTHON) -m mag7 list
@@ -74,3 +74,6 @@ test-full:
 
 hashes:
 	$(PYTHON) tools/update_golden_hashes.py
+
+check: test build
+	$(PYTHON) tools/update_golden_hashes.py --check

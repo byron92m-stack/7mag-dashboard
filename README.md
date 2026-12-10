@@ -9,6 +9,9 @@ valuation, with explicit strengths, weaknesses, risks and opportunities.
 
 **Live demo / landing page:** [https://byron92m-stack.github.io/7mag-dashboard/](https://byron92m-stack.github.io/7mag-dashboard/)
 
+> The repository was renamed from `nvda-dashboard`. The old Pages URL is retired; use the new
+> `7mag-dashboard` URL. A custom domain is the recommended option if stable external links matter.
+
 The root `index.html` is a landing page linking to the seven dashboards and the Mag7 TTM comparison.
 
 ## Companies

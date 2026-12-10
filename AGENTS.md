@@ -25,6 +25,7 @@ make build                # rebuild all dashboards + comparison
 make compare              # rebuild the Mag7 comparison only
 make validate             # stored validation checks for all companies
 make hashes               # update tests/golden_html.json after an intentional UI change
+make check                # tests + build + hash verification (local gate)
 ```
 
 Canonical data refresh:
