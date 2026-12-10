@@ -27,7 +27,7 @@ jobs:
       - name: Tests without SEC raw caches
         run: python -m pytest -q -m "not raw"
       - name: Build self-contained dashboards
-        run: make build
+        run: make PYTHON=python build
       - name: Assemble Pages artifact
         run: |
           mkdir -p _site

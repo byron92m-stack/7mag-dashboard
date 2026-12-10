@@ -18,4 +18,4 @@ jobs:
       - name: Unit and render tests (no SEC raw caches)
         run: python -m pytest -q -m "not raw"
       - name: Verify all dashboards build
-        run: make build
+        run: make PYTHON=python build
