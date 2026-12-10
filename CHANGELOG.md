@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-10
+
+- Added formula and edge-case tests: TTM rules, derived Q4, negative
+  equity/multiples, restatements, missing tags and known net-cash/ROIC values.
+- Added a visible-text check that fails if any dashboard renders Spanish.
+
 ## 1.0.0 — 2026-12-10
 
 First stable release.

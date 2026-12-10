@@ -105,3 +105,29 @@ def test_comparison_net_cash_matches_company_balance() -> None:
         assert company["period_end"]
         assert company["ttm_basis"]
         assert company["net_cash"] is not None
+
+
+def test_known_net_cash_and_roic_values() -> None:
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    net_cash_b = {
+        "AAPL": 56.824,
+        "GOOGL": 138.980,
+        "NVDA": 65.360,
+        "MSFT": 29.028,
+        "TSLA": 35.924,
+        "AMZN": -66.106,
+        "META": -1.220,
+    }
+    roic = {
+        "AAPL": 64.9673,
+        "NVDA": 63.1631,
+        "MSFT": 25.4789,
+        "GOOGL": 15.4306,
+        "AMZN": 10.3849,
+        "META": 17.6125,
+        "TSLA": 2.7543,
+    }
+    for ticker, expected in net_cash_b.items():
+        assert companies[ticker]["net_cash"] / 1e9 == pytest.approx(expected, abs=0.01)
+    for ticker, expected in roic.items():
+        assert companies[ticker]["roic"] == pytest.approx(expected, rel=1e-4)
