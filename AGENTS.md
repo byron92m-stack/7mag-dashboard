@@ -5,7 +5,7 @@ Operational guide for coding agents. Human documentation lives in `README.md`; d
 ## Project
 
 - Repo root: this checkout (run `git rev-parse --show-toplevel`).
-- Live site: `https://byron92m-stack.github.io/nvda-dashboard/`.
+- Live site: `https://byron92m-stack.github.io/7mag-dashboard/`.
 - Stack: Python 3, Plotly, PyYAML, pytest, static HTML on GitHub Pages.
 - Language: English only in code, comments, docs, UI, validation messages and commits.
 

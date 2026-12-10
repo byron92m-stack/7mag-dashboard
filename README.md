@@ -7,7 +7,7 @@ Each company renders to one offline HTML file with no server, database or intern
 a combined TTM dashboard compares all seven on growth, margins, cash generation, returns and
 valuation, with explicit strengths, weaknesses, risks and opportunities.
 
-**Live demo / landing page:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
+**Live demo / landing page:** [https://byron92m-stack.github.io/7mag-dashboard/](https://byron92m-stack.github.io/7mag-dashboard/)
 
 The root `index.html` is a landing page linking to the seven dashboards and the Mag7 TTM comparison.
 
@@ -579,7 +579,7 @@ Tesla's fiscal year ends on December 31:
 ## Project structure
 
 ```
-nvda-dashboard/
+7mag-dashboard/
 ├── config/
 │   ├── companies.yaml      Registry: 7 CIKs, fiscal calendars, segment maps
 │   └── narratives.yaml     Qualitative profiles for the Mag7 comparison
@@ -715,8 +715,8 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/byron92m-stack/nvda-dashboard.git
-cd nvda-dashboard
+git clone https://github.com/byron92m-stack/7mag-dashboard.git
+cd 7mag-dashboard
 ```
 
 ### 2. Create a virtual environment
@@ -1089,12 +1089,12 @@ implemented company (`nvda_dashboard.html`, `aapl_dashboard.html`, `msft_dashboa
 
 GitHub Pages is free for public repositories and is the natural choice for this project.
 
-1. Create a **public** repository on GitHub named `nvda-dashboard` (do not initialize it with a
+1. Create a **public** repository on GitHub named `7mag-dashboard` (do not initialize it with a
    README, because this repository already has one).
 2. Add the remote and push:
 
    ```bash
-   git remote add origin https://github.com/byron92m-stack/nvda-dashboard.git
+   git remote add origin https://github.com/byron92m-stack/7mag-dashboard.git
    git push -u origin main
    ```
 
@@ -1106,7 +1106,7 @@ GitHub Pages is free for public repositories and is the natural choice for this 
 6. Wait one or two minutes. The dashboard will be at:
 
    ```
-   https://byron92m-stack.github.io/nvda-dashboard/
+   https://byron92m-stack.github.io/7mag-dashboard/
    ```
 
    The root `index.html` is the landing page for the implemented companies.

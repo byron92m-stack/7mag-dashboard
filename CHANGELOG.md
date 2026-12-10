@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.5 — 2026-12-10
+
+- Renamed the GitHub repository to `7mag-dashboard` and updated all clone,
+  Pages, README, AGENTS and landing-page references.
+
 ## 0.9.4 — 2026-12-10
 
 - Replaced seven duplicated Nasdaq price adapters with one shared
