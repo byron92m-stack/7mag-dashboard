@@ -1,9 +1,10 @@
-# NVIDIA Financial Dashboard — FY2022–FY2026
+# NVIDIA Financial Dashboard — FY2022–FY2026 + Q3 FY2027
 
 A self-contained, interactive financial dashboard for **NVIDIA Corporation (NVDA)** built from
 official **SEC XBRL** data. It covers five fiscal years, from **FY2022** (ended January 30, 2022)
-to **FY2026** (ended January 25, 2026), and runs entirely in the browser with no server, database
-or internet connection.
+to **FY2026** (ended January 25, 2026), plus the **Q3 FY2027** quarter ended October 25, 2026
+(10-Q filed December 9, 2026). It runs entirely in the browser with no server, database or
+internet connection.
 
 **Live demo:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
 
@@ -13,12 +14,13 @@ The root URL redirects to the self-contained dashboard via `index.html`.
 
 ## What the dashboard includes
 
-Ten tabs and twelve unique charts (thirteen Plotly containers, because the EVA chart appears in both
-the Overview and WACC/EVA tabs):
+Eleven tabs and sixteen unique charts (seventeen Plotly containers, because the EVA chart appears in
+both the Overview and WACC/EVA tabs):
 
 | Tab | Contents |
 |---|---|
 | **Overview** | Revenue vs net income, margins, debt vs equity vs cash, EVA and ROIC vs WACC |
+| **Q3 FY2027** | Latest 10-Q: quarterly income statement, balance sheet, cash flow, margins, segments and geography |
 | **Financial Statements** | Five-year income statement, balance sheet, and validated non-current components |
 | **Cash Flow** | CFO, CFI, CFF, free cash flow, capex, buybacks and dividends |
 | **Ratios** | Liquidity, solvency, profitability and efficiency ratios |
@@ -47,17 +49,36 @@ one file. It works offline and can be shared by email or WhatsApp.
 
 These values come from the FY2026 10-K and are recalculated every time the dashboard is generated.
 
-### Valuation snapshot (2026-10-27)
+### Q3 FY2027 snapshot (10-Q filed 2026-12-09)
+
+| Metric | Q3 FY2027 | Q3 FY2026 | YoY |
+|---|---:|---:|---:|
+| Revenue | $115.8B | $57.0B | +103.2% |
+| Gross margin | 74.8% | 73.4% | +1.4 pp |
+| Operating margin | 66.9% | 63.2% | +3.7 pp |
+| Net income | $65.3B | $31.9B | +104.6% |
+| Diluted EPS | $2.70 | $1.30 | +107.7% |
+| Data Center revenue | $107.6B | $51.2B | +110.1% |
+| Edge Computing revenue | $8.2B | $5.8B | +42.2% |
+
+Nine-month FY2027 totals: revenue **$293.7B**, net income **$183.3B**, operating cash flow
+**$122.7B**, capex **$8.9B** and free cash flow **$113.8B**. The Q3 10-Q also reports the new
+reportable segments **Compute & Networking** and **Graphics**; the dashboard keeps the old
+five-market annual series for FY2022–FY2026 and flags that they are not directly comparable with
+the FY2027 presentation.
+
+### Valuation snapshot (2026-12-09)
 
 | Metric | Value |
 |---|---:|
-| Current price (Nasdaq close) | $217.94 |
+| Current price (Nasdaq close) | $132.91 |
 | Fair value base | $194.21 |
 | Fair value range | $165.25–$220.50 |
-| Verdict | Modestly overvalued |
-| P/E (FY2026) | 44.5x |
-| EV/EBITDA (FY2026) | 39.7x |
-| P/FCF (FY2026) | 55.3x |
+| Upside/downside vs base | +46.1% |
+| Verdict | Undervalued |
+| P/E (FY2026) | 27.1x |
+| EV/EBITDA (FY2026) | 24.0x |
+| P/FCF (FY2026) | 33.7x |
 | DCF base (conservative) | $52.22 |
 
 The dashboard reads `data/nvda_price.csv`. Refresh the price with
@@ -70,9 +91,16 @@ reproducible. The valuation is model-based, not investment advice.
 
 - **Consolidated financials:** [SEC XBRL companyfacts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json)
   for CIK `0001045810` (NVIDIA CORP).
-- **Segment revenue:** XBRL instances of NVIDIA's 10-K filings, using the
+- **Latest quarter:** the Q3 FY2027 10-Q filed on 2026-12-09 (accession
+  `0001045810-26-000101`, period ended 2026-10-25). The quarterly script also derives Q2 and Q3
+  cash flow from the 6M and 9M year-to-date figures, because 10-Qs report cash flow cumulatively.
+- **Segment revenue (annual):** XBRL instances of NVIDIA's 10-K filings, using the
   `ProductOrServiceAxis` dimension (`DataCenterMember`, `GamingMember`,
   `ProfessionalVisualizationMember`, `AutomotiveMember`, `OEMAndOtherMember`).
+- **Segment revenue (Q3 FY2027):** XBRL instance of the latest 10-Q. In FY2027 NVIDIA changed its
+  presentation: reportable segments are `ComputeAndNetworkingSegmentMember` and
+  `GraphicsSegmentMember`; revenue by market is `DataCenterMember` (sum of `HyperscaleMember` and
+  `AICloudsIndustrialEnterpriseMember`) plus `EdgeComputingMember`.
 - **Market capitalization:** `dei:EntityPublicFloat` from the SEC by default. This is the market
   value of the public float at the end of the **second fiscal quarter**, not at fiscal year-end.
   For a company with marginal debt like NVIDIA, the effect on WACC is negligible (D/V below 1%).
@@ -81,7 +109,7 @@ reproducible. The valuation is model-based, not investment advice.
   market capitalization (see below).
 - **Market price:** Nasdaq quote API (official close), saved to `data/nvda_price.csv` by
   `fetch_nvda_price.py`. The dashboard reads the committed CSV, so the HTML build stays offline and
-  reproducible. The current snapshot uses the **2026-10-27 close of $217.94**.
+  reproducible. The current snapshot uses the **2026-12-09 close of $132.91**.
 
 ### Fiscal years
 
@@ -101,17 +129,20 @@ NVIDIA's fiscal year ends in late January:
 
 ```
 nvda-dashboard/
-├── fetch_sec_nvda.py       Download and normalize SEC XBRL data
+├── fetch_sec_nvda.py       Download and normalize the five annual 10-K years
+├── fetch_sec_nvda_quarters.py  Download and normalize the latest 10-Q quarters
 ├── fetch_nvda_price.py     Fetch the Nasdaq close -> data/nvda_price.csv
 ├── nvda_dashboard.py       Build the self-contained HTML dashboard
 ├── translations.py         Spanish-to-English map for the rendered UI
 ├── requirements.txt        Plotly 7.1.0 (pinned)
 ├── data/
 │   ├── nvda_fy.json        Normalized five-year dataset (committed)
+│   ├── nvda_quarters.json  Normalized Q1–Q3 FY2027 + prior-year Q3 (committed)
 │   ├── nvda_price.csv      Market price used by the valuation (committed)
 │   ├── nvda_companyfacts.json   Cached companyfacts API (ignored)
 │   ├── nvda_submissions.json    Cached SEC submissions (ignored)
 │   ├── nvda_10k_FY20xx.xml      Cached 10-K XBRL instances (ignored)
+│   ├── nvda_10q_Q3FY2027.xml    Cached 10-Q XBRL instance (ignored)
 │   └── index_FY20xx.json        Cached filing indexes (ignored)
 ├── nvda_dashboard.html     Generated dashboard (committed)
 ├── index.html              Redirect so the repository root opens the dashboard
@@ -152,8 +183,10 @@ The SEC requires a `User-Agent` with a real contact:
 export SEC_USER_AGENT="Your Name your@email.com"
 ```
 
-If it is not set, the script uses a sample contact and prints a warning. The scripts still work,
-but you should comply with the SEC policy.
+If it is not set, the script uses a sample contact and prints a warning. The SEC may reject generic
+or `noreply` addresses with HTTP 403; use a real contact. The quarterly downloader uses `curl` with
+browser headers because the SEC also rejects some Python/urllib TLS fingerprints, but you should
+still declare your contact.
 
 ### 4. Download and normalize the data
 
@@ -164,7 +197,18 @@ but you should comply with the SEC policy.
 This downloads `companyfacts`, the submissions JSON and the five 10-K XBRL instances. The result is
 `data/nvda_fy.json`. The script validates accounting identities and prints a summary.
 
-### 5. Refresh the market price (optional)
+### 5. Download the latest quarter (10-Q)
+
+```bash
+.venv/bin/python fetch_sec_nvda_quarters.py --refresh
+```
+
+This downloads the latest three 10-Qs, the 10-Q XBRL instance and writes
+`data/nvda_quarters.json`. It does **not** overwrite the annual dataset. It validates that the
+quarters add up to the 9M figures, that assets equal liabilities plus equity and that the segment
+revenues reconcile to total revenue.
+
+### 6. Refresh the market price (optional)
 
 ```bash
 .venv/bin/python fetch_nvda_price.py
@@ -173,7 +217,7 @@ This downloads `companyfacts`, the submissions JSON and the five 10-K XBRL insta
 This writes `data/nvda_price.csv` with the latest Nasdaq close. The repository already contains a
 committed snapshot, so this step is optional; the dashboard builds offline with the committed CSV.
 
-### 6. Generate the dashboard
+### 7. Generate the dashboard
 
 ```bash
 .venv/bin/python nvda_dashboard.py
@@ -181,7 +225,7 @@ committed snapshot, so this step is optional; the dashboard builds offline with 
 
 Output: `nvda_dashboard.html`.
 
-### 7. Open it
+### 8. Open it
 
 ```bash
 xdg-open nvda_dashboard.html
@@ -313,11 +357,12 @@ The **Valuation** tab combines three views:
   EBIT margin fading from 58% to 50%, 21% tax, D&A 1.5% of revenue, capex 3.0%, ΔNWC 12% of ΔRevenue,
   and a 13.8% WACC. Bear/base/bull values are **$35.26 / $52.22 / $76.18** per share. This is a
   downside anchor, not the primary target.
-- **Reverse DCF:** at a 13.8% WACC, the current $217.94 price requires about **12.6% perpetual
-  terminal growth**; at 3.0% terminal growth, it requires about a **5.6% WACC**. Both are aggressive.
+- **Reverse DCF:** at a 13.8% WACC, the current $132.91 price requires about **11.5% perpetual
+  terminal growth**; at 3.0% terminal growth, it requires about a **7.2% WACC**. Both are aggressive.
 
-At the 2026-10-27 close of **$217.94**, the model verdict is **modestly overvalued**: the price is
-about **10.9% above** the fair value base and near the top of the relative range. The base is the
+At the 2026-12-09 close of **$132.91**, the model verdict is **undervalued** on the relative
+multiples: the price offers about **46.1% upside** to the $194.21 fair value base and sits below the
+$165.25–$220.50 relative range, but it remains above the conservative DCF anchor. The base is the
 central fair value; the low end of the range is the margin-of-safety reference. The dashboard shows
 the football-field chart, DCF scenarios, relative multiples and reverse-DCF table. These are
 model-implied values, not investment advice.
@@ -475,7 +520,8 @@ repository root.
   `CAPEX_27`, `DIV_27`, `BUYBACK_27` in `nvda_dashboard.py`.
 - **Theme:** `NV_GREEN`, `NV_DARK`, `NV_RED`, etc. at the top of `nvda_dashboard.py`, plus the CSS
   block near the bottom.
-- **Data refresh:** run `fetch_sec_nvda.py --refresh` and regenerate the HTML.
+- **Data refresh:** run `fetch_sec_nvda.py --refresh` and
+  `fetch_sec_nvda_quarters.py --refresh`, then regenerate the HTML.
 
 ---
 
@@ -484,8 +530,13 @@ repository root.
 - `EntityPublicFloat` is a second-quarter market value, not a fiscal year-end value. Use the optional
   CSV for exact market capitalization.
 - The FY2027 forecast is illustrative and not a consensus estimate.
-- Segment extraction depends on the SEC continuing to use `ProductOrServiceAxis` members. The script
-  fails visibly if they change.
+- Annual segment extraction depends on the SEC continuing to use `ProductOrServiceAxis` members.
+  Quarterly segment extraction uses `StatementBusinessSegmentsAxis` (Compute & Networking,
+  Graphics) and the FY2027 market-platform taxonomy. Both scripts fail visibly if the tags change.
+- 10-Qs report cash flow cumulatively (3M/6M/9M), not quarter by quarter. The quarterly script
+  derives Q2 and Q3 cash flow by subtracting the prior YTD figure and validates the result.
+- NVIDIA changed its reportable segments in FY2027. The annual FY2022–FY2026 segment series and the
+  Q3 FY2027 segment table are therefore not directly comparable; the dashboard labels both.
 - `companyfacts` may contain restatements. The script picks the most recently filed 10-K value for
   each fiscal year-end.
 - Customer concentration (two customers = 22% + 14% of FY2026 revenue) and geographic revenue
@@ -495,7 +546,7 @@ repository root.
   “Other assets” in FY2022–FY2024 and separate in FY2025–FY2026.
 - The embedded plotly.js version depends on the pinned Plotly version (`7.1.0`). Changing the
   dependency changes the HTML hash and may change chart rendering.
-- The valuation uses the committed `data/nvda_price.csv` (2026-10-27 close). Refresh it manually
+- The valuation uses the committed `data/nvda_price.csv` (2026-12-09 close). Refresh it manually
   with `fetch_nvda_price.py`; the dashboard does not fetch live prices at render time.
 - `fetch_nvda_price.py` fails loudly if Nasdaq changes its timestamp format; update the parser if
   that happens rather than silently stamping today's date.
