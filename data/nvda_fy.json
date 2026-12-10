@@ -460,6 +460,18 @@
       619000000.0
     ]
   },
+  "data_quality": {
+    "derived_fields": [
+      "other_current_assets",
+      "other_noncurrent_assets",
+      "other_current_liabilities",
+      "other_noncurrent_liabilities"
+    ],
+    "notes": [
+      "Other current/non-current assets and liabilities are derived as residuals from reported totals.",
+      "Current marketable securities may use the issuer-specific XBRL tag when companyfacts omits it."
+    ]
+  },
   "filings": {
     "2022-01-30": {
       "form": "10-K",

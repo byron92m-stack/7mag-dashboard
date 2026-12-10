@@ -774,6 +774,18 @@ def main(argv: list[str] | None = None) -> int:
             "tax_rate_statutory": 0.21,
         },
         "segments": {label: series(values) for label, values in segments.items()},
+        "data_quality": {
+            "derived_fields": [
+                "other_current_assets",
+                "other_noncurrent_assets",
+                "other_current_liabilities",
+                "other_noncurrent_liabilities",
+            ],
+            "notes": [
+                "Other current/non-current assets and liabilities are derived as residuals from reported totals.",
+                "Current marketable securities may use the issuer-specific XBRL tag when companyfacts omits it.",
+            ],
+        },
         "filings": annual_filings(gaap, display_ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }

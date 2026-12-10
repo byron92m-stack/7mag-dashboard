@@ -16,6 +16,10 @@ def _annual(ticker: str) -> dict:
     return json.loads(paths.annual_path(ticker).read_text(encoding="utf-8"))
 
 
+def _quarters(ticker: str) -> dict:
+    return json.loads(paths.quarters_path(ticker).read_text(encoding="utf-8"))
+
+
 def test_validation_ok_ignores_non_independent_checks() -> None:
     for ticker in ANNUAL:
         payload = _annual(ticker)
@@ -25,10 +29,16 @@ def test_validation_ok_ignores_non_independent_checks() -> None:
 
 
 def test_derived_fields_are_declared_for_residual_models() -> None:
-    for ticker in ["AAPL", "GOOGL", "AMZN", "META", "TSLA"]:
+    for ticker in ["AAPL", "GOOGL", "AMZN", "META", "TSLA", "NVDA"]:
         payload = _annual(ticker)
         assert payload["data_quality"]["derived_fields"]
         assert payload["data_quality"]["notes"]
+
+
+def test_quarterly_derived_fields_are_declared() -> None:
+    nvda = _quarters("NVDA")
+    assert "other_current_liabilities" in nvda["data_quality"]["derived_fields"]
+    assert "other_noncurrent_liabilities" in nvda["data_quality"]["derived_fields"]
 
 
 def test_annual_filings_have_provenance() -> None:

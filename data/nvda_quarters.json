@@ -532,6 +532,15 @@
     },
     "note": "In Q1 FY2027 NVIDIA changed its presentation of revenue by market and recalculated comparable periods. The reportable segments are now Compute & Networking and Graphics; Data Center is the sum of Hyperscale and AI Clouds, Industrial & Enterprise, and Edge Computing is the separate category."
   },
+  "data_quality": {
+    "derived_fields": [
+      "other_current_liabilities",
+      "other_noncurrent_liabilities"
+    ],
+    "notes": [
+      "Other current/non-current liabilities are derived as residuals from reported totals."
+    ]
+  },
   "meta": {
     "shares_outstanding": 24000000000,
     "note_q4_weeks": "Q4 FY2027 will be a 14-week quarter (53-week fiscal year).",

@@ -712,6 +712,15 @@ def main(argv: list[str] | None = None) -> int:
             "ytd_cashflow": {key: value[0] for key, value in prior_ytd_cashflow.items()},
         },
         "segments": segments,
+        "data_quality": {
+            "derived_fields": [
+                "other_current_liabilities",
+                "other_noncurrent_liabilities",
+            ],
+            "notes": [
+                "Other current/non-current liabilities are derived as residuals from reported totals."
+            ],
+        },
         "meta": {
             "shares_outstanding": None,
             "note_q4_weeks": "Q4 FY2027 will be a 14-week quarter (53-week fiscal year).",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 — 2026-12-10
+
+- Pinned every GitHub Action to a commit SHA.
+- Declared NVDA `data_quality.derived_fields` for annual and quarterly
+  residual balances; outputs and figures are unchanged.
+- Extended data-quality tests to cover NVDA quarterly residuals.
+
 ## 1.0.1 — 2026-12-10
 
 - Added formula and edge-case tests: TTM rules, derived Q4, negative
