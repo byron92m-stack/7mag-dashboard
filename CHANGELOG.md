@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.10 — 2026-12-10
+
+- Documented `make check`, `pip-audit` and `gitleaks` in the README.
+
 ## 0.9.9 — 2026-12-10
 
 - Added `make check` (tests + build + HTML hash verification).

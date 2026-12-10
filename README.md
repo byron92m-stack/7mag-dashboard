@@ -842,8 +842,14 @@ Tests that need the ignored `data/raw` caches are marked `raw`; in a clean clone
 .venv/bin/python -m pytest -q -m "not raw"
 ```
 
-With local caches, `pytest -q` runs the full suite. CI runs the non-raw suite and rebuilds all dashboards; the Pages workflow publishes the generated
-HTML as an artifact.
+With local caches, `pytest -q` runs the full suite. For a complete local gate use:
+
+```bash
+make check   # non-raw tests + full build + tests/golden_html.json check
+```
+
+CI runs that gate plus `pip-audit` and `gitleaks`. The Pages workflow publishes the generated HTML
+as an artifact.
 
 ---
 
