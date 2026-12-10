@@ -153,6 +153,10 @@ def build_dashboard(
     meta = D.get("meta", {})
     segments = D.get("segments", {})
     price = price or {}
+    segments_note = D.get("segments_note") or (
+        "Segmentos declarados en config/companies.yaml. "
+        "Puedes cambiarlos sin tocar el código."
+    )
 
     revenue = income["revenue"]
     gross = income["gross_profit"]
@@ -346,37 +350,23 @@ def build_dashboard(
     table_income = _table(["Concepto", *years], income_rows, "table-income")
 
     bal = balance
+
     def b(key: str, i: int) -> str:
         values = bal.get(key)
         return fmt_m(values[i]) if values and i < len(values) else "—"
 
-    balance_rows = [
-        ["Efectivo y equivalentes", b("cash", last), b("cash", last - 1)],
-        ["Valores negociables corrientes", b("marketable_securities_current", last), b("marketable_securities_current", last - 1)],
-        ["Cuentas por cobrar", b("accounts_receivable", last), b("accounts_receivable", last - 1)],
-        ["Cuentas por cobrar a proveedores", b("nontrade_receivables", last), b("nontrade_receivables", last - 1)],
-        ["Inventarios", b("inventory", last), b("inventory", last - 1)],
-        ["Otros activos corrientes", b("other_current_assets", last), b("other_current_assets", last - 1)],
-        ["Total activo corriente", b("current_assets", last), b("current_assets", last - 1)],
-        ["Valores negociables no corrientes", b("marketable_securities_noncurrent", last), b("marketable_securities_noncurrent", last - 1)],
-        ["PP&E neto", b("ppe", last), b("ppe", last - 1)],
-        ["Intangibles netos", b("intangibles", last), b("intangibles", last - 1)],
-        ["Otros activos no corrientes", b("other_noncurrent_assets", last), b("other_noncurrent_assets", last - 1)],
-        ["TOTAL ACTIVOS", b("total_assets", last), b("total_assets", last - 1)],
-        ["Cuentas por pagar", b("accounts_payable", last), b("accounts_payable", last - 1)],
-        ["Otros pasivos corrientes", b("other_current_liabilities", last), b("other_current_liabilities", last - 1)],
-        ["Ingresos diferidos", b("deferred_revenue_current", last), b("deferred_revenue_current", last - 1)],
-        ["Papel comercial", b("commercial_paper", last), b("commercial_paper", last - 1)],
-        ["Deuda corriente", b("debt_current", last), b("debt_current", last - 1)],
-        ["Total pasivo corriente", b("current_liabilities", last), b("current_liabilities", last - 1)],
-        ["Deuda no corriente", b("debt_noncurrent", last), b("debt_noncurrent", last - 1)],
-        ["Otros pasivos no corrientes", b("other_noncurrent_liabilities", last), b("other_noncurrent_liabilities", last - 1)],
-        ["TOTAL PASIVOS", b("total_liabilities", last), b("total_liabilities", last - 1)],
-        ["Patrimonio neto", b("equity", last), b("equity", last - 1)],
-        ["Ganancias retenidas", b("retained_earnings", last), b("retained_earnings", last - 1)],
-        ["Deuda total", fmt_m(total_debt[last]), fmt_m(total_debt[last - 1])],
-        ["Caja neta", fmt_m(net_cash[last]), fmt_m(net_cash[last - 1])],
-    ]
+    if company.balance_rows:
+        balance_rows = [
+            [item["label"], b(item["key"], last), b(item["key"], last - 1)]
+            for item in company.balance_rows
+        ]
+    else:
+        balance_rows = [
+            ["Efectivo y equivalentes", b("cash", last), b("cash", last - 1)],
+            ["Total activos", b("total_assets", last), b("total_assets", last - 1)],
+            ["Total pasivos", b("total_liabilities", last), b("total_liabilities", last - 1)],
+            ["Patrimonio neto", b("equity", last), b("equity", last - 1)],
+        ]
     table_balance = _table(["Concepto", years[last], years[last - 1]], balance_rows, "table-balance")
 
     cf_rows = [
@@ -437,16 +427,28 @@ def build_dashboard(
             q["prior_year_q3"]["end"], company.fiscal_year_end_month
         )
 
+        q_show_ytd = not q.get("ytd", {}).get("redundant", False)
+
+        def q_row(label, values, ytd_value, eps=False, paren=False):
+            formatter = fmt_eps if eps else (lambda v: fmt_m(v, paren=paren))
+            cells = [label, *[formatter(v) for v in values]]
+            if q_show_ytd:
+                cells.append(formatter(ytd_value))
+            return cells
+
         q_income_rows = [
-            ["Ingresos", *[fmt_m(v) for v in qi["revenue"]], fmt_m(qy["revenue"])],
-            ["Costo de ventas", *[fmt_m(v, paren=True) for v in qi["cost_of_revenue"]], fmt_m(qy["cost_of_revenue"], paren=True)],
-            ["Ganancia bruta", *[fmt_m(v) for v in qi["gross_profit"]], fmt_m(qy["gross_profit"])],
-            ["Gastos operativos", *[fmt_m(v, paren=True) for v in qi["operating_expenses"]], fmt_m(qy["operating_expenses"], paren=True)],
-            ["Ganancia operativa", *[fmt_m(v) for v in qi["operating_income"]], fmt_m(qy["operating_income"])],
-            ["Ganancia neta", *[fmt_m(v) for v in qi["net_income"]], fmt_m(qy["net_income"])],
-            ["EPS diluido", *[fmt_eps(v) for v in qi["eps_diluted"]], fmt_eps(qy["eps_diluted"])],
+            q_row("Ingresos", qi["revenue"], qy["revenue"]),
+            q_row("Costo de ventas", qi["cost_of_revenue"], qy["cost_of_revenue"], paren=True),
+            q_row("Ganancia bruta", qi["gross_profit"], qy["gross_profit"]),
+            q_row("Gastos operativos", qi["operating_expenses"], qy["operating_expenses"], paren=True),
+            q_row("Ganancia operativa", qi["operating_income"], qy["operating_income"]),
+            q_row("Ganancia neta", qi["net_income"], qy["net_income"]),
+            q_row("EPS diluido", qi["eps_diluted"], qy["eps_diluted"], eps=True),
         ]
-        table_q_income = _table(["Concepto", *q_labels, q["ytd"]["label"]], q_income_rows, "table-q-income")
+        q_income_headers = ["Concepto", *q_labels] + (
+            [q["ytd"]["label"]] if q_show_ytd else []
+        )
+        table_q_income = _table(q_income_headers, q_income_rows, "table-q-income")
 
         def qb_row(label: str, key: str) -> list[str]:
             values = qb.get(key)
@@ -458,31 +460,17 @@ def build_dashboard(
                 fmt_m(prior),
             ]
 
-        q_balance_rows = [
-            qb_row("Efectivo y equivalentes", "cash"),
-            qb_row("Valores negociables corrientes", "marketable_securities_current"),
-            qb_row("Cuentas por cobrar", "accounts_receivable"),
-            qb_row("Cuentas por cobrar a proveedores", "nontrade_receivables"),
-            qb_row("Inventarios", "inventory"),
-            qb_row("Otros activos corrientes", "other_current_assets"),
-            qb_row("Total activo corriente", "current_assets"),
-            qb_row("Valores negociables no corrientes", "marketable_securities_noncurrent"),
-            qb_row("PP&E neto", "ppe"),
-            qb_row("Intangibles netos", "intangibles"),
-            qb_row("Otros activos no corrientes", "other_noncurrent_assets"),
-            qb_row("TOTAL ACTIVOS", "total_assets"),
-            qb_row("Cuentas por pagar", "accounts_payable"),
-            qb_row("Otros pasivos corrientes", "other_current_liabilities"),
-            qb_row("Ingresos diferidos", "deferred_revenue_current"),
-            qb_row("Papel comercial", "commercial_paper"),
-            qb_row("Deuda corriente", "debt_current"),
-            qb_row("Total pasivo corriente", "current_liabilities"),
-            qb_row("Deuda no corriente", "debt_noncurrent"),
-            qb_row("Otros pasivos no corrientes", "other_noncurrent_liabilities"),
-            qb_row("TOTAL PASIVOS", "total_liabilities"),
-            qb_row("Patrimonio neto", "equity"),
-            qb_row("Ganancias retenidas", "retained_earnings"),
-        ]
+        if company.balance_rows:
+            q_balance_rows = [
+                qb_row(item["label"], item["key"]) for item in company.balance_rows
+            ]
+        else:
+            q_balance_rows = [
+                qb_row("Efectivo y equivalentes", "cash"),
+                qb_row("Total activos", "total_assets"),
+                qb_row("Total pasivos", "total_liabilities"),
+                qb_row("Patrimonio neto", "equity"),
+            ]
         table_q_balance = _table(
             ["Concepto", q_labels[-1], q_labels[-2] if q3 >= 1 else "—", prior_label],
             q_balance_rows,
@@ -490,15 +478,18 @@ def build_dashboard(
         )
 
         q_cf_rows = [
-            ["CFO", *[fmt_m(v) for v in qc["cfo"]], fmt_m(qyc["cfo"])],
-            ["Capex", *[fmt_m(v, paren=True) for v in qc["capex"]], fmt_m(qyc["capex"], paren=True)],
-            ["FCF", *[fmt_m(v) for v in qc["fcf"]], fmt_m(qyc["fcf"])],
-            ["CFI", *[fmt_m(v) for v in qc["cfi"]], fmt_m(qyc["cfi"])],
-            ["CFF", *[fmt_m(v) for v in qc["cff"]], fmt_m(qyc["cff"])],
-            ["Dividendos", *[fmt_m(v, paren=True) for v in qc["dividends"]], fmt_m(qyc["dividends"], paren=True)],
-            ["Recompras", *[fmt_m(v, paren=True) for v in qc["buybacks"]], fmt_m(qyc["buybacks"], paren=True)],
+            q_row("CFO", qc["cfo"], qyc["cfo"]),
+            q_row("Capex", qc["capex"], qyc["capex"], paren=True),
+            q_row("FCF", qc["fcf"], qyc["fcf"]),
+            q_row("CFI", qc["cfi"], qyc["cfi"]),
+            q_row("CFF", qc["cff"], qyc["cff"]),
+            q_row("Dividendos", qc["dividends"], qyc["dividends"], paren=True),
+            q_row("Recompras", qc["buybacks"], qyc["buybacks"], paren=True),
         ]
-        table_q_cashflow = _table(["Concepto", *q_labels, q["ytd"]["label"]], q_cf_rows, "table-q-cashflow")
+        q_cf_headers = ["Concepto", *q_labels] + (
+            [q["ytd"]["label"]] if q_show_ytd else []
+        )
+        table_q_cashflow = _table(q_cf_headers, q_cf_rows, "table-q-cashflow")
 
         q_seg_rows = []
         seg_q = q["segments"].get("market_platform", {})
@@ -507,20 +498,19 @@ def build_dashboard(
                 cur = seg_q["revenue"]["q3_fy_current"][i]
                 pri = seg_q["revenue"]["q3_fy_prior"][i]
                 ytd = seg_q["revenue"]["ytd_current"][i]
-                q_seg_rows.append(
-                    [
-                        label,
-                        fmt_m(cur),
-                        fmt_m(pri),
-                        fmt_pct(pct(cur - pri, pri) if cur is not None and pri else None),
-                        fmt_m(ytd),
-                    ]
-                )
-            table_q_segments = _table(
-                ["Producto", q_labels[-1], prior_label, "Var. %", q["ytd"]["label"]],
-                q_seg_rows,
-                "table-q-segments",
+                row = [
+                    label,
+                    fmt_m(cur),
+                    fmt_m(pri),
+                    fmt_pct(pct(cur - pri, pri) if cur is not None and pri else None),
+                ]
+                if q_show_ytd:
+                    row.append(fmt_m(ytd))
+                q_seg_rows.append(row)
+            headers = ["Producto", q_labels[-1], prior_label, "Var. %"] + (
+                [q["ytd"]["label"]] if q_show_ytd else []
             )
+            table_q_segments = _table(headers, q_seg_rows, "table-q-segments")
 
         geo_q = q["segments"].get("reportable", {})
         if geo_q.get("labels"):
@@ -529,22 +519,35 @@ def build_dashboard(
                 cur = geo_q["revenue"]["q3_fy_current"][i]
                 pri = geo_q["revenue"]["q3_fy_prior"][i]
                 ytd = geo_q["revenue"]["ytd_current"][i]
-                geo_rows.append(
-                    [
-                        label,
-                        fmt_m(cur),
-                        fmt_m(pri),
-                        fmt_pct(pct(cur - pri, pri) if cur is not None and pri else None),
-                        fmt_m(ytd),
-                    ]
-                )
-            table_q_geo = _table(
-                ["Región", q_labels[-1], prior_label, "Var. %", q["ytd"]["label"]],
-                geo_rows,
-                "table-q-geo",
+                row = [
+                    label,
+                    fmt_m(cur),
+                    fmt_m(pri),
+                    fmt_pct(pct(cur - pri, pri) if cur is not None and pri else None),
+                ]
+                if q_show_ytd:
+                    row.append(fmt_m(ytd))
+                geo_rows.append(row)
+            headers = ["Segmento", q_labels[-1], prior_label, "Var. %"] + (
+                [q["ytd"]["label"]] if q_show_ytd else []
             )
+            table_q_geo = _table(headers, geo_rows, "table-q-geo")
 
         q_note = q.get("meta", {}).get("note_q4_weeks", "")
+
+    q_product_section = ""
+    if q_available and table_q_segments:
+        q_product_section = f"""
+  <h2>Ingresos por producto</h2>
+  {table_q_segments}
+  <div class="card"><div id="chart8"></div></div>
+"""
+    q_reportable_section = ""
+    if q_available and table_q_geo:
+        q_reportable_section = f"""
+  <h2>Segmentos reportables</h2>
+  {table_q_geo}
+"""
 
     # ---------- HTML ----------
     primary = company.colors.get("primary", "#175cd3")
@@ -590,7 +593,10 @@ def build_dashboard(
   <div class="note">Múltiplos de referencia, no una recomendación de inversión. La capitalización usa precio × acciones diluidas; la caja neta descuenta la deuda total.</div>
 """
     else:
-        valuation_note = '<div class="note">No hay precio de mercado. Ejecuta <code>python -m mag7 price AAPL</code> para actualizarlo.</div>'
+        valuation_note = (
+            '<div class="note">No hay precio de mercado. Ejecuta '
+            f'<code>python -m mag7 price {company.ticker}</code> para actualizarlo.</div>'
+        )
 
     q_section = ""
     if q_available:
@@ -603,7 +609,7 @@ def build_dashboard(
     <div class="kpi"><div class="label">Ingresos {Q['periods'][-1]['label']}</div><div class="value">{fmt_b(Q['income']['revenue'][-1])}</div><div class="delta">{fmt_signed(pct(Q['income']['revenue'][-1] - Q['prior_year']['income']['revenue'], Q['prior_year']['income']['revenue']), 1, '%')} YoY</div></div>
     <div class="kpi green"><div class="label">Ganancia neta</div><div class="value">{fmt_b(Q['income']['net_income'][-1])}</div><div class="delta">{fmt_signed(pct(Q['income']['net_income'][-1] - Q['prior_year']['income']['net_income'], Q['prior_year']['income']['net_income']), 1, '%')} YoY</div></div>
     <div class="kpi green"><div class="label">Margen bruto</div><div class="value">{fmt_pct(pct(Q['income']['gross_profit'][-1], Q['income']['revenue'][-1]))}</div><div class="delta">Margen operativo {fmt_pct(pct(Q['income']['operating_income'][-1], Q['income']['revenue'][-1]))}</div></div>
-    <div class="kpi green"><div class="label">EPS diluido</div><div class="value">{fmt_eps(Q['income']['eps_diluted'][-1])}</div><div class="delta">9M {fmt_eps(Q['ytd_income']['eps_diluted'])}</div></div>
+    <div class="kpi green"><div class="label">EPS diluido</div><div class="value">{fmt_eps(Q['income']['eps_diluted'][-1])}</div><div class="delta">{Q['ytd']['label']} {fmt_eps(Q['ytd_income']['eps_diluted'])}</div></div>
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="card"><div id="chart6"></div></div>
@@ -615,11 +621,8 @@ def build_dashboard(
   {table_q_balance}
   <h2>Flujo de efectivo (USD millones)</h2>
   {table_q_cashflow}
-  <h2>Ingresos por producto</h2>
-  {table_q_segments}
-  <div class="card"><div id="chart8"></div></div>
-  <h2>Ingresos por región</h2>
-  {table_q_geo}
+  {q_product_section}
+  {q_reportable_section}
 </div>
 """
     else:
@@ -686,7 +689,7 @@ def build_dashboard(
 <div id="tab-segmentos" class="tab-content">
   <h2>Ingresos por segmento (USD millones)</h2>
   {table_segments}
-  <div class="note">Segmentos declarados en <code>config/companies.yaml</code>. Puedes cambiarlos sin tocar el código.</div>
+  <div class="note">{escape(segments_note)}</div>
 </div>
 
 {q_section}

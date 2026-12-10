@@ -27,6 +27,7 @@ class Company:
     colors: dict[str, str] = field(default_factory=dict)
     annual_segments: dict[str, Any] = field(default_factory=dict)
     quarterly: dict[str, Any] = field(default_factory=dict)
+    balance_rows: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def cik_int(self) -> int:
@@ -64,6 +65,7 @@ def load_companies(path: Path | None = None) -> dict[str, Company]:
             colors=data.get("colors") or {},
             annual_segments=data.get("annual_segments") or {},
             quarterly=data.get("quarterly") or {},
+            balance_rows=data.get("balance_rows") or [],
         )
     return companies
 
