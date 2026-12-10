@@ -73,6 +73,15 @@ def cmd_fetch(args: argparse.Namespace) -> int:
             from mag7.companies.msft import quarterly
 
             quarterly.main(flags)
+    elif company.ticker == "GOOGL":
+        if not args.quarters_only:
+            from mag7.companies.googl import annual
+
+            annual.main(flags)
+        if not args.annual_only:
+            from mag7.companies.googl import quarterly
+
+            quarterly.main(flags)
     else:
         raise SystemExit(f"No hay adaptador de fetch para {company.ticker} todavía.")
     return 0
@@ -89,7 +98,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             out_path=args.output or paths.dashboard_path(company.ticker),
             price_path=args.price,
         )
-    elif company.ticker in {"AAPL", "MSFT"}:
+    elif company.ticker in {"AAPL", "MSFT", "GOOGL"}:
         from mag7.render.company import render
 
         render(
@@ -112,6 +121,8 @@ def cmd_price(args: argparse.Namespace) -> int:
         from mag7.companies.aapl.price import main as price_main
     elif company.ticker == "MSFT":
         from mag7.companies.msft.price import main as price_main
+    elif company.ticker == "GOOGL":
+        from mag7.companies.googl.price import main as price_main
     else:
         raise SystemExit(f"No hay fetcher de precio para {company.ticker} todavía.")
     return price_main()

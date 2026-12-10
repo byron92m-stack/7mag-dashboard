@@ -1,0 +1,620 @@
+{
+  "company": "Alphabet Inc.",
+  "ticker": "GOOGL",
+  "cik": "0001652044",
+  "source": "SEC XBRL companyfacts + 10-Q instance",
+  "generated_at": "2026-12-10",
+  "currency": "USD",
+  "latest_10q": {
+    "label": "Q3 FY2026",
+    "end": "2026-09-30",
+    "filed": "2026-10-29",
+    "accn": "0001652044-26-000084",
+    "document": "goog-20260930.htm"
+  },
+  "periods": [
+    {
+      "label": "Q1 FY2026",
+      "end": "2026-03-31",
+      "filed": "2026-04-30",
+      "accn": "0001652044-26-000048",
+      "form": "10-Q"
+    },
+    {
+      "label": "Q2 FY2026",
+      "end": "2026-06-30",
+      "filed": "2026-07-23",
+      "accn": "0001652044-26-000071",
+      "form": "10-Q"
+    },
+    {
+      "label": "Q3 FY2026",
+      "end": "2026-09-30",
+      "filed": "2026-10-29",
+      "accn": "0001652044-26-000084",
+      "form": "10-Q"
+    }
+  ],
+  "prior_year_q3": {
+    "end": "2025-09-30",
+    "filed": "2025-10-30",
+    "accn": "0001652044-25-000091"
+  },
+  "ytd": {
+    "label": "9M FY2026",
+    "start": "2026-01-01",
+    "end": "2026-09-30"
+  },
+  "income": {
+    "revenue": [
+      109896000000,
+      119796000000,
+      127577000000
+    ],
+    "cost_of_revenue": [
+      41271000000,
+      45943000000,
+      51419000000
+    ],
+    "gross_profit": [
+      68625000000,
+      73853000000,
+      76158000000
+    ],
+    "operating_expenses": [
+      28929000000,
+      33083000000,
+      35582000000
+    ],
+    "research_development": [
+      17032000000,
+      18219000000,
+      20640000000
+    ],
+    "selling_general_admin": [
+      11897000000,
+      14864000000,
+      14942000000
+    ],
+    "operating_income": [
+      39696000000,
+      40770000000,
+      40576000000
+    ],
+    "nonoperating_income": [
+      37716000000,
+      97983000000,
+      -8221000000
+    ],
+    "interest_expense": [
+      533000000,
+      1278000000,
+      967000000
+    ],
+    "pretax_income": [
+      77412000000,
+      138753000000,
+      32355000000
+    ],
+    "income_tax": [
+      14834000000,
+      26560000000,
+      5887000000
+    ],
+    "net_income": [
+      62578000000,
+      112193000000,
+      26468000000
+    ],
+    "eps_diluted": [
+      5.11,
+      9.11,
+      2.12
+    ]
+  },
+  "balance": {
+    "cash": [
+      38063000000,
+      55911000000,
+      56334000000
+    ],
+    "marketable_securities_current": [
+      88777000000,
+      186563000000,
+      208764000000
+    ],
+    "accounts_receivable": [
+      62999000000,
+      69175000000,
+      72784000000
+    ],
+    "inventory": [
+      0.0,
+      9991000000,
+      13308000000
+    ],
+    "other_current_assets": [
+      23914000000.0,
+      21884000000,
+      23475000000
+    ],
+    "current_assets": [
+      213753000000,
+      343524000000,
+      374665000000
+    ],
+    "non_marketable_securities": [
+      106946000000,
+      131461000000,
+      135230000000
+    ],
+    "deferred_tax_assets": [
+      1995000000,
+      1448000000,
+      1458000000
+    ],
+    "ppe": [
+      281020000000,
+      321212000000,
+      372827000000
+    ],
+    "operating_lease_assets": [
+      15509000000,
+      17694000000,
+      20273000000
+    ],
+    "goodwill": [
+      57774000000,
+      57828000000,
+      58117000000
+    ],
+    "intangibles": [
+      9444000000,
+      9105000000,
+      8817000000
+    ],
+    "other_noncurrent_assets": [
+      17478000000,
+      39711000000,
+      31925000000
+    ],
+    "total_assets": [
+      703919000000,
+      921983000000,
+      1003312000000
+    ],
+    "accounts_payable": [
+      16852000000,
+      20258000000,
+      21975000000
+    ],
+    "accrued_compensation": [
+      13947000000,
+      15086000000,
+      17729000000
+    ],
+    "accrued_liabilities": [
+      63019000000,
+      73014000000,
+      74317000000
+    ],
+    "accrued_revenue_share": [
+      10208000000,
+      10599000000,
+      11051000000
+    ],
+    "deferred_revenue_current": [
+      7162000000,
+      7154000000,
+      9429000000
+    ],
+    "current_liabilities": [
+      111188000000,
+      126111000000,
+      134501000000
+    ],
+    "debt_noncurrent": [
+      77501000000,
+      98165000000,
+      125102000000
+    ],
+    "income_taxes_noncurrent": [
+      12457000000,
+      11306000000,
+      12219000000
+    ],
+    "deferred_income_taxes": [
+      0,
+      22819000000,
+      27833000000
+    ],
+    "operating_lease_liabilities": [
+      12983000000,
+      14591000000,
+      16815000000
+    ],
+    "other_noncurrent_liabilities": [
+      11044000000,
+      8511000000,
+      9293000000
+    ],
+    "total_liabilities": [
+      225173000000,
+      281503000000,
+      325763000000
+    ],
+    "equity": [
+      478746000000,
+      640480000000,
+      677549000000
+    ],
+    "retained_earnings": [
+      384024000000,
+      493371000000,
+      516784000000
+    ],
+    "additional_paid_in_capital": [
+      96902000000,
+      131371000000,
+      147068000000
+    ],
+    "accumulated_other_comprehensive_income": [
+      -2180000000,
+      -2285000000,
+      -4326000000
+    ],
+    "total_debt": [
+      77501000000,
+      98165000000,
+      125102000000
+    ],
+    "net_cash": [
+      156285000000,
+      275770000000,
+      275226000000
+    ]
+  },
+  "cashflow": {
+    "cfo": [
+      45790000000,
+      39069000000,
+      42290000000
+    ],
+    "capex": [
+      35674000000,
+      44924000000,
+      51355000000
+    ],
+    "fcf": [
+      10116000000,
+      -5855000000,
+      -9065000000
+    ],
+    "cfi": [
+      -63389000000,
+      -82433000000,
+      -71349000000
+    ],
+    "cff": [
+      25077000000,
+      61243000000,
+      29437000000
+    ],
+    "dividends": [
+      2542000000,
+      null,
+      5358000000
+    ],
+    "buybacks": [
+      0,
+      0,
+      0
+    ],
+    "depreciation_amortization": [
+      null,
+      null,
+      null
+    ],
+    "share_based_comp": [
+      6751000000,
+      7957000000,
+      8630000000
+    ],
+    "change_in_cash": [
+      7355000000,
+      17848000000,
+      423000000
+    ]
+  },
+  "ytd_income": {
+    "revenue": 357269000000,
+    "cost_of_revenue": 138633000000,
+    "gross_profit": 218636000000,
+    "operating_expenses": 97594000000,
+    "research_development": 55891000000,
+    "selling_general_admin": 41703000000,
+    "operating_income": 121042000000,
+    "nonoperating_income": 127478000000,
+    "interest_expense": 2778000000,
+    "pretax_income": 248520000000,
+    "income_tax": 47281000000,
+    "net_income": 201239000000,
+    "eps_diluted": 16.33
+  },
+  "ytd_cashflow": {
+    "cfo": 127149000000,
+    "capex": 131953000000,
+    "fcf": -4804000000,
+    "cfi": -217171000000,
+    "cff": 115757000000,
+    "dividends": 7900000000,
+    "buybacks": 0,
+    "depreciation_amortization": null,
+    "share_based_comp": 23338000000,
+    "change_in_cash": 25626000000
+  },
+  "prior_year": {
+    "income": {
+      "revenue": 102346000000,
+      "cost_of_revenue": 41369000000,
+      "gross_profit": 60977000000,
+      "operating_expenses": 29749000000,
+      "research_development": 15151000000,
+      "selling_general_admin": 14598000000,
+      "operating_income": 31228000000,
+      "nonoperating_income": 12759000000,
+      "interest_expense": 143000000,
+      "pretax_income": 43987000000,
+      "income_tax": 9008000000,
+      "net_income": 34979000000,
+      "eps_diluted": 2.87
+    },
+    "balance": {
+      "cash": 23090000000,
+      "marketable_securities_current": 75406000000,
+      "accounts_receivable": 57148000000,
+      "inventory": 0.0,
+      "other_current_assets": 18303000000.0,
+      "current_assets": 173947000000,
+      "non_marketable_securities": 63800000000,
+      "deferred_tax_assets": 10331000000,
+      "ppe": 223787000000,
+      "operating_lease_assets": 14524000000,
+      "goodwill": 33269000000,
+      "intangibles": 0.0,
+      "other_noncurrent_assets": 16811000000.0,
+      "total_assets": 536469000000,
+      "accounts_payable": 10546000000,
+      "accrued_compensation": 13944000000,
+      "accrued_liabilities": 59437000000,
+      "accrued_revenue_share": 10081000000,
+      "deferred_revenue_current": 5542000000,
+      "current_liabilities": 99550000000,
+      "debt_noncurrent": 21607000000,
+      "income_taxes_noncurrent": 10072000000,
+      "deferred_income_taxes": 0,
+      "operating_lease_liabilities": 12106000000,
+      "other_noncurrent_liabilities": 6267000000,
+      "total_liabilities": 149602000000,
+      "equity": 386867000000,
+      "retained_earnings": 297226000000,
+      "additional_paid_in_capital": 91695000000,
+      "accumulated_other_comprehensive_income": -2054000000,
+      "total_debt": 21607000000,
+      "net_cash": 140689000000
+    },
+    "ytd_income": {
+      "revenue": 289007000000,
+      "cost_of_revenue": 116768000000,
+      "gross_profit": 172239000000,
+      "operating_expenses": 79134000000,
+      "research_development": 42515000000,
+      "selling_general_admin": 36619000000,
+      "operating_income": 93105000000,
+      "nonoperating_income": 26604000000,
+      "interest_expense": 438000000,
+      "pretax_income": 119709000000,
+      "income_tax": 21994000000,
+      "net_income": 97715000000,
+      "eps_diluted": 7.99
+    },
+    "ytd_cashflow": {
+      "cfo": 112311000000,
+      "capex": 63596000000,
+      "fcf": 48715000000,
+      "cfi": -68515000000,
+      "cff": -44416000000,
+      "dividends": 7513000000,
+      "buybacks": 39810000000,
+      "depreciation_amortization": null,
+      "share_based_comp": 17882000000,
+      "change_in_cash": -376000000
+    }
+  },
+  "segments": {
+    "reportable": {
+      "labels": [
+        "Google Services",
+        "Google Cloud",
+        "Other Bets",
+        "Hedging / other"
+      ],
+      "revenue": {
+        "q3_fy_current": [
+          96302000000.0,
+          30709000000.0,
+          372000000.0,
+          194000000.0
+        ],
+        "q3_fy_prior": [
+          87052000000.0,
+          15157000000.0,
+          344000000.0,
+          -207000000.0
+        ],
+        "ytd_current": [
+          280479000000.0,
+          75505000000.0,
+          1165000000.0,
+          120000000.0
+        ],
+        "ytd_prior": [
+          246859000000.0,
+          41041000000.0,
+          1167000000.0,
+          -60000000.0
+        ]
+      },
+      "operating_income": {
+        "q3_fy_current": [
+          39157000000.0,
+          11121000000.0,
+          -2047000000.0,
+          -7655000000.0
+        ],
+        "q3_fy_prior": [
+          33527000000.0,
+          3594000000.0,
+          -1426000000.0,
+          -4467000000.0
+        ],
+        "ytd_current": [
+          119290000000.0,
+          26533000000.0,
+          -5946000000.0,
+          -18835000000.0
+        ],
+        "ytd_prior": [
+          99272000000.0,
+          8597000000.0,
+          -3898000000.0,
+          -10866000000.0
+        ]
+      }
+    },
+    "market_platform": {
+      "labels": [],
+      "revenue": {
+        "q3_fy_current": [],
+        "q3_fy_prior": [],
+        "ytd_current": [],
+        "ytd_prior": []
+      }
+    },
+    "geography": {
+      "labels": [
+        "United States",
+        "EMEA",
+        "Asia Pacific",
+        "Americas ex-US"
+      ],
+      "revenue": {
+        "q3_fy_current": [
+          67681000000.0,
+          32695000000.0,
+          19906000000.0,
+          7101000000.0
+        ],
+        "q3_fy_prior": [
+          48758000000.0,
+          29911000000.0,
+          17819000000.0,
+          6065000000.0
+        ],
+        "ytd_current": [
+          182502000000.0,
+          96664000000.0,
+          57511000000.0,
+          20472000000.0
+        ],
+        "ytd_prior": [
+          138785000000.0,
+          84096000000.0,
+          49153000000.0,
+          17033000000.0
+        ]
+      }
+    },
+    "periods": {
+      "q3_current": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "q3_prior": {
+        "start": "2025-07-01",
+        "end": "2025-09-30"
+      },
+      "ytd_current": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "ytd_prior": {
+        "start": "2025-01-01",
+        "end": "2025-09-30"
+      }
+    },
+    "note": "Alphabet reporta Google Services, Google Cloud y Other Bets como segmentos. La desagregación por producto (Search, YouTube, Network, suscripciones) se incluye en el 10-K pero no suma el total porque Google Cloud y Other Bets quedan fuera de Google Services."
+  },
+  "meta": {
+    "shares_outstanding": null,
+    "note_q4_weeks": "Q1–Q3 FY2026 son los últimos 10-Q; Q4 FY2026 se reportará en el 10-K."
+  },
+  "validation": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "Balance A=L+E 2026-03-31",
+        "ok": true,
+        "detail": "activos 703.9 B vs pasivos+patrimonio 703.9 B"
+      },
+      {
+        "name": "Balance A=L+E 2026-06-30",
+        "ok": true,
+        "detail": "activos 922.0 B vs pasivos+patrimonio 922.0 B"
+      },
+      {
+        "name": "Balance A=L+E 2026-09-30",
+        "ok": true,
+        "detail": "activos 1,003.3 B vs pasivos+patrimonio 1,003.3 B"
+      },
+      {
+        "name": "Ingresos Q1–Q3 = 9M",
+        "ok": true,
+        "detail": "suma trimestral 357.3 B vs 9M 357.3 B"
+      },
+      {
+        "name": "Ganancia neta Q1–Q3 = 9M",
+        "ok": true,
+        "detail": "suma trimestral 201.2 B vs 9M 201.2 B"
+      },
+      {
+        "name": "Segmentos suman ingresos (q3_fy_current)",
+        "ok": true,
+        "detail": "segmentos 127.6 B vs total 127.6 B"
+      },
+      {
+        "name": "Segmentos suman ingresos (q3_fy_prior)",
+        "ok": true,
+        "detail": "segmentos 102.3 B vs total 102.3 B"
+      },
+      {
+        "name": "Segmentos suman ingresos (ytd_current)",
+        "ok": true,
+        "detail": "segmentos 357.3 B vs total 357.3 B"
+      },
+      {
+        "name": "Segmentos suman ingresos (ytd_prior)",
+        "ok": true,
+        "detail": "segmentos 289.0 B vs total 289.0 B"
+      },
+      {
+        "name": "Geografía reconcilia con ingresos Q3",
+        "ok": true,
+        "detail": "geografía 127.4 B vs total 127.6 B (diferencia 0.2 B)"
+      }
+    ],
+    "warnings": [
+      "La desagregación geográfica excluye partidas de hedging/other; la tabla reconcilia con una tolerancia de 0.5%."
+    ]
+  }
+}

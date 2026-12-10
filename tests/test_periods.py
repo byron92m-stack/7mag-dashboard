@@ -24,3 +24,10 @@ def test_microsoft_june_calendar() -> None:
     assert fiscal_year_label("2025-09-30", 6) == "FY2026"
     assert quarter_number("2025-09-30", 6) == 1
     assert quarter_label("2026-06-30", 6) == "Q4 FY2026"
+
+
+def test_alphabet_december_calendar() -> None:
+    assert fiscal_year_label("2026-09-30", 12) == "FY2026"
+    assert quarter_number("2026-09-30", 12) == 3
+    assert quarter_label("2026-09-30", 12) == "Q3 FY2026"
+    assert quarter_label("2026-03-31", 12) == "Q1 FY2026"

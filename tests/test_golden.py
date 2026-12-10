@@ -38,7 +38,8 @@ def test_registry_has_the_seven_mag7_companies() -> None:
     assert nvda.implemented is True
     assert companies["AAPL"].implemented is True
     assert companies["MSFT"].implemented is True
-    assert companies["GOOGL"].implemented is False
+    assert companies["GOOGL"].implemented is True
+    assert companies["AMZN"].implemented is False
 
 
 def test_nvda_annual_golden(tmp_path: Path) -> None:

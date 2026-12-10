@@ -194,7 +194,69 @@ companies:
     cik: "0001652044"
     fiscal_year_end_month: 12
     sector: Interactive Media
-    implemented: false
+    beta: 1.1
+    tax_rate: 0.21
+    implemented: true
+    colors:
+      primary: "#4285f4"
+      dark: "#202124"
+    annual_segments:
+      axis: StatementBusinessSegmentsAxis
+      members:
+        GoogleServicesMember: Google Services
+        GoogleCloudMember: Google Cloud
+        AllOtherSegmentsMember: Other Bets
+    quarterly:
+      reportable_segments:
+        axis: StatementBusinessSegmentsAxis
+        members:
+          GoogleServicesMember: Google Services
+          GoogleCloudMember: Google Cloud
+          AllOtherSegmentsMember: Other Bets
+      market_platform: {}
+      geography:
+        axis: StatementGeographicalAxis
+        members:
+          US: United States
+          EMEAMember: EMEA
+          AsiaPacificMember: Asia Pacific
+          AmericasExcludingUnitedStatesMember: Americas ex-US
+      note: >-
+        Alphabet reporta Google Services, Google Cloud y Other Bets como
+        segmentos. La desagregación por producto (Search, YouTube, Network,
+        suscripciones) se incluye en el 10-K pero no suma el total porque
+        Google Cloud y Other Bets quedan fuera de Google Services.
+    balance_rows:
+      - {key: cash, label: Efectivo y equivalentes}
+      - {key: marketable_securities_current, label: Valores negociables corrientes}
+      - {key: accounts_receivable, label: Cuentas por cobrar}
+      - {key: inventory, label: Inventarios}
+      - {key: other_current_assets, label: Otros activos corrientes}
+      - {key: current_assets, label: Total activo corriente}
+      - {key: non_marketable_securities, label: Valores no negociables}
+      - {key: deferred_tax_assets, label: Impuesto a la renta diferido}
+      - {key: ppe, label: PP&E neto}
+      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
+      - {key: goodwill, label: Goodwill}
+      - {key: intangibles, label: Intangibles netos}
+      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
+      - {key: total_assets, label: TOTAL ACTIVOS}
+      - {key: accounts_payable, label: Cuentas por pagar}
+      - {key: accrued_compensation, label: Compensación acumulada}
+      - {key: accrued_liabilities, label: Gastos acumulados y otros corrientes}
+      - {key: accrued_revenue_share, label: Ingresos diferidos a socios}
+      - {key: deferred_revenue_current, label: Ingresos diferidos}
+      - {key: current_liabilities, label: Total pasivo corriente}
+      - {key: debt_noncurrent, label: Deuda no corriente}
+      - {key: income_taxes_noncurrent, label: Impuestos no corrientes}
+      - {key: deferred_income_taxes, label: Impuestos diferidos}
+      - {key: operating_lease_liabilities, label: Pasivos por arrendamiento operativo}
+      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
+      - {key: total_liabilities, label: TOTAL PASIVOS}
+      - {key: equity, label: Patrimonio neto}
+      - {key: retained_earnings, label: Ganancias retenidas}
+      - {key: total_debt, label: Deuda total}
+      - {key: net_cash, label: Caja neta}
 
   AMZN:
     name: Amazon.com, Inc.

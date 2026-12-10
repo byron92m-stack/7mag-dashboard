@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch build validate price test
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch build validate price test
 
 list:
 	$(PYTHON) -m mag7 list
@@ -14,25 +14,32 @@ fetch-aapl:
 fetch-msft:
 	$(PYTHON) -m mag7 fetch MSFT --refresh
 
+fetch-googl:
+	$(PYTHON) -m mag7 fetch GOOGL --refresh
+
 fetch:
 	$(PYTHON) -m mag7 fetch NVDA
 	$(PYTHON) -m mag7 fetch AAPL
 	$(PYTHON) -m mag7 fetch MSFT
+	$(PYTHON) -m mag7 fetch GOOGL
 
 build:
 	$(PYTHON) -m mag7 build NVDA
 	$(PYTHON) -m mag7 build AAPL
 	$(PYTHON) -m mag7 build MSFT
+	$(PYTHON) -m mag7 build GOOGL
 
 validate:
 	$(PYTHON) -m mag7 validate NVDA
 	$(PYTHON) -m mag7 validate AAPL
 	$(PYTHON) -m mag7 validate MSFT
+	$(PYTHON) -m mag7 validate GOOGL
 
 price:
 	$(PYTHON) -m mag7 price NVDA
 	$(PYTHON) -m mag7 price AAPL
 	$(PYTHON) -m mag7 price MSFT
+	$(PYTHON) -m mag7 price GOOGL
 
 test:
 	$(PYTHON) -m pytest -q

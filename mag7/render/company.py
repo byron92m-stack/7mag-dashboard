@@ -412,6 +412,7 @@ def build_dashboard(
 
     # Quarterly tables
     table_q_income = table_q_balance = table_q_cashflow = table_q_segments = table_q_geo = ""
+    table_q_geography = ""
     q_note = ""
     if q_available:
         q = Q
@@ -533,6 +534,31 @@ def build_dashboard(
             )
             table_q_geo = _table(headers, geo_rows, "table-q-geo")
 
+        geography_q = q["segments"].get("geography", {})
+        if geography_q.get("labels") and any(
+            v is not None for v in geography_q["revenue"]["q3_fy_current"]
+        ):
+            geography_rows = []
+            for i, label in enumerate(geography_q["labels"]):
+                cur = geography_q["revenue"]["q3_fy_current"][i]
+                pri = geography_q["revenue"]["q3_fy_prior"][i]
+                ytd = geography_q["revenue"]["ytd_current"][i]
+                row = [
+                    label,
+                    fmt_m(cur),
+                    fmt_m(pri),
+                    fmt_pct(pct(cur - pri, pri) if cur is not None and pri else None),
+                ]
+                if q_show_ytd:
+                    row.append(fmt_m(ytd))
+                geography_rows.append(row)
+            headers = ["Geografía", q_labels[-1], prior_label, "Var. %"] + (
+                [q["ytd"]["label"]] if q_show_ytd else []
+            )
+            table_q_geography = _table(
+                headers, geography_rows, "table-q-geography"
+            )
+
         q_note = q.get("meta", {}).get("note_q4_weeks", "")
 
     q_product_section = ""
@@ -547,6 +573,13 @@ def build_dashboard(
         q_reportable_section = f"""
   <h2>Segmentos reportables</h2>
   {table_q_geo}
+"""
+    q_geography_section = ""
+    if q_available and table_q_geography:
+        q_geography_section = f"""
+  <h2>Ingresos por geografía</h2>
+  {table_q_geography}
+  <div class="note">La desagregación geográfica puede excluir partidas de hedging/other.</div>
 """
 
     # ---------- HTML ----------
@@ -623,6 +656,7 @@ def build_dashboard(
   {table_q_cashflow}
   {q_product_section}
   {q_reportable_section}
+  {q_geography_section}
 </div>
 """
     else:
