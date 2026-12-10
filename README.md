@@ -639,7 +639,8 @@ Tesla's fiscal year ends on December 31:
 │   ├── test_meta.py        Meta golden tests
 │   ├── test_tsla.py        Tesla golden tests
 │   ├── test_compare.py     Mag7 TTM comparison tests
-│   ├── test_html.py         HTML language, ARIA and hash-manifest checks
+│   ├── test_html.py        HTML language, ARIA and hash-manifest checks
+│   ├── golden_html.json    SHA256 manifest for generated dashboards
 │   ├── test_cli.py         CLI dispatch and SEC contact guard
 │   ├── test_quality.py     Validation/net-cash/ROIC invariants
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT/GOOGL
@@ -680,7 +681,8 @@ Tesla's fiscal year ends on December 31:
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
 ├── .nojekyll               Disable Jekyll processing on GitHub Pages
-├── .github/workflows/ci.yml  Non-raw tests + dashboard drift check
+├── .github/workflows/ci.yml  Non-raw tests + dashboard build
+├── tools/update_golden_hashes.py  Refresh the HTML hash manifest
 ├── pytest.ini              Registers the `raw` marker
 ├── CHANGELOG.md            Release history
 ├── .gitignore
