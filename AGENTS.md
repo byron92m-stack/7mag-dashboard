@@ -11,7 +11,8 @@ Operational guide for coding agents. Human documentation lives in `README.md`; d
 
 ## Read first
 
-- `README.md` — architecture, data sources, fiscal calendars, metric definitions, limitations.
+- `README.md` — portfolio entry point and five-minute tour.
+- `docs/` — company snapshots, data sources, architecture, methodology and operations.
 - `CHANGELOG.md` — release history.
 - `config/companies.yaml` — company registry, balance rows, segment/geography mappings.
 - `.github/workflows/ci.yml` — required checks.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 — 2026-12-10
+
+- Split the engineering manual into `docs/`: company snapshots, data sources,
+  architecture, getting started, methodology, operations and limitations.
+- Reduced `README.md` to the portfolio entry point, quick start and doc index.
+- Fixed relative links after the move.
+
 ## 1.0.3 — 2026-12-10
 
 - Added a portfolio-focused README header: badges, screenshots, five-minute
