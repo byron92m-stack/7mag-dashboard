@@ -1,18 +1,95 @@
-# Mag7 Financial Dashboards — the full seven
+# Mag7 Financial Dashboards
 
-Self-contained, interactive financial dashboards built from official **SEC XBRL** data. The project
-now includes all seven Magnificent Seven companies: **NVIDIA (NVDA)**, **Apple (AAPL)**,
-**Microsoft (MSFT)**, **Alphabet (GOOGL)**, **Amazon (AMZN)**, **Meta (META)** and **Tesla (TSLA)**.
-Each company renders to one offline HTML file with no server, database or internet connection, and
-a combined TTM dashboard compares all seven on growth, margins, cash generation, returns and
-valuation, with explicit strengths, weaknesses, risks and opportunities.
+[![CI](https://github.com/byron92m-stack/7mag-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/byron92m-stack/7mag-dashboard/actions/workflows/ci.yml)
+[![Deploy Pages](https://github.com/byron92m-stack/7mag-dashboard/actions/workflows/pages.yml/badge.svg)](https://github.com/byron92m-stack/7mag-dashboard/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT.md)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
 
-**Live demo / landing page:** [https://byron92m-stack.github.io/7mag-dashboard/](https://byron92m-stack.github.io/7mag-dashboard/)
+Self-contained financial dashboards for the seven Magnificent Seven companies, built from official
+**SEC XBRL** filings. Each company is one offline HTML file; a cross-company TTM view compares
+growth, margins, cash generation, returns and valuation. No server, no database, no live API needed
+to open the dashboards.
 
-> The repository was renamed from `nvda-dashboard`. The old Pages URL is retired; use the new
-> `7mag-dashboard` URL. A custom domain is the recommended option if stable external links matter.
+**Live demo:** [https://byron92m-stack.github.io/7mag-dashboard/](https://byron92m-stack.github.io/7mag-dashboard/)<br>
+**Comparison:** [https://byron92m-stack.github.io/7mag-dashboard/mag7_comparison.html](https://byron92m-stack.github.io/7mag-dashboard/mag7_comparison.html)<br>
+**Repository:** [https://github.com/byron92m-stack/7mag-dashboard](https://github.com/byron92m-stack/7mag-dashboard)
 
-The root `index.html` is a landing page linking to the seven dashboards and the Mag7 TTM comparison.
+> Renamed from `nvda-dashboard`. The old Pages URL is retired; use the `7mag-dashboard` URL.
+
+![Landing page](docs/images/landing.png)
+
+## What this demonstrates
+
+- **Data engineering:** SEC XBRL extraction, normalization, caching, provenance and validation.
+- **Financial analysis:** TTM windows, margins, FCF, ROIC, Rule of 40, relative valuation, DCF and
+  reverse DCF.
+- **Software engineering:** typed Python, shared adapter base, golden tests, hash manifests and CI.
+- **Security and operations:** no PII or secrets, declared SEC contact, `pip-audit`, `gitleaks`,
+  and GitHub Pages deployed from a build artifact.
+
+## Five-minute tour
+
+1. Open the [landing page](https://byron92m-stack.github.io/7mag-dashboard/) and pick a company.
+2. Compare all seven in the [TTM view](https://byron92m-stack.github.io/7mag-dashboard/mag7_comparison.html).
+3. In the comparison, open **Comparison table**, **Cash and balance sheet** and **Conclusions**.
+4. Read the [architecture](#architecture), [data sources](#data-sources) and [validation](#validation).
+5. Run `make test` (no SEC caches needed) or `make check` (tests + build + hashes).
+
+![TTM comparison](docs/images/comparison-table.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  SEC["SEC XBRL<br/>companyfacts + 10-K/10-Q"] --> AD["Company adapters"]
+  AD --> JSON["Normalized JSON"]
+  JSON --> VAL["Validation + provenance"]
+  JSON --> CMP["TTM comparison"]
+  VAL --> HTML["Self-contained HTML"]
+  CMP --> HTML
+  HTML --> PAGES["GitHub Pages artifact"]
+```
+
+The renderer embeds Plotly, CSS and data in one file. The build is deterministic; generated HTML is
+compared against `tests/golden_html.json` instead of being committed.
+
+![NVDA dashboard](docs/images/nvda.png)
+
+## Status
+
+- **Version:** 1.0.3
+- **Scope:** 7 companies + Mag7 TTM comparison
+- **Tests:** 64 total; 50 run without SEC caches
+- **Language:** English-only UI and code
+- **Data:** latest available 10-K/10-Q per company; prices are a Nasdaq snapshot, not real time
+- **Deployment:** GitHub Pages from an Actions artifact
+- **Not investment advice**
+
+## Repository map
+
+| Path | What lives there |
+|---|---|
+| `mag7/companies/` | Company adapters, shared SEC/fiscal base, Nasdaq prices |
+| `mag7/analytics/` | Ratio helpers and the TTM comparison model |
+| `mag7/render/` | Plotly renderers: NVDA custom, generic company, Mag7 comparison |
+| `config/` | Company registry, balance rows, segment maps and narratives |
+| `tests/` | Golden JSON, formula/edge cases, HTML language/ARIA and hash manifest |
+| `.github/workflows/` | CI, Pages artifact deployment and scheduled SEC refresh |
+| `tools/` | Golden hash manifest updater |
+
+## Deep dive
+
+- [Data sources](#data-sources)
+- [Project structure](#project-structure)
+- [Quick start](#quick-start)
+- [Quarterly update runbook](#quarterly-update-runbook)
+- [Methodology](#methodology)
+- [Validation](#validation)
+- [Limitations](#limitations)
+
+> The rest of this file is the engineering manual: company snapshots, formulas, operations and
+> limitations.
 
 ## Companies
 
@@ -678,6 +755,7 @@ Tesla's fiscal year ends on December 31:
 │   ├── tsla_price.csv      Market price used by the valuation (committed)
 │   ├── mag7_comparison.json  Combined TTM metrics + qualitative profiles (committed)
 │   └── raw/{NVDA,AAPL,MSFT,GOOGL,AMZN,META,TSLA}/  SEC caches (ignored)
+├── docs/images/            README screenshots
 ├── index.html              Source landing page (committed)
 ├── _site/                  Pages artifact assembled by CI (ignored)
 │                           generated dashboards are not versioned

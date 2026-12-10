@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 — 2026-12-10
+
+- Added a portfolio-focused README header: badges, screenshots, five-minute
+  tour, architecture diagram, repository map and status.
+- Added repository topics for finance, SEC/XBRL, Python, data engineering and
+  open source discovery.
+
 ## 1.0.2 — 2026-12-10
 
 - Pinned every GitHub Action to a commit SHA.
