@@ -32,8 +32,5 @@ def price_path(ticker: str) -> Path:
 
 
 def dashboard_path(ticker: str) -> Path:
-    """Default self-contained HTML output."""
-    if ticker.upper() == "NVDA":
-        # Keep the published GitHub Pages entry point stable.
-        return ROOT / "nvda_dashboard.html"
-    return BUILD_DIR / f"{ticker.lower()}_dashboard.html"
+    """Default self-contained HTML output, published at the repository root."""
+    return ROOT / f"{ticker.lower()}_dashboard.html"

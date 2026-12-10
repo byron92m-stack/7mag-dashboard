@@ -40,50 +40,69 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     if company.ticker != "NVDA":
         raise SystemExit(f"No hay adaptador de fetch para {company.ticker} todavía.")
 
-    # Import lazily so ``mag7 list`` does not require Plotly.
-    if not args.quarters_only:
-        from mag7.companies.nvda import annual
+    flags = []
+    if args.refresh:
+        flags.append("--refresh")
+    if args.offline:
+        flags.append("--offline")
 
-        flags = []
-        if args.refresh:
-            flags.append("--refresh")
-        if args.offline:
-            flags.append("--offline")
-        annual.main(flags)
-    if not args.annual_only:
-        from mag7.companies.nvda import quarterly
+    if company.ticker == "NVDA":
+        if not args.quarters_only:
+            from mag7.companies.nvda import annual
 
-        flags = []
-        if args.refresh:
-            flags.append("--refresh")
-        if args.offline:
-            flags.append("--offline")
-        quarterly.main(flags)
+            annual.main(flags)
+        if not args.annual_only:
+            from mag7.companies.nvda import quarterly
+
+            quarterly.main(flags)
+    elif company.ticker == "AAPL":
+        if not args.quarters_only:
+            from mag7.companies.aapl import annual
+
+            annual.main(flags)
+        if not args.annual_only:
+            from mag7.companies.aapl import quarterly
+
+            quarterly.main(flags)
+    else:
+        raise SystemExit(f"No hay adaptador de fetch para {company.ticker} todavía.")
     return 0
 
 
 def cmd_build(args: argparse.Namespace) -> int:
     company = get_company(args.ticker)
     _require_implemented(company)
-    if company.ticker != "NVDA":
-        raise SystemExit(f"No hay renderer para {company.ticker} todavía.")
-    from mag7.render.nvda import render
+    if company.ticker == "NVDA":
+        from mag7.render.nvda import render
 
-    render(
-        data_dir=args.data_dir,
-        out_path=args.output or paths.dashboard_path(company.ticker),
-        price_path=args.price,
-    )
+        render(
+            data_dir=args.data_dir,
+            out_path=args.output or paths.dashboard_path(company.ticker),
+            price_path=args.price,
+        )
+    elif company.ticker == "AAPL":
+        from mag7.render.company import render
+
+        render(
+            company.ticker,
+            data_dir=args.data_dir,
+            out_path=args.output or paths.dashboard_path(company.ticker),
+            price_path=args.price,
+        )
+    else:
+        raise SystemExit(f"No hay renderer para {company.ticker} todavía.")
     return 0
 
 
 def cmd_price(args: argparse.Namespace) -> int:
     company = get_company(args.ticker)
     _require_implemented(company)
-    if company.ticker != "NVDA":
+    if company.ticker == "NVDA":
+        from mag7.companies.nvda.price import main as price_main
+    elif company.ticker == "AAPL":
+        from mag7.companies.aapl.price import main as price_main
+    else:
         raise SystemExit(f"No hay fetcher de precio para {company.ticker} todavía.")
-    from mag7.companies.nvda.price import main as price_main
-
     return price_main()
 
 

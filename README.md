@@ -1,18 +1,38 @@
-# NVIDIA Financial Dashboard — FY2022–FY2026 + Q3 FY2027
+# Mag7 Financial Dashboards — NVIDIA + Apple
 
-A self-contained, interactive financial dashboard for **NVIDIA Corporation (NVDA)** built from
-official **SEC XBRL** data. It covers five fiscal years, from **FY2022** (ended January 30, 2022)
-to **FY2026** (ended January 25, 2026), plus the **Q3 FY2027** quarter ended October 25, 2026
-(10-Q filed December 9, 2026). It runs entirely in the browser with no server, database or
-internet connection.
+Self-contained, interactive financial dashboards built from official **SEC XBRL** data. The project
+started with **NVIDIA (NVDA)** and now includes **Apple (AAPL)** as the second tenant. Each company
+renders to one offline HTML file with no server, database or internet connection.
 
-**Live demo:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
+**Live demo / landing page:** [https://byron92m-stack.github.io/nvda-dashboard/](https://byron92m-stack.github.io/nvda-dashboard/)
 
-The root URL redirects to the self-contained dashboard via `index.html`.
+The root `index.html` is a landing page linking to the implemented companies.
+
+## Companies
+
+| Ticker | Company | Status | Dashboard |
+|---|---|---|---|
+| **NVDA** | NVIDIA Corporation | Implemented (FY2022–FY2026 + Q3 FY2027) | [`nvda_dashboard.html`](nvda_dashboard.html) |
+| **AAPL** | Apple Inc. | Implemented (FY2022–FY2026 + Q1–Q3 FY2026) | [`aapl_dashboard.html`](aapl_dashboard.html) |
+| MSFT | Microsoft Corporation | Registered (FYE June) | Phase 3 |
+| GOOGL | Alphabet Inc. | Registered (FYE December) | Phase 3 |
+| AMZN | Amazon.com, Inc. | Registered (FYE December) | Phase 3 |
+| META | Meta Platforms, Inc. | Registered (FYE December) | Phase 3 |
+| TSLA | Tesla, Inc. | Registered (FYE December) | Phase 3 |
+
+The registry lives in [`config/companies.yaml`](config/companies.yaml). Adding a company means
+adding its tag/segment mappings and a thin normalization adapter; the SEC client, fiscal-calendar
+helpers and renderer are shared.
 
 ---
 
-## What the dashboard includes
+## NVIDIA dashboard
+
+The NVDA dashboard covers five fiscal years, from **FY2022** (ended January 30, 2022) to **FY2026**
+(ended January 25, 2026), plus the **Q3 FY2027** quarter ended October 25, 2026 (10-Q filed
+December 9, 2026).
+
+### What the dashboard includes
 
 Eleven tabs and sixteen unique charts (seventeen Plotly containers, because the EVA chart appears in
 both the Overview and WACC/EVA tabs):
@@ -87,6 +107,48 @@ reproducible. The valuation is model-based, not investment advice.
 
 ---
 
+## Apple dashboard
+
+Apple's dashboard is rendered by the generic multi-company renderer
+([`mag7/render/company.py`](mag7/render/company.py)) and covers FY2022–FY2026 plus the latest three
+10-Qs (Q1–Q3 FY2026). Apple's fiscal year ends in late September.
+
+### Apple FY2026 snapshot
+
+| Metric | FY2026 |
+|---|---:|
+| Revenue | $478.8B |
+| Net income | $132.2B |
+| Gross margin | 48.8% |
+| Operating margin | 33.0% |
+| Net margin | 27.6% |
+| Diluted EPS | $8.98 |
+| Free cash flow | $136.1B |
+| Net cash | $56.8B |
+| Total debt | $80.1B |
+
+FY2026 revenue mix: iPhone **$254.1B**, Services **$123.3B**, Mac **$37.9B**,
+Wearables/Home/Accessories **$35.6B**, iPad **$27.9B**. By region: Americas **$198.1B**,
+Europe **$127.6B**, Greater China **$82.4B**, Japan **$30.9B**, Rest of Asia Pacific **$39.9B**.
+
+### Apple Q3 FY2026 snapshot (10-Q filed 2026-07-31)
+
+| Metric | Q3 FY2026 | Q3 FY2025 | YoY |
+|---|---:|---:|---:|
+| Revenue | $109.4B | $94.0B | +16.4% |
+| Gross margin | 50.1% | 46.3% | +3.8 pp |
+| Operating margin | 32.6% | 29.6% | +3.0 pp |
+| Net income | $29.8B | $23.4B | +27.1% |
+| Diluted EPS | $2.02 | $1.57 | +28.7% |
+
+Nine-month FY2026 totals: revenue **$364.4B**, net income **$101.5B**, free cash flow **$110.2B**.
+The Q4 FY2026 quarter is reported in the 10-K; the next 10-Q will be Q1 FY2027 (December 2026).
+
+**Market snapshot:** price **$350.39** (2026-12-10), market cap **~$5.16T**, P/E **39.0x**,
+FCF yield **2.6%**. Multiples are reference values, not investment advice.
+
+---
+
 ## Data sources
 
 - **Consolidated financials:** [SEC XBRL companyfacts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json)
@@ -110,8 +172,13 @@ reproducible. The valuation is model-based, not investment advice.
 - **Market price:** Nasdaq quote API (official close), saved to `data/nvda_price.csv` by
   `fetch_nvda_price.py`. The dashboard reads the committed CSV, so the HTML build stays offline and
   reproducible. The current snapshot uses the **2026-12-09 close of $132.91**.
+- **Apple (AAPL):** companyfacts CIK `0000320193`; FY2026 10-K filed 2026-11-03 (period ended
+  2026-09-26); latest 10-Qs are Q1–Q3 FY2026. Product revenue uses `ProductOrServiceAxis`
+  (`IPhoneMember`, `MacMember`, `IPadMember`, `WearablesHomeandAccessoriesMember`, `ServiceMember`);
+  geographic revenue uses `StatementBusinessSegmentsAxis` (Americas, Europe, Greater China, Japan,
+  Rest of Asia Pacific). Price snapshot: `data/aapl_price.csv`.
 
-### Fiscal years
+### Fiscal years — NVIDIA
 
 NVIDIA's fiscal year ends in late January:
 
@@ -122,6 +189,18 @@ NVIDIA's fiscal year ends in late January:
 | FY2024 | 2024-01-28 |
 | FY2025 | 2025-01-26 |
 | FY2026 | 2026-01-25 |
+
+### Fiscal years — Apple
+
+Apple's fiscal year ends in late September:
+
+| Fiscal year | Fiscal year-end |
+|---|---|
+| FY2022 | 2022-09-24 |
+| FY2023 | 2023-09-30 |
+| FY2024 | 2024-09-28 |
+| FY2025 | 2025-09-27 |
+| FY2026 | 2026-09-26 |
 
 ---
 
@@ -140,30 +219,42 @@ nvda-dashboard/
 │   │   └── tags.py         XBRL fact-selection helpers
 │   ├── normalize/
 │   │   └── periods.py      Fiscal calendars, quarter labels, 10-Q selection
-│   ├── companies/nvda/
-│   │   ├── annual.py       NVDA 10-K normalization -> data/nvda_fy.json
-│   │   ├── quarterly.py    NVDA 10-Q normalization -> data/nvda_quarters.json
-│   │   └── price.py        Nasdaq close -> data/nvda_price.csv
+│   ├── companies/
+│   │   ├── nvda/
+│   │   │   ├── annual.py       NVDA 10-K -> data/nvda_fy.json
+│   │   │   ├── quarterly.py    NVDA 10-Q -> data/nvda_quarters.json
+│   │   │   └── price.py        Nasdaq close -> data/nvda_price.csv
+│   │   └── aapl/
+│   │       ├── annual.py       AAPL 10-K -> data/aapl_fy.json
+│   │       ├── quarterly.py    AAPL 10-Q -> data/aapl_quarters.json
+│   │       └── price.py        Nasdaq close -> data/aapl_price.csv
 │   ├── analytics/
 │   │   └── metrics.py      Pure ratio and formatting helpers
-│   └── render/nvda.py      Self-contained HTML renderer
+│   └── render/
+│       ├── nvda.py         NVIDIA-specific self-contained dashboard
+│       └── company.py      Generic multi-company dashboard (AAPL and next tenants)
 ├── tests/
-│   ├── test_golden.py      Golden tests: JSON equality + byte-identical HTML
+│   ├── test_golden.py      NVIDIA golden tests: JSON + byte-identical HTML
+│   ├── test_aapl.py        Apple golden tests: JSON + renderer smoke test
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT
 ├── fetch_sec_nvda.py       Legacy wrapper -> mag7.companies.nvda.annual
 ├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
 ├── fetch_nvda_price.py     Nasdaq close -> data/nvda_price.csv
 ├── nvda_dashboard.py       Legacy wrapper -> mag7.render.nvda
-├── translations.py         Spanish-to-English map for the rendered UI
+├── translations.py         Spanish-to-English map for the NVDA dashboard
 ├── requirements.txt        Plotly 7.1.0 + PyYAML (pinned)
 ├── requirements-dev.txt    + pytest
 ├── data/
 │   ├── nvda_fy.json        Normalized five-year dataset (committed)
 │   ├── nvda_quarters.json  Normalized Q1–Q3 FY2027 + prior-year Q3 (committed)
 │   ├── nvda_price.csv      Market price used by the valuation (committed)
-│   └── raw/NVDA/           SEC caches: companyfacts, 10-K/10-Q, indexes (ignored)
-├── nvda_dashboard.html     Generated dashboard (committed)
-├── index.html              Redirect so the repository root opens the dashboard
+│   ├── aapl_fy.json        Normalized five-year dataset (committed)
+│   ├── aapl_quarters.json  Normalized Q1–Q3 FY2026 + prior-year Q3 (committed)
+│   ├── aapl_price.csv      Market price used by the valuation (committed)
+│   └── raw/{NVDA,AAPL}/    SEC caches: companyfacts, 10-K/10-Q, indexes (ignored)
+├── nvda_dashboard.html     Generated NVIDIA dashboard (committed)
+├── aapl_dashboard.html     Generated Apple dashboard (committed)
+├── index.html              Multi-company landing page
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
 ├── .nojekyll               Disable Jekyll processing on GitHub Pages
@@ -175,12 +266,14 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
 **Plotly 7.1.0** (pinned for reproducible HTML). The SEC client uses `curl` and
 `xml.etree.ElementTree`; no `requests` or `pandas` required.
 
-### Phase 2 boundaries
+### Architecture boundaries
 
-- `mag7.sec` knows nothing about NVIDIA: it downloads and caches SEC payloads.
-- `mag7.companies.nvda` owns the NVIDIA tag and segment mappings (loaded from `config/companies.yaml`).
-- `mag7.render.nvda` owns the NVIDIA presentation. It accepts normalized annual/quarterly dicts, so
-  Phase 3 can add other tenants without copying the HTTP or normalization code.
+- `mag7.sec` knows nothing about a specific company: it downloads, caches and selects SEC facts.
+- `mag7.normalize.periods` owns the generic fiscal calendar, quarter labels and 10-Q selection.
+- `config/companies.yaml` owns CIKs, fiscal calendars, colors and segment mappings.
+- `mag7.companies.nvda` and `mag7.companies.aapl` only own their tag lists and balance-sheet quirks.
+- `mag7.render.nvda` keeps the custom NVIDIA presentation; `mag7.render.company` is the generic
+  renderer used by Apple and future tenants.
 - The legacy top-level scripts remain as thin wrappers, so existing commands and the published
   GitHub Pages build keep working.
 
@@ -215,46 +308,50 @@ or `noreply` addresses with HTTP 403; use a real contact. The quarterly download
 browser headers because the SEC also rejects some Python/urllib TLS fingerprints, but you should
 still declare your contact.
 
-### 4. Fetch and normalize NVDA
+### 4. Fetch and normalize a company
 
 ```bash
 .venv/bin/python -m mag7 fetch NVDA --refresh
+.venv/bin/python -m mag7 fetch AAPL --refresh
 ```
 
-This downloads `companyfacts`, submissions, the five 10-K instances, the latest three 10-Qs and the
-10-Q XBRL instance. It writes `data/nvda_fy.json` and `data/nvda_quarters.json`, validates accounting
-identities and prints a summary.
+Each command downloads `companyfacts`, submissions, the five 10-K instances, the latest 10-Qs and
+the latest 10-Q XBRL instance. It writes the normalized JSON (`data/nvda_*.json` or
+`data/aapl_*.json`), validates accounting identities and prints a summary.
 
 Useful variants:
 
 ```bash
 .venv/bin/python -m mag7 fetch NVDA --annual-only
-.venv/bin/python -m mag7 fetch NVDA --quarters-only
-.venv/bin/python -m mag7 fetch NVDA --offline
+.venv/bin/python -m mag7 fetch AAPL --quarters-only
+.venv/bin/python -m mag7 fetch AAPL --offline
 ```
 
 ### 5. Refresh the market price (optional)
 
 ```bash
 .venv/bin/python -m mag7 price NVDA
+.venv/bin/python -m mag7 price AAPL
 ```
 
-This writes `data/nvda_price.csv` with the latest Nasdaq close. The repository already contains a
-committed snapshot, so this step is optional; the dashboard builds offline with the committed CSV.
+This writes the committed price CSV for each company. The repository already contains snapshots, so
+this step is optional; the dashboards build offline with the committed CSVs.
 
-### 6. Generate the dashboard
+### 6. Generate the dashboards
 
 ```bash
 .venv/bin/python -m mag7 build NVDA
+.venv/bin/python -m mag7 build AAPL
 ```
 
-Output: `nvda_dashboard.html`.
+Outputs: `nvda_dashboard.html` and `aapl_dashboard.html`. The root `index.html` links to both.
 
-### 7. Validate and open it
+### 7. Validate and open them
 
 ```bash
 .venv/bin/python -m mag7 validate NVDA
-xdg-open nvda_dashboard.html
+.venv/bin/python -m mag7 validate AAPL
+xdg-open index.html
 ```
 
 `mag7 validate` prints the stored accounting and segment checks. On macOS/Windows, double-click the
@@ -278,24 +375,28 @@ to be byte-identical to `nvda_dashboard.html`.
 ```bash
 # Use the cache when available (annual + quarterly)
 .venv/bin/python -m mag7 fetch NVDA
+.venv/bin/python -m mag7 fetch AAPL
 
 # Force a fresh download
 .venv/bin/python -m mag7 fetch NVDA --refresh
+.venv/bin/python -m mag7 fetch AAPL --refresh
 
-# Work without network, using data/raw/NVDA
-.venv/bin/python -m mag7 fetch NVDA --offline
+# Work without network, using data/raw/{NVDA,AAPL}
+.venv/bin/python -m mag7 fetch AAPL --offline
 
 # Rebuild the HTML from the normalized JSON files
 .venv/bin/python -m mag7 build NVDA
+.venv/bin/python -m mag7 build AAPL
 
 # Print the stored validation checks
 .venv/bin/python -m mag7 validate NVDA
+.venv/bin/python -m mag7 validate AAPL
 ```
 
-The large caches (`companyfacts`, 10-K/10-Q instances and filing indexes) live in `data/raw/NVDA/`
-and are ignored by git. The small normalized datasets `data/nvda_fy.json` and
-`data/nvda_quarters.json` are committed, so the dashboard can be rebuilt without redownloading
-anything.
+The large caches (`companyfacts`, 10-K/10-Q instances and filing indexes) live in
+`data/raw/{NVDA,AAPL}/` and are ignored by git. The small normalized datasets
+(`data/*_fy.json`, `data/*_quarters.json`) and price CSVs are committed, so the dashboards can be
+rebuilt without redownloading anything.
 
 The historical commands `python fetch_sec_nvda.py`, `python fetch_sec_nvda_quarters.py` and
 `python nvda_dashboard.py` still work as wrappers around the package.
@@ -317,7 +418,8 @@ FY2026,4500000000000
 
 The CSV must contain **all five fiscal years**. A partial file is rejected with a clear error, so
 the script can never silently mix CSV and SEC values. If the file exists, it is used and reported as
-the source; otherwise the script uses `EntityPublicFloat (SEC, fiscal Q2 end)`.
+the source; otherwise the script uses `EntityPublicFloat (SEC, fiscal Q2 end)`. The same mechanism
+works for Apple with `data/aapl_market_cap.csv`.
 
 ---
 
@@ -462,16 +564,25 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
   > /tmp/nvda_dom.html
 ```
 
-Expected result: thirteen Plotly containers (`chart1`–`chart12` plus `chart4b`), no JavaScript
-errors, and no external `<script src>` or `<link href>` resources.
+Expected result: NVDA has 17 Plotly containers (`chart1`–`chart16` plus `chart4b`); AAPL has 8
+(`chart1`–`chart8`). There should be no JavaScript errors and no external `<script src>` or
+`<link href>` resources. The generic renderer can be checked the same way:
+
+```bash
+google-chrome --headless=new --no-sandbox --disable-gpu \
+  --host-resolver-rules="MAP * ~NOTFOUND" \
+  --virtual-time-budget=15000 --dump-dom \
+  "file:///home/linux/Projects/nvda-dashboard/aapl_dashboard.html" \
+  > /tmp/aapl_dom.html
+```
 
 ---
 
 ## Publishing the dashboard
 
-The dashboard is a static, self-contained HTML file. Any static host can serve it; no server-side
-runtime is needed. The repository includes a small `index.html` that redirects the root URL to
-`nvda_dashboard.html`.
+The dashboards are static, self-contained HTML files. Any static host can serve them; no server-side
+runtime is needed. The repository includes `index.html`, a landing page that links to every
+implemented company (`nvda_dashboard.html`, `aapl_dashboard.html`).
 
 ### Option A — GitHub Pages (recommended)
 
@@ -497,7 +608,7 @@ GitHub Pages is free for public repositories and is the natural choice for this 
    https://byron92m-stack.github.io/nvda-dashboard/
    ```
 
-   The root `index.html` redirects to `nvda_dashboard.html`, so the clean URL works.
+   The root `index.html` is the landing page for the implemented companies.
 
 **Important:** GitHub Pages sites are public. NVIDIA's data is public SEC data, so this is fine for
 this project. Do not use GitHub Pages for confidential company data.
@@ -505,7 +616,8 @@ this project. Do not use GitHub Pages for confidential company data.
 ### Option B — Netlify Drop (fastest, no git)
 
 1. Open <https://app.netlify.com/drop>.
-2. Drag the project folder (or just `index.html` and `nvda_dashboard.html`) into the page.
+2. Drag the project folder (or just `index.html`, `nvda_dashboard.html` and `aapl_dashboard.html`)
+   into the page.
 3. Netlify returns a public URL immediately.
 4. Create a free account to keep the site and rename it.
 
@@ -558,16 +670,18 @@ repository root.
 
 ## Customization
 
-- **Language:** `translations.py` maps the renderer's Spanish labels to English. Adapt it for
-  another language, or edit the strings in `mag7/render/nvda.py`.
-- **Forecast assumptions:** `G_REV`, `GM_TARGET`, `OPEX_GROWTH`, `DA_GROWTH`, `INTEREST_27`,
+- **NVDA language:** `translations.py` maps the NVIDIA renderer's Spanish labels to English. The
+  generic AAPL renderer is written in Spanish with no translation layer.
+- **NVDA forecast assumptions:** `G_REV`, `GM_TARGET`, `OPEX_GROWTH`, `DA_GROWTH`, `INTEREST_27`,
   `CAPEX_27`, `DIV_27`, `BUYBACK_27` in `mag7/render/nvda.py`.
-- **Theme:** `NV_GREEN`, `NV_DARK`, `NV_RED`, etc. at the top of `mag7/render/nvda.py`, plus the CSS
-  block near the bottom.
+- **Theme:** NVIDIA colors live in `mag7/render/nvda.py`; the generic renderer reads
+  `company.colors` from `config/companies.yaml`.
+- **Generic renderer:** `mag7/render/company.py` is shared by AAPL and future tenants. Add a
+  company adapter under `mag7/companies/<ticker>/` and wire it in `mag7/cli.py`.
 - **Segment mappings:** edit `config/companies.yaml` (`annual_segments` and `quarterly`) instead of
   touching the normalization code.
-- **Data refresh:** run `python -m mag7 fetch NVDA --refresh`, then
-  `python -m mag7 build NVDA`.
+- **Data refresh:** run `python -m mag7 fetch <TICKER> --refresh`, then
+  `python -m mag7 build <TICKER>`.
 
 ---
 
@@ -584,6 +698,14 @@ repository root.
   derives Q2 and Q3 cash flow by subtracting the prior YTD figure and validates the result.
 - NVIDIA changed its reportable segments in FY2027. The annual FY2022–FY2026 segment series and the
   Q3 FY2027 segment table are therefore not directly comparable; the dashboard labels both.
+- Apple reports a single operating segment. The dashboard shows product categories
+  (`ProductOrServiceAxis`) and geographic regions (`StatementBusinessSegmentsAxis`) as
+  disaggregations, not as separate operating segments.
+- Apple's latest 10-Q is Q3 FY2026; Q4 FY2026 is reported in the 10-K and the next 10-Q will be
+  Q1 FY2027. The quarterly tab therefore covers Q1–Q3 FY2026.
+- Apple does not break out interest expense in the income statement, so the generic renderer does
+  not calculate WACC/EVA for AAPL. Its valuation tab uses reference P/E, EV/EBITDA and FCF-yield
+  multiples, not a DCF.
 - `companyfacts` may contain restatements. The script picks the most recently filed 10-K value for
   each fiscal year-end.
 - Customer concentration (two customers = 22% + 14% of FY2026 revenue) and geographic revenue
@@ -593,8 +715,9 @@ repository root.
   “Other assets” in FY2022–FY2024 and separate in FY2025–FY2026.
 - The embedded plotly.js version depends on the pinned Plotly version (`7.1.0`). Changing the
   dependency changes the HTML hash and may change chart rendering.
-- The valuation uses the committed `data/nvda_price.csv` (2026-12-09 close). Refresh it manually
-  with `python -m mag7 price NVDA`; the dashboard does not fetch live prices at render time.
+- The valuation uses the committed price snapshots (`data/nvda_price.csv`, `data/aapl_price.csv`).
+  Refresh them manually with `python -m mag7 price NVDA` / `python -m mag7 price AAPL`; the
+  dashboards do not fetch live prices at render time.
 - `fetch_nvda_price.py` fails loudly if Nasdaq changes its timestamp format; update the parser if
   that happens rather than silently stamping today's date.
 - Relative multiples are reference ranges, not live peer medians. The DCF is deliberately

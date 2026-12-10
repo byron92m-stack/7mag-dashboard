@@ -58,7 +58,43 @@ companies:
     cik: "0000320193"
     fiscal_year_end_month: 9
     sector: Technology Hardware
-    implemented: false
+    beta: 1.1
+    tax_rate: 0.21
+    implemented: true
+    colors:
+      primary: "#0071e3"
+      dark: "#1d1d1f"
+    annual_segments:
+      axis: ProductOrServiceAxis
+      members:
+        IPhoneMember: iPhone
+        MacMember: Mac
+        IPadMember: iPad
+        WearablesHomeandAccessoriesMember: Wearables, Home & Accessories
+        ServiceMember: Services
+    quarterly:
+      reportable_segments:
+        axis: StatementBusinessSegmentsAxis
+        members:
+          AmericasSegmentMember: Americas
+          EuropeSegmentMember: Europe
+          GreaterChinaSegmentMember: Greater China
+          JapanSegmentMember: Japan
+          RestOfAsiaPacificSegmentMember: Rest of Asia Pacific
+      market_platform:
+        axis: ProductOrServiceAxis
+        members:
+          IPhoneMember: iPhone
+          MacMember: Mac
+          IPadMember: iPad
+          WearablesHomeandAccessoriesMember: Wearables, Home & Accessories
+          ServiceMember: Services
+      geography:
+        axis: StatementGeographicalAxis
+        members:
+          US: United States
+          CN: China
+          OtherCountriesMember: Other countries
 
   MSFT:
     name: Microsoft Corporation
