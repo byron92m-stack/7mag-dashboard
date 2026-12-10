@@ -16,6 +16,7 @@
     --msft: #0078d4;
     --googl: #4285f4;
     --amzn: #ff9900;
+    --meta: #0866ff;
   }
   * { box-sizing: border-box; }
   body {
@@ -50,12 +51,14 @@
   .card.msft:hover { border-color: var(--msft); }
   .card.googl:hover { border-color: var(--googl); }
   .card.amzn:hover { border-color: var(--amzn); }
+  .card.meta:hover { border-color: var(--meta); }
   .ticker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; padding: 5px 10px; border-radius: 999px; }
   .nvda .ticker { color: #3d6400; background: rgba(118, 185, 0, .12); }
   .aapl .ticker { color: #0050a8; background: rgba(0, 113, 227, .10); }
   .msft .ticker { color: #004e8c; background: rgba(0, 120, 212, .10); }
   .googl .ticker { color: #174ea6; background: rgba(66, 133, 244, .12); }
   .amzn .ticker { color: #8a4b00; background: rgba(255, 153, 0, .14); }
+  .meta .ticker { color: #0047b3; background: rgba(8, 102, 255, .10); }
   h2 { font-size: 26px; margin: 14px 0 6px; letter-spacing: -.02em; }
   .desc { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
   .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0 20px; }
@@ -68,6 +71,7 @@
   .msft .cta { color: #004e8c; }
   .googl .cta { color: #174ea6; }
   .amzn .cta { color: #8a4b00; }
+  .meta .cta { color: #0047b3; }
   .soon { margin-top: 28px; background: rgba(255, 255, 255, .7); border: 1px dashed var(--line); border-radius: 16px; padding: 18px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
   footer { margin-top: 34px; color: var(--muted); font-size: 12px; }
   footer a { color: var(--muted); }
@@ -149,11 +153,24 @@
       </div>
       <div class="cta">Abrir dashboard →</div>
     </a>
+
+    <a class="card meta" href="meta_dashboard.html">
+      <span class="ticker">META</span>
+      <h2>Meta Platforms, Inc.</h2>
+      <p class="desc">FY2021–FY2025 + Q1–Q3 FY2026. Family of Apps, Reality Labs, geografía y valoración.</p>
+      <div class="metrics">
+        <div class="metric"><div class="label">Ingresos FY2025</div><div class="value">$201.0B</div></div>
+        <div class="metric"><div class="label">Ingresos Q3 FY2026</div><div class="value">$64.6B</div></div>
+        <div class="metric"><div class="label">Ganancia neta FY2025</div><div class="value">$60.5B</div></div>
+        <div class="metric"><div class="label">Margen bruto Q3</div><div class="value">79.3%</div></div>
+      </div>
+      <div class="cta">Abrir dashboard →</div>
+    </a>
   </div>
 
   <div class="soon">
-    <b>Roadmap:</b> el registro ya incluye META y TSLA con sus CIK y calendarios fiscales.
-    La siguiente fase añade sus adaptadores y una vista comparativa TTM de las siete magníficas.
+    <b>Roadmap:</b> el registro ya incluye TSLA. Cuando esté implementado, la última fase añade la
+    vista comparativa TTM de las siete magníficas.
   </div>
 
   <footer>

@@ -327,7 +327,61 @@ companies:
     cik: "0001326801"
     fiscal_year_end_month: 12
     sector: Interactive Media
-    implemented: false
+    beta: 1.1
+    tax_rate: 0.21
+    implemented: true
+    colors:
+      primary: "#0866ff"
+      dark: "#1c2b33"
+    annual_segments:
+      axis: StatementBusinessSegmentsAxis
+      members:
+        FamilyOfAppsMember: Family of Apps
+        RealityLabsMember: Reality Labs
+    quarterly:
+      reportable_segments:
+        axis: StatementBusinessSegmentsAxis
+        members:
+          FamilyOfAppsMember: Family of Apps
+          RealityLabsMember: Reality Labs
+      market_platform: {}
+      geography:
+        axis: StatementGeographicalAxis
+        members:
+          USCanadaMember: US & Canada
+          EuropeMember: Europe
+          AsiaPacificMember: Asia Pacific
+          RestOfWorldMember: Rest of World
+      note: >-
+        Meta reporta Family of Apps y Reality Labs como segmentos. La
+        desagregación geográfica (US & Canada, Europa, Asia-Pacífico y resto
+        del mundo) suma el ingreso consolidado.
+    balance_rows:
+      - {key: cash, label: Efectivo y equivalentes}
+      - {key: marketable_securities_current, label: Valores negociables corrientes}
+      - {key: accounts_receivable, label: Cuentas por cobrar}
+      - {key: prepaid_other_current, label: Prepagos y otros activos corrientes}
+      - {key: current_assets, label: Total activo corriente}
+      - {key: non_marketable_securities, label: Inversiones no negociables}
+      - {key: ppe, label: PP&E neto}
+      - {key: operating_lease_assets, label: Activos por arrendamiento operativo}
+      - {key: goodwill, label: Goodwill}
+      - {key: intangibles, label: Intangibles netos}
+      - {key: other_noncurrent_assets, label: Otros activos no corrientes}
+      - {key: total_assets, label: TOTAL ACTIVOS}
+      - {key: accounts_payable, label: Cuentas por pagar}
+      - {key: operating_lease_liabilities_current, label: Arrendamientos corrientes}
+      - {key: accrued_liabilities, label: Gastos acumulados y otros}
+      - {key: current_liabilities, label: Total pasivo corriente}
+      - {key: operating_lease_liabilities, label: Arrendamientos no corrientes}
+      - {key: debt_noncurrent, label: Deuda no corriente}
+      - {key: long_term_income_taxes, label: Impuestos no corrientes}
+      - {key: other_noncurrent_liabilities, label: Otros pasivos no corrientes}
+      - {key: total_liabilities, label: TOTAL PASIVOS}
+      - {key: equity, label: Patrimonio neto}
+      - {key: retained_earnings, label: Ganancias retenidas}
+      - {key: total_debt, label: Deuda total}
+      - {key: net_cash, label: Caja neta}
 
   TSLA:
     name: Tesla, Inc.
