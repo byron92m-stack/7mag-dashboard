@@ -8,4 +8,4 @@ The package separates four concerns:
 - ``mag7.render``: self-contained HTML renderers.
 """
 
-__version__ = "0.9.6"
+__version__ = "0.9.7"

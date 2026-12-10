@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.7 — 2026-12-10
+
+- Removed the eight generated dashboard HTML files from git tracking.
+- Pages now serves them exclusively from the GitHub Actions artifact.
+- Repository growth from rebuilds stops here; local builds still create the
+  files at the repository root.
+
 ## 0.9.6 — 2026-12-10
 
 - Added a GitHub Pages artifact workflow (`pages.yml`) that builds all
