@@ -184,18 +184,25 @@
       0.0
     ],
     "intangibles": [
-      0,
-      0,
-      0,
-      11093000000,
-      20278000000
+      0.0,
+      0.0,
+      0.0,
+      13301000000,
+      25700000000
     ],
     "other_noncurrent_assets": [
-      54428000000,
-      64758000000,
-      74834000000,
-      72634000000,
-      78116000000
+      54428000000.0,
+      64758000000.0,
+      74834000000.0,
+      70426000000,
+      72694000000
+    ],
+    "assets_noncurrent": [
+      217350000000,
+      209017000000,
+      211993000000,
+      211284000000,
+      230691000000
     ],
     "total_assets": [
       352755000000,
@@ -451,6 +458,15 @@
       123301000000.0
     ]
   },
+  "data_quality": {
+    "derived_fields": [
+      "other_noncurrent_assets"
+    ],
+    "notes": [
+      "Other non-current assets are derived from reported non-current assets less marketable securities, PP&E and reported intangibles.",
+      "The non-current reconciliation check is informational because other assets are derived."
+    ]
+  },
   "filings": {
     "2022-09-24": {
       "form": "10-K",
@@ -494,47 +510,62 @@
       {
         "name": "complete series",
         "ok": true,
-        "detail": "5/5 years complete"
+        "detail": "5/5 years complete",
+        "independent": true
       },
       {
         "name": "assets = liabilities + equity",
         "ok": true,
-        "detail": "USD 1M tolerance"
+        "detail": "USD 1M tolerance",
+        "independent": true
       },
       {
         "name": "gross profit = revenue - cost",
         "ok": true,
-        "detail": "USD 1M tolerance"
+        "detail": "USD 1M tolerance",
+        "independent": true
       },
       {
         "name": "current assets reconcile",
         "ok": true,
-        "detail": "cash + securities + receivables + nontrade + inventory + other"
+        "detail": "cash + securities + receivables + nontrade + inventory + other",
+        "independent": true
       },
       {
         "name": "current liabilities reconcile",
         "ok": true,
-        "detail": "payables + other + deferred + commercial + debt"
+        "detail": "payables + other + deferred + commercial + debt",
+        "independent": true
+      },
+      {
+        "name": "intangibles reported",
+        "ok": true,
+        "detail": "IntangibleAssetsNetExcludingGoodwill",
+        "independent": true
       },
       {
         "name": "non-current assets reconcile",
         "ok": true,
-        "detail": "non-current securities + PP&E + intangibles + other"
+        "detail": "marketable securities + PP&E + intangibles + other (derived)",
+        "independent": false
       },
       {
         "name": "segments sum to revenue",
         "ok": true,
-        "detail": "USD 1M tolerance"
+        "detail": "USD 1M tolerance",
+        "independent": true
       },
       {
         "name": "CFO + CFI + CFF = change in cash",
         "ok": true,
-        "detail": "USD 5M tolerance"
+        "detail": "USD 5M tolerance",
+        "independent": true
       },
       {
         "name": "market capitalization",
         "ok": true,
-        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)"
+        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
+        "independent": true
       }
     ],
     "warnings": [

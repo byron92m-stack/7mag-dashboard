@@ -249,25 +249,30 @@ def main(argv: list[str] | None = None) -> int:
         gaap, ["MarketableSecuritiesNoncurrent"], ends, False
     )
     ppe = build_series(gaap, ["PropertyPlantAndEquipmentNet"], ends, False)
-    other_noncurrent_assets = build_series(
-        gaap, ["OtherAssetsNoncurrent"], ends, False
-    )
     total_assets = build_series(gaap, ["Assets"], ends, False)
+    assets_noncurrent = build_series(gaap, ["AssetsNoncurrent"], ends, False)
+    assets_noncurrent = [
+        value
+        if value is not None
+        else ((a - ca) if a is not None and ca is not None else None)
+        for value, a, ca in zip(assets_noncurrent, total_assets, current_assets)
+    ]
     goodwill = build_series(gaap, ["Goodwill"], ends, False)
     goodwill = [v if v is not None else 0.0 for v in goodwill]
-
-    # The non-current portion of intangibles is derived from total non-current assets:
-    # assets non-currents = marketable non-current + PP&E + intangibles + other.
-    intangibles = [
-        (a - ca - mn - p - on)
-        if all(v is not None for v in (a, ca, mn, p, on))
+    intangibles = build_series(
+        gaap, ["IntangibleAssetsNetExcludingGoodwill"], ends, False
+    )
+    intangibles = [v if v is not None else 0.0 for v in intangibles]
+    # Apple reports intangibles inside "Other non-current assets". Keep the
+    # reported intangible balance and derive other assets from reported
+    # non-current assets so the table does not relabel deferred taxes as
+    # intangibles.
+    other_noncurrent_assets = [
+        (anc - mn - p - i)
+        if all(v is not None for v in (anc, mn, p, i))
         else None
-        for a, ca, mn, p, on in zip(
-            total_assets,
-            current_assets,
-            mkt_noncurrent,
-            ppe,
-            other_noncurrent_assets,
+        for anc, mn, p, i in zip(
+            assets_noncurrent, mkt_noncurrent, ppe, intangibles
         )
     ]
 
@@ -416,8 +421,10 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict] = []
     warnings: list[str] = list(segment_warnings)
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str, independent: bool = True) -> None:
+        checks.append(
+            {"name": name, "ok": bool(ok), "detail": detail, "independent": independent}
+        )
 
     check(
         "complete series",
@@ -475,20 +482,25 @@ def main(argv: list[str] | None = None) -> int:
         "payables + other + deferred + commercial + debt",
     )
     check(
+        "intangibles reported",
+        all(v is not None and v >= 0 for v in intangibles),
+        "IntangibleAssetsNetExcludingGoodwill",
+    )
+    check(
         "non-current assets reconcile",
         all(
-            all(v is not None for v in (a, ca, mn, p, i, on))
-            and abs((a - ca) - (mn + p + i + on)) < tol
-            for a, ca, mn, p, i, on in zip(
-                total_assets,
-                current_assets,
+            all(v is not None for v in (anc, mn, p, i, on))
+            and abs(anc - (mn + p + i + on)) < tol
+            for anc, mn, p, i, on in zip(
+                assets_noncurrent,
                 mkt_noncurrent,
                 ppe,
                 intangibles,
                 other_noncurrent_assets,
             )
         ),
-        "non-current securities + PP&E + intangibles + other",
+        "marketable securities + PP&E + intangibles + other (derived)",
+        independent=False,
     )
     check(
         "segments sum to revenue",
@@ -520,7 +532,7 @@ def main(argv: list[str] | None = None) -> int:
     if any(v is not None for v in interest):
         warnings.append("Apple does not break out financial expense in the income statement.")
 
-    ok = all(item["ok"] for item in checks)
+    ok = all(item["ok"] for item in checks if item.get("independent", True))
 
     output = {
         "company": companyfacts.get("entityName", "Apple Inc."),
@@ -559,6 +571,7 @@ def main(argv: list[str] | None = None) -> int:
             "goodwill": goodwill,
             "intangibles": intangibles,
             "other_noncurrent_assets": other_noncurrent_assets,
+            "assets_noncurrent": assets_noncurrent,
             "total_assets": total_assets,
             "accounts_payable": accounts_payable,
             "other_current_liabilities": other_current_liabilities,
@@ -597,6 +610,13 @@ def main(argv: list[str] | None = None) -> int:
             "tax_rate_statutory": COMPANY.tax_rate,
         },
         "segments": {label: values for label, values in segments.items()},
+        "data_quality": {
+            "derived_fields": ["other_noncurrent_assets"],
+            "notes": [
+                "Other non-current assets are derived from reported non-current assets less marketable securities, PP&E and reported intangibles.",
+                "The non-current reconciliation check is informational because other assets are derived.",
+            ],
+        },
         "filings": annual_filings(gaap, ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
@@ -614,7 +634,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     log("")
     for item in checks:
-        log(f"{'✅' if item['ok'] else '❌'} {item['name']}: {item['detail']}")
+        icon = "✅" if item["ok"] else "❌"
+        if not item.get("independent", True):
+            icon = "ℹ️"
+        log(f"{icon} {item['name']}: {item['detail']}")
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")

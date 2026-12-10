@@ -18,6 +18,7 @@ def _sha256(path: Path) -> str:
 
 def test_comparison_has_seven_companies_and_ttm_metrics() -> None:
     report = build_comparison()
+    assert "generated_at" not in report
     companies = {company["ticker"]: company for company in report["companies"]}
     assert set(companies) == set(TICKERS)
     assert len(companies) == 7
@@ -47,10 +48,17 @@ def test_ttm_formulas_for_known_companies() -> None:
 
 def test_comparison_html_builds_and_is_deterministic(tmp_path: Path) -> None:
     output = tmp_path / "compare.html"
-    render(output)
+    render(output, write_data=False)
     html = output.read_text(encoding="utf-8")
     assert "Mag7 Comparison" in html
     assert "Strengths" in html
     assert "Conclusions" in html
     assert "Rule of 40" in html
     assert _sha256(output) == _sha256(paths.comparison_dashboard_path())
+
+
+def test_render_can_skip_data_write(tmp_path: Path) -> None:
+    data_path = paths.comparison_data_path()
+    before = data_path.read_bytes()
+    render(tmp_path / "compare.html", write_data=False)
+    assert data_path.read_bytes() == before

@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import date
 from pathlib import Path
 from statistics import median
 
@@ -278,7 +277,6 @@ def build_comparison() -> dict:
     }
 
     return {
-        "generated_at": date.today().isoformat(),
         "as_of_note": (
             "TTM built from the latest available 10-K/10-Q for each company. "
             "Period ends are not identical: NVDA Q3 FY2027 (Oct 2026), "

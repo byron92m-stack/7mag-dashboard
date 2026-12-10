@@ -596,7 +596,7 @@ def build_dashboard(
     q_reportable_section = ""
     if q_available and table_q_geo:
         q_reportable_section = f"""
-  <h2>Segments reportables</h2>
+  <h2>Reportable segments</h2>
   {table_q_geo}
 """
     q_geography_section = ""
@@ -652,7 +652,7 @@ def build_dashboard(
       ["FCF yield", fmt_pct(fcf_yield)],
       ["Dividend yield", fmt_pct(div_yield)],
   ], "table-valuation")}
-  <div class="note">Reference multiples, not investment advice. Market cap uses price × diluted shares. Net cash = cash + short-term investments and marketable securities − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
+  <div class="note">Reference multiples, not investment advice. Market cap uses price × diluted shares. Net cash = cash + short-term investments + marketable securities (current and non-current) − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
 """
     else:
         valuation_note = (

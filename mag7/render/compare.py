@@ -380,7 +380,7 @@ def build_html(report: dict) -> str:
         [
             "Ticker",
             "Revenue TTM",
-            "Crec. trim.",
+            "Qtr growth",
             "Gross margin",
             "Op. margin",
             "Net margin",
@@ -472,7 +472,7 @@ def build_html(report: dict) -> str:
   <p class="company-summary">{escape(c.get('summary') or '')}</p>
   <div class="company-metrics">
     <div class="mini"><div class="label">Revenue TTM</div><div class="value">{_fmt_money(c['revenue'])}</div></div>
-    <div class="mini"><div class="label">Crec. trim.</div><div class="value">{fmt_signed(c['growth_q'], 1, '%')}</div></div>
+    <div class="mini"><div class="label">Qtr growth</div><div class="value">{fmt_signed(c['growth_q'], 1, '%')}</div></div>
     <div class="mini"><div class="label">Op. margin</div><div class="value">{fmt_pct(c['operating_margin'])}</div></div>
     <div class="mini"><div class="label">FCF TTM</div><div class="value">{_fmt_money(c['fcf'])}</div></div>
     <div class="mini"><div class="label">Net cash</div><div class="value">{_fmt_money(c['net_cash'])}</div></div>
@@ -612,7 +612,7 @@ def build_html(report: dict) -> str:
 </div>
 
 <div id="tab-table" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-table" aria-hidden="true">
-  <h2>Comparativa TTM</h2>
+  <h2>TTM comparison</h2>
   {table_master}
   <h2>Time basis by company</h2>
   {table_basis}
@@ -634,7 +634,7 @@ def build_html(report: dict) -> str:
     <div class="card"><div class="plot" data-fig="chart6"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart4"></div></div>
-  <div class="note">Net cash = cash + short-term investments and marketable securities − total financial debt (current + non-current + commercial paper). Strategic non-marketable and long-term investments are excluded. Negative FCF does not necessarily imply a fragile balance sheet if the company has net cash and access to financing. ROIC is calculated on gross capital (equity + debt) and shown for reference.</div>
+  <div class="note">Net cash = cash + short-term investments + marketable securities (current and non-current) − total financial debt (current + non-current + commercial paper). Strategic non-marketable investments are excluded. Negative FCF does not necessarily imply a fragile balance sheet if the company has net cash and access to financing. ROIC is calculated on gross capital (equity + debt) and shown for reference.</div>
 </div>
 
 <div id="tab-valuation" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valuation" aria-hidden="true">
@@ -746,11 +746,14 @@ window.addEventListener('resize', function () {{
 """
 
 
-def render(out_path: Path | str | None = None) -> Path:
+def render(out_path: Path | str | None = None, write_data: bool = True) -> Path:
     report = build_comparison()
     out_path = Path(out_path) if out_path else paths.comparison_dashboard_path()
-    data_path = paths.comparison_data_path()
-    data_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    if write_data:
+        data_path = paths.comparison_data_path()
+        data_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
     html = build_html(report)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")

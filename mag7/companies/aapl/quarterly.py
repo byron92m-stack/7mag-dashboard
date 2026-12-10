@@ -202,15 +202,25 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
     current_assets = series(facts, ["AssetsCurrent"], ends, False)
     mkt_noncur = series(facts, ["MarketableSecuritiesNoncurrent"], ends, False)
     ppe = series(facts, ["PropertyPlantAndEquipmentNet"], ends, False)
-    other_nca = series(facts, ["OtherAssetsNoncurrent"], ends, False)
     total_assets = series(facts, ["Assets"], ends, False)
+    assets_noncurrent = series(facts, ["AssetsNoncurrent"], ends, False)
+    assets_noncurrent = [
+        value
+        if value is not None
+        else ((a - ca) if a is not None and ca is not None else None)
+        for value, a, ca in zip(assets_noncurrent, total_assets, current_assets)
+    ]
     goodwill = series(facts, ["Goodwill"], ends, False)
     goodwill = [v if v is not None else 0.0 for v in goodwill]
-    intangibles = [
-        derive(a, ca, mn, p, on)
-        for a, ca, mn, p, on in zip(
-            total_assets, current_assets, mkt_noncur, ppe, other_nca
-        )
+    intangibles = series(
+        facts, ["IntangibleAssetsNetExcludingGoodwill"], ends, False
+    )
+    intangibles = [v if v is not None else 0.0 for v in intangibles]
+    other_nca = [
+        (anc - mn - p - i)
+        if all(v is not None for v in (anc, mn, p, i))
+        else None
+        for anc, mn, p, i in zip(assets_noncurrent, mkt_noncur, ppe, intangibles)
     ]
 
     ap = series(facts, ["AccountsPayableCurrent"], ends, False)
@@ -259,6 +269,7 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         "goodwill": goodwill,
         "intangibles": intangibles,
         "other_noncurrent_assets": other_nca,
+        "assets_noncurrent": assets_noncurrent,
         "total_assets": total_assets,
         "accounts_payable": ap,
         "other_current_liabilities": other_cl,
@@ -728,6 +739,12 @@ def main(argv: list[str] | None = None) -> int:
             "ytd_cashflow": {key: value[0] for key, value in prior_ytd_cashflow.items()},
         },
         "segments": segments,
+        "data_quality": {
+            "derived_fields": ["other_noncurrent_assets"],
+            "notes": [
+                "Other non-current assets are derived from reported non-current assets less marketable securities, PP&E and reported intangibles."
+            ],
+        },
         "meta": {
             "shares_outstanding": None,
             "note_q4_weeks": (

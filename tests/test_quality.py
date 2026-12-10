@@ -25,7 +25,7 @@ def test_validation_ok_ignores_non_independent_checks() -> None:
 
 
 def test_derived_fields_are_declared_for_residual_models() -> None:
-    for ticker in ["GOOGL", "AMZN", "META", "TSLA"]:
+    for ticker in ["AAPL", "GOOGL", "AMZN", "META", "TSLA"]:
         payload = _annual(ticker)
         assert payload["data_quality"]["derived_fields"]
         assert payload["data_quality"]["notes"]
@@ -42,7 +42,22 @@ def test_annual_filings_have_provenance() -> None:
             assert filing["filed"]
 
 
+def test_aapl_intangibles_use_the_reported_tag() -> None:
+    balance = _annual("AAPL")["balance"]
+    assert balance["intangibles"][-1] == pytest.approx(25_700_000_000, rel=1e-6)
+
+
 def test_net_cash_uses_a_comparable_definition() -> None:
+    aapl = _annual("AAPL")["balance"]
+    for i in range(len(aapl["cash"])):
+        expected = (
+            aapl["cash"][i]
+            + aapl["marketable_securities_current"][i]
+            + aapl["marketable_securities_noncurrent"][i]
+            - aapl["total_debt"][i]
+        )
+        assert aapl["net_cash"][i] == pytest.approx(expected, abs=1)
+
     googl = _annual("GOOGL")["balance"]
     for i in range(len(googl["cash"])):
         expected = (

@@ -388,7 +388,7 @@ Multiples are reference values, not investment advice.
   EV/EBITDA, FCF yield and Rule of 40.
 - Master table with TTM revenue, quarterly growth, gross/operating/net margins, FCF, FCF margin,
   ROE, ROIC, net cash, P/E, EV/EBITDA, FCF yield and Rule of 40.
-- A card per company with its short thesis and a dynamic “Lectura” generated from the metrics.
+- A card per company with its short thesis and a dynamic “Read” commentary generated from the metrics.
 - Cross-company conclusions plus a matrix with the main strength, weakness, risk and opportunity
   of each company.
 
@@ -401,9 +401,9 @@ Multiples are reference values, not investment advice.
   the committed price snapshot and diluted shares from the latest report.
 - **ROIC (comparison)** = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital;
   cash is not netted so that cash-rich companies do not appear artificially inflated.
-- **Net cash** = cash + short-term investments and marketable securities − total financial debt
-  (current + non-current + commercial paper). Strategic non-marketable and long-term investments
-  are excluded.
+- **Net cash** = cash + short-term investments + marketable securities (current and non-current)
+  − total financial debt (current + non-current + commercial paper). Strategic non-marketable
+  investments and long-term equity stakes that are not marketable are excluded.
 - **Rule of 40** = latest-quarter revenue growth + TTM FCF margin.
 - TSLA's P/E (~381x TTM) is not directly comparable: TTM earnings are depressed relative to its
   market cap. It is shown as a reference, not as a valuation conclusion.
@@ -1056,7 +1056,7 @@ The dashboard was tested with Chrome headless and the network blocked:
 google-chrome --headless=new --no-sandbox --disable-gpu \
   --host-resolver-rules="MAP * ~NOTFOUND" \
   --virtual-time-budget=15000 --dump-dom \
-  "file:///home/linux/Projects/nvda-dashboard/nvda_dashboard.html" \
+  "file://$PWD/nvda_dashboard.html" \
   > /tmp/nvda_dom.html
 ```
 
@@ -1071,7 +1071,7 @@ The generic renderer can be checked the same way:
 google-chrome --headless=new --no-sandbox --disable-gpu \
   --host-resolver-rules="MAP * ~NOTFOUND" \
   --virtual-time-budget=15000 --dump-dom \
-  "file:///home/linux/Projects/nvda-dashboard/aapl_dashboard.html" \
+  "file://$PWD/aapl_dashboard.html" \
   > /tmp/aapl_dom.html
 ```
 
@@ -1233,6 +1233,9 @@ repository root.
   snapshot shows **net debt** despite positive FY2025 net cash.
 - Meta's latest annual report is FY2025 because FY2026 ends on 2026-12-31; the annual series is
   FY2021–FY2025 and the quarterly tab covers Q1–Q3 FY2026.
+- Apple reports intangibles inside “Other non-current assets”. The adapter uses the reported
+  `IntangibleAssetsNetExcludingGoodwill` (25.7B in FY2026) and derives the remaining other
+  non-current assets, so intangibles are not mislabeled as deferred taxes.
 - Meta's Q3 FY2025 included a large tax charge that pushed net income down to ~$2.7B; Q3 FY2026
   net income (~$9.9B) therefore grows +264% YoY. Operating margin (20.1% vs 40.1%) is the cleaner
   comparison.

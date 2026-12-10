@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.3 — 2026-12-10
+
+- Removed the generation date from the comparison JSON and added a
+  `write_data=False` path for tests, fixing CI drift on later days.
+- Apple intangibles now use the reported `IntangibleAssetsNetExcludingGoodwill`;
+  other non-current assets are derived and declared in `data_quality`.
+- Clarified that net cash includes marketable securities, current and non-current.
+- Fixed remaining Spanish UI labels and added HTML language/ARIA regression tests.
+- Added ARIA tabpanel/keyboard support to the NVDA dashboard.
+- Added curl/subprocess timeouts and removed local usernames from docs.
+
 ## 0.9.2 — 2026-12-10
 
 - Translated all dashboards, the landing page, README, configuration labels,

@@ -4,7 +4,7 @@ Operational guide for coding agents. Human documentation lives in `README.md`; d
 
 ## Project
 
-- Real repo: `/media/SSD4T/projects/nvda-dashboard` (symlink: `/home/linux/Projects/nvda-dashboard`).
+- Repo root: this checkout (run `git rev-parse --show-toplevel`).
 - Live site: `https://byron92m-stack.github.io/nvda-dashboard/`.
 - Stack: Python 3, Plotly, PyYAML, pytest, static HTML on GitHub Pages.
 - Language: English only in code, comments, docs, UI, validation messages and commits.
@@ -37,6 +37,7 @@ export SEC_USER_AGENT="Your Name your@email.com"   # required for network
 ## Non-negotiables
 
 - Never hand-edit generated `*_dashboard.html` or `mag7_comparison.html`; rebuild them.
+- Keep committed JSON deterministic: no `date.today()` or timestamps in generated artifacts.
 - Keep comparison and company dashboards consistent: P/E TTM, net-cash definition, ROIC basis, TTM windows.
 - Do not change metric definitions or fiscal logic without updating the relevant `README.md` section and tests.
 - Never commit `data/raw/`, secrets or personal data.

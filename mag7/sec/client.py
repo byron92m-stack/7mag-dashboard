@@ -60,6 +60,10 @@ class SecClient:
             "2",
             "--retry-delay",
             "1",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            "60",
             "-A",
             self.ua,
             "-H",
@@ -70,7 +74,11 @@ class SecClient:
             str(out),
             url,
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired as exc:
+            out.unlink(missing_ok=True)
+            raise SystemExit(f"Timeout downloading {url}") from exc
         if result.returncode != 0:
             out.unlink(missing_ok=True)
             raise SystemExit(f"Error downloading {url}: {result.stderr.strip()}")

@@ -164,14 +164,19 @@
       0.0
     ],
     "intangibles": [
-      0,
-      21334000000,
-      20342000000
+      0.0,
+      25797000000,
+      25417000000
     ],
     "other_noncurrent_assets": [
-      93146000000,
-      77430000000,
-      77557000000
+      93146000000.0,
+      72967000000,
+      72482000000
+    ],
+    "assets_noncurrent": [
+      221193000000,
+      226968000000,
+      233448000000
     ],
     "total_assets": [
       379297000000,
@@ -360,8 +365,9 @@
       "current_assets": 122491000000,
       "ppe": 48508000000,
       "goodwill": 0.0,
-      "intangibles": 0,
-      "other_noncurrent_assets": 82882000000,
+      "intangibles": 0.0,
+      "other_noncurrent_assets": 82882000000.0,
+      "assets_noncurrent": 209004000000,
       "total_assets": 331495000000,
       "accounts_payable": 50374000000,
       "other_current_liabilities": 62499000000,
@@ -564,6 +570,14 @@
       }
     },
     "note": "Apple reports a single operating segment. Revenue is shown by product category and geographic region; regions are the segment breakdown published by the company."
+  },
+  "data_quality": {
+    "derived_fields": [
+      "other_noncurrent_assets"
+    ],
+    "notes": [
+      "Other non-current assets are derived from reported non-current assets less marketable securities, PP&E and reported intangibles."
+    ]
   },
   "meta": {
     "shares_outstanding": 14532182000,

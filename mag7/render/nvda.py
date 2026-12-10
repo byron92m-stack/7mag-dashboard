@@ -1647,6 +1647,7 @@ def build_dashboard(
 
         q_tab_button = (
             '<button class="tab-btn" role="tab" aria-selected="false" '
+            'id="tabbtn-q3fy27" aria-controls="tab-q3fy27" '
             'onclick="showTab(\'q3fy27\', this)">'
             "🆕 Q3 FY2027</button>"
         )
@@ -1661,7 +1662,7 @@ def build_dashboard(
 """
         q_tab_html = f"""
 <!-- TAB: Q3 FY2027 -->
-<div id="tab-q3fy27" class="tab-content">
+<div id="tab-q3fy27" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-q3fy27" aria-hidden="true">
   <h2>Q3 FY2027 — Quarter ended October 25, 2026</h2>
   <div class="note">
     Source: 10-Q filed on {Q['latest_10q']['filed']} (accession
@@ -1818,17 +1819,17 @@ li { margin: 4px 0; }
 </div>
 
 <div class="tabs" role="tablist" aria-label="Dashboard sections">
-  <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('overview', this)">📈 Overview</button>
+  <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('overview', this)" id="tabbtn-overview" aria-controls="tab-overview">📈 Overview</button>
   {q_tab_button}
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('statements', this)">📋 Financial Statements</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('cashflow', this)">💵 Cash Flow</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('ratios', this)">📊 Ratios</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('segments', this)">🧩 Segments</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('wacc', this)">⚖️ WACC / EVA</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('valuation', this)">💰 Valuation</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('risks', this)">⚠️ Risks</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('projection', this)">{PROJ_TAB}</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('conclusions', this)">📌 Conclusions</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('statements', this)" id="tabbtn-statements" aria-controls="tab-statements">📋 Financial Statements</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('cashflow', this)" id="tabbtn-cashflow" aria-controls="tab-cashflow">💵 Cash Flow</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('ratios', this)" id="tabbtn-ratios" aria-controls="tab-ratios">📊 Ratios</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('segments', this)" id="tabbtn-segments" aria-controls="tab-segments">🧩 Segments</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('wacc', this)" id="tabbtn-wacc" aria-controls="tab-wacc">⚖️ WACC / EVA</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('valuation', this)" id="tabbtn-valuation" aria-controls="tab-valuation">💰 Valuation</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('risks', this)" id="tabbtn-risks" aria-controls="tab-risks">⚠️ Risks</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('projection', this)" id="tabbtn-projection" aria-controls="tab-projection">{PROJ_TAB}</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('conclusions', this)" id="tabbtn-conclusions" aria-controls="tab-conclusions">📌 Conclusions</button>
 </div>
 """
 
@@ -1840,7 +1841,7 @@ li { margin: 4px 0; }
 
     body = f"""
 <!-- TAB: OVERVIEW -->
-<div id="tab-overview" class="tab-content active">
+<div id="tab-overview" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-overview">
   <h2>Executive Summary — Key Charts</h2>
   {q_overview_banner}
   <div class="grid2">
@@ -1857,7 +1858,7 @@ li { margin: 4px 0; }
 {q_tab_html}
 
 <!-- TAB: FINANCIAL STATEMENTS -->
-<div id="tab-statements" class="tab-content">
+<div id="tab-statements" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-statements" aria-hidden="true">
   <h2>Income Statement (USD millions)</h2>
   {table_er}
   <h2>Balance Sheet (USD millions)</h2>
@@ -1872,7 +1873,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: CASH FLOW -->
-<div id="tab-cashflow" class="tab-content">
+<div id="tab-cashflow" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-cashflow" aria-hidden="true">
   <h2>Cash Flow (Indirect Method)</h2>
   <div class="card"><div id="chart9"></div></div>
   {table_fl}
@@ -1887,7 +1888,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: RATIOS -->
-<div id="tab-ratios" class="tab-content">
+<div id="tab-ratios" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-ratios" aria-hidden="true">
   <h2>Liquidity Ratios</h2>
   {table_liq}
   <div class="card"><div id="chart5"></div></div>
@@ -1905,7 +1906,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: SEGMENTS -->
-<div id="tab-segments" class="tab-content">
+<div id="tab-segments" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-segments" aria-hidden="true">
   <h2>Revenue by Market (USD millions)</h2>
   <div class="card"><div id="chart11"></div></div>
   {table_seg}
@@ -1922,7 +1923,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: WACC -->
-<div id="tab-wacc" class="tab-content">
+<div id="tab-wacc" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-wacc" aria-hidden="true">
   <h2>WACC and EVA (FY2022–FY2026)</h2>
   <div class="note"><b>Parameters:</b> Rf 4.5% · Market risk premium 5.5% · Beta 1.7 · Ke = 4.5% + 1.7 × 5.5% = 13.85% · Tax rate 21% · Kd = interest expense / average debt × (1 − 21%). Market capitalization: {escape(str(market_cap_source))}. The WACC weights use {fmt_b(market_value[-1])} (the source shown here); the Valuation tab uses the current price ({fmt_b(current_market_cap)}). The difference is immaterial at NVIDIA's debt level (D/V below 1%).</div>
   {table_wacc}
@@ -1933,7 +1934,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: VALUATION -->
-<div id="tab-valuation" class="tab-content">
+<div id="tab-valuation" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valuation" aria-hidden="true">
   <h2>Valuation — Is NVDA Overvalued or Undervalued?</h2>
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Current Price</div><div class="value">{fmt_price(current_price)}</div><div class="delta">{price_date} · {price_source}</div></div>
@@ -1956,7 +1957,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: RISKS -->
-<div id="tab-risks" class="tab-content">
+<div id="tab-risks" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-risks" aria-hidden="true">
   <h2>Financial and Strategic Risk Matrix</h2>
   {table_risks}
   <h2>Mitigation Strategies</h2>
@@ -1974,7 +1975,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: FORECAST -->
-<div id="tab-projection" class="tab-content">
+<div id="tab-projection" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-projection" aria-hidden="true">
   <h2>{PROJ_HEADING}</h2>
   <div class="card"><div id="chart10"></div></div>
   {table_proj}
@@ -1996,7 +1997,7 @@ li { margin: 4px 0; }
 </div>
 
 <!-- TAB: CONCLUSIONS -->
-<div id="tab-conclusions" class="tab-content">
+<div id="tab-conclusions" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-conclusions" aria-hidden="true">
   <h2>Conclusions</h2>
   {table_conc}
   <div class="ok">
@@ -2026,12 +2027,17 @@ li { margin: 4px 0; }
         + charts_js
         + """
 function showTab(id, btn) {
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-hidden', 'true');
+  });
   document.querySelectorAll('.tab-btn').forEach(el => {
     el.classList.remove('active');
     el.setAttribute('aria-selected', 'false');
   });
-  document.getElementById('tab-' + id).classList.add('active');
+  var pane = document.getElementById('tab-' + id);
+  pane.classList.add('active');
+  pane.setAttribute('aria-hidden', 'false');
   btn.classList.add('active');
   btn.setAttribute('aria-selected', 'true');
   setTimeout(() => {
@@ -2046,6 +2052,15 @@ function showTab(id, btn) {
 window.addEventListener('resize', () => {
   document.querySelectorAll('[id^="chart"]').forEach(el => {
     if (el.data) Plotly.Plots.resize(el);
+  });
+});
+document.querySelectorAll('.tabs .tab-btn').forEach(function (el, idx, all) {
+  el.addEventListener('keydown', function (event) {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    var next = event.key === 'ArrowRight' ? (idx + 1) % all.length : (idx - 1 + all.length) % all.length;
+    all[next].focus();
+    all[next].click();
   });
 });
 </script>
