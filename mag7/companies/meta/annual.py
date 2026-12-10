@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -347,6 +348,9 @@ def main(argv: list[str] | None = None) -> int:
     debt_noncurrent = build_series(
         gaap, ["LongTermDebtNoncurrent", "LongTermDebt"], ends, False
     )
+    debt_current = build_series(
+        gaap, ["LongTermDebtCurrent", "DebtCurrent"], ends, False
+    )
     other_noncurrent_liabilities = build_series(
         gaap, ["OtherLiabilitiesNoncurrent"], ends, False
     )
@@ -373,7 +377,10 @@ def main(argv: list[str] | None = None) -> int:
         gaap, ["AccumulatedOtherComprehensiveIncomeLossNetOfTax"], ends, False
     )
 
-    total_debt = [dn if dn is not None else 0.0 for dn in debt_noncurrent]
+    total_debt = [
+        (dc or 0) + (dn or 0)
+        for dc, dn in zip(debt_current, debt_noncurrent)
+    ]
     net_cash = [
         (c or 0) + (mc or 0) - (td or 0)
         for c, mc, td in zip(cash, marketable_current, total_debt)
@@ -502,8 +509,10 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict] = []
     warnings: list[str] = list(segment_warnings)
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str, independent: bool = True) -> None:
+        checks.append(
+            {"name": name, "ok": bool(ok), "detail": detail, "independent": independent}
+        )
 
     check(
         "serie completa",
@@ -573,6 +582,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "inversiones no negociables + PP&E + arrendamientos + goodwill + otros",
+        independent=False,
     )
     check(
         "pasivos no corrientes reconcilian",
@@ -589,6 +599,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "arrendamientos + deuda + impuestos + otros",
+        independent=False,
     )
     check(
         "segmentos suman ingresos",
@@ -618,7 +629,7 @@ def main(argv: list[str] | None = None) -> int:
         market_cap_source,
     )
 
-    ok = all(item["ok"] for item in checks)
+    ok = all(item["ok"] for item in checks if item.get("independent", True))
 
     output = {
         "company": companyfacts.get("entityName", "Meta Platforms, Inc."),
@@ -662,6 +673,7 @@ def main(argv: list[str] | None = None) -> int:
             "accrued_liabilities": accrued_liabilities,
             "current_liabilities": current_liabilities,
             "operating_lease_liabilities": operating_lease_liabilities,
+            "debt_current": debt_current,
             "debt_noncurrent": debt_noncurrent,
             "long_term_income_taxes": long_term_income_taxes,
             "other_noncurrent_liabilities": other_noncurrent_liabilities,
@@ -699,6 +711,18 @@ def main(argv: list[str] | None = None) -> int:
             "suma el ingreso consolidado."
         ),
         "segments": {label: values for label, values in segments.items()},
+        "data_quality": {
+            "derived_fields": [
+                "other_noncurrent_assets",
+                "long_term_income_taxes",
+            ],
+            "notes": [
+                "Otros activos no corrientes e impuestos no corrientes se derivan como residuales.",
+                "Las comprobaciones marcadas como no independientes no validan el filing.",
+                "La caja neta suma deuda corriente y no corriente; excluye inversiones no negociables.",
+            ],
+        },
+        "filings": annual_filings(gaap, ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
 
@@ -715,7 +739,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     log("")
     for item in checks:
-        log(f"{'✅' if item['ok'] else '❌'} {item['name']}: {item['detail']}")
+        icon = "✅" if item["ok"] else "❌"
+        if not item.get("independent", True):
+            icon = "ℹ️"
+        log(f"{icon} {item['name']}: {item['detail']}")
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")

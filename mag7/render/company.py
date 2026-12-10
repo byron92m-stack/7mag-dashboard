@@ -138,6 +138,23 @@ def _load_price(path: Path | None) -> dict:
         return {}
 
 
+def _ttm_flow(D: dict, Q: dict | None, key: str):
+    """TTM = last fiscal year + current YTD - prior-year YTD (if a newer 10-Q exists)."""
+    annual = (D.get("income") or {}).get(key) or []
+    annual_value = annual[-1] if annual else None
+    if not Q or annual_value is None:
+        return annual_value
+    annual_end = D["fiscal_year_ends"][-1]
+    q_end = (Q.get("latest_10q") or {}).get("end")
+    if not q_end or annual_end >= q_end:
+        return annual_value
+    current = (Q.get("ytd_income") or {}).get(key)
+    prior = ((Q.get("prior_year") or {}).get("ytd_income") or {}).get(key)
+    if current is None or prior is None:
+        return annual_value
+    return annual_value + current - prior
+
+
 def build_dashboard(
     D: dict,
     Q: dict | None = None,
@@ -185,6 +202,11 @@ def build_dashboard(
             for i in range(len(years))
         ]
 
+    q_net_cash = None
+    if Q and Q.get("latest_10q", {}).get("end") and Q["latest_10q"]["end"] > ends[-1]:
+        q_balance = (Q.get("balance") or {}).get("net_cash") or []
+        q_net_cash = q_balance[-1] if q_balance else None
+
     fcf = cashflow["fcf"]
     cfo = cashflow["cfo"]
     capex = cashflow["capex"]
@@ -214,6 +236,9 @@ def build_dashboard(
     market_cap_last = market_cap_meta[last] if market_cap_meta else None
     market_cap_current = price_value * shares_last if price_value and shares_last else market_cap_last
     pe_current = safe_div(price_value, eps[last]) if price_value else None
+    ttm_net = _ttm_flow(D, Q, "net_income")
+    ttm_eps = safe_div(ttm_net, shares_last) or _ttm_flow(D, Q, "eps_diluted")
+    pe_ttm = safe_div(price_value, ttm_eps) if price_value and ttm_eps else None
     ev_current = (market_cap_current - (net_cash[last] or 0)) if market_cap_current is not None else None
     ev_ebitda = safe_div(ev_current, ebitda[last]) if ebitda[last] else None
     fcf_yield = pct(fcf[last], market_cap_current) if market_cap_current else None
@@ -596,8 +621,8 @@ def build_dashboard(
   <div class="kpi green"><div class="label">Margen neto</div><div class="value">{fmt_pct(net_margin[last])}</div><div class="delta">ROE {fmt_pct(roe[last])}</div></div>
   <div class="kpi"><div class="label">EPS diluido</div><div class="value">{fmt_eps(eps[last])}</div><div class="delta">{fmt_signed(eps_growth[last], 1, "%")} vs año anterior</div></div>
   <div class="kpi green"><div class="label">FCF {years[last]}</div><div class="value">{fmt_b(fcf[last])}</div><div class="delta">Margen FCF {fmt_pct(fcf_margin[last])}</div></div>
-  <div class="kpi green"><div class="label">Caja neta</div><div class="value">{fmt_b(net_cash[last])}</div><div class="delta">Deuda total {fmt_b(total_debt[last])}</div></div>
-  <div class="kpi orange"><div class="label">Capitalización</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{('P/E ' + fmt_x(pe_current, 1)) if pe_current else 'Precio no disponible'}</div></div>
+  <div class="kpi green"><div class="label">Caja neta {years[last]}</div><div class="value">{fmt_b(net_cash[last])}</div><div class="delta">{f'Últ. trimestre {fmt_b(q_net_cash)} · deuda {fmt_b(total_debt[last])}' if q_net_cash is not None else f'Deuda total {fmt_b(total_debt[last])}'}</div></div>
+  <div class="kpi orange"><div class="label">Capitalización</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{('P/E TTM ' + fmt_x(pe_ttm, 1)) if pe_ttm else 'Precio no disponible'}</div></div>
 </div>
 """
 
@@ -608,7 +633,7 @@ def build_dashboard(
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Precio actual</div><div class="value">${price_value:,.2f}</div><div class="delta">{price.get('as_of','')} · {price.get('source','CSV')}</div></div>
     <div class="kpi green"><div class="label">Capitalización</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{f'{shares_last/1e9:,.2f}B' if shares_last else '—'} acciones diluidas</div></div>
-    <div class="kpi green"><div class="label">P/E {years[last]}</div><div class="value">{fmt_x(pe_current, 1)}</div><div class="delta">EPS {fmt_eps(eps[last])}</div></div>
+    <div class="kpi green"><div class="label">P/E TTM</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">FY {years[last]}: {fmt_x(pe_current, 1)} · EPS TTM {fmt_eps(ttm_eps)}</div></div>
     <div class="kpi green"><div class="label">FCF yield</div><div class="value">{fmt_pct(fcf_yield)}</div><div class="delta">Dividendo {fmt_pct(div_yield)}</div></div>
   </div>
   {_table(["Métrica", "Valor"], [
@@ -616,14 +641,18 @@ def build_dashboard(
       ["Fecha / fuente", f"{price.get('as_of','')} · {price.get('source','CSV')}"],
       ["Acciones diluidas", f"{shares_last/1e9:,.2f}B" if shares_last else "—"],
       ["Capitalización", fmt_b(market_cap_current)],
-      ["Caja neta", fmt_b(net_cash[last])],
+      ["Caja neta " + years[last], fmt_b(net_cash[last])],
+      *([["Caja neta último trimestre", fmt_b(q_net_cash)]] if q_net_cash is not None else []),
       ["Enterprise value", fmt_b(ev_current)],
-      ["P/E", fmt_x(pe_current, 1)],
+      ["P/E TTM", fmt_x(pe_ttm, 1)],
+      ["P/E FY", fmt_x(pe_current, 1)],
+      ["EPS TTM", fmt_eps(ttm_eps)],
+      ["EPS FY", fmt_eps(eps[last])],
       ["EV/EBITDA", fmt_x(ev_ebitda, 1)],
       ["FCF yield", fmt_pct(fcf_yield)],
       ["Dividend yield", fmt_pct(div_yield)],
   ], "table-valuation")}
-  <div class="note">Múltiplos de referencia, no una recomendación de inversión. La capitalización usa precio × acciones diluidas; la caja neta descuenta la deuda total.</div>
+  <div class="note">Múltiplos de referencia, no una recomendación de inversión. La capitalización usa precio × acciones diluidas. La caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda total (corriente + no corriente + commercial paper); excluye inversiones estratégicas no negociables.</div>
 """
     else:
         valuation_note = (
@@ -635,7 +664,7 @@ def build_dashboard(
     if q_available:
         q_section = f"""
 <!-- TAB: QUARTERLY -->
-<div id="tab-trimestre" class="tab-content">
+<div id="tab-trimestre" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-trimestre" aria-hidden="true">
   <h2>{Q['latest_10q']['label']} — trimestre cerrado el {Q['latest_10q']['end']}</h2>
   <div class="note">Fuente: 10-Q presentado el {Q['latest_10q']['filed']} (accession <code>{Q['latest_10q']['accn']}</code>). {q_note}</div>
   <div class="kpi-grid">
@@ -661,7 +690,7 @@ def build_dashboard(
 """
     else:
         q_section = """
-<div id="tab-trimestre" class="tab-content">
+<div id="tab-trimestre" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-trimestre" aria-hidden="true">
   <div class="note">No hay datos trimestrales normalizados para esta empresa todavía.</div>
 </div>
 """
@@ -681,17 +710,17 @@ def build_dashboard(
   </div>
 </header>
 {kpis}
-<div class="tabs">
-  <button class="tab-btn active" onclick="showTab('resumen', this)">📈 Resumen</button>
-  <button class="tab-btn" onclick="showTab('estados', this)">📋 Estados Financieros</button>
-  <button class="tab-btn" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
-  <button class="tab-btn" onclick="showTab('ratios', this)">📊 Ratios</button>
-  <button class="tab-btn" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
-  <button class="tab-btn" onclick="showTab('trimestre', this)">🗓️ Trimestre</button>
-  <button class="tab-btn" onclick="showTab('valoracion', this)">💰 Valoración</button>
+<div class="tabs" role="tablist" aria-label="Secciones del dashboard">
+  <button id="tabbtn-resumen" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-resumen" onclick="showTab('resumen', this)">📈 Resumen</button>
+  <button id="tabbtn-estados" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-estados" onclick="showTab('estados', this)">📋 Estados Financieros</button>
+  <button id="tabbtn-flujo" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-flujo" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
+  <button id="tabbtn-ratios" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-ratios" onclick="showTab('ratios', this)">📊 Ratios</button>
+  <button id="tabbtn-segmentos" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-segmentos" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
+  <button id="tabbtn-trimestre" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-trimestre" onclick="showTab('trimestre', this)">🗓️ Trimestre</button>
+  <button id="tabbtn-valoracion" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-valoracion" onclick="showTab('valoracion', this)">💰 Valoración</button>
 </div>
 
-<div id="tab-resumen" class="tab-content active">
+<div id="tab-resumen" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-resumen">
   <div class="grid2">
     <div class="card"><div id="chart1"></div></div>
     <div class="card"><div id="chart2"></div></div>
@@ -703,24 +732,24 @@ def build_dashboard(
   <div class="card" style="margin-top:14px"><div id="chart5"></div></div>
 </div>
 
-<div id="tab-estados" class="tab-content">
+<div id="tab-estados" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-estados" aria-hidden="true">
   <h2>Estado de resultados (USD millones)</h2>
   {table_income}
   <h2>Balance general (USD millones)</h2>
   {table_balance}
 </div>
 
-<div id="tab-flujo" class="tab-content">
+<div id="tab-flujo" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-flujo" aria-hidden="true">
   <h2>Flujo de efectivo (USD millones)</h2>
   {table_cashflow}
 </div>
 
-<div id="tab-ratios" class="tab-content">
+<div id="tab-ratios" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-ratios" aria-hidden="true">
   <h2>Ratios y métricas</h2>
   {table_ratios}
 </div>
 
-<div id="tab-segmentos" class="tab-content">
+<div id="tab-segmentos" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-segmentos" aria-hidden="true">
   <h2>Ingresos por segmento (USD millones)</h2>
   {table_segments}
   <div class="note">{escape(segments_note)}</div>
@@ -728,7 +757,7 @@ def build_dashboard(
 
 {q_section}
 
-<div id="tab-valoracion" class="tab-content">
+<div id="tab-valoracion" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valoracion" aria-hidden="true">
   {valuation_note}
 </div>
 
@@ -749,16 +778,34 @@ def build_dashboard(
         + charts_js
         + """
 function showTab(id, btn) {
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-hidden', 'true');
+  });
+  document.querySelectorAll('.tab-btn').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-selected', 'false');
+  });
+  var pane = document.getElementById('tab-' + id);
+  pane.classList.add('active');
+  pane.setAttribute('aria-hidden', 'false');
   btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
   setTimeout(() => {
-    document.querySelectorAll('#tab-' + id + ' [id^="chart"]').forEach(el => {
+    pane.querySelectorAll('[id^="chart"]').forEach(el => {
       if (el.data) Plotly.Plots.resize(el);
     });
   }, 50);
 }
+document.querySelectorAll('.tab-btn').forEach(function (el, idx, all) {
+  el.addEventListener('keydown', function (event) {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    var next = event.key === 'ArrowRight' ? (idx + 1) % all.length : (idx - 1 + all.length) % all.length;
+    all[next].focus();
+    all[next].click();
+  });
+});
 """
         + plot_calls
         + """

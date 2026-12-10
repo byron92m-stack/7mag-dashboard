@@ -23,6 +23,7 @@ def _without_timestamp(payload: dict) -> dict:
     return payload
 
 
+@pytest.mark.raw
 def test_aapl_annual_golden(tmp_path: Path) -> None:
     raw = paths.raw_dir("AAPL")
     if not (raw / "companyfacts.json").exists():
@@ -34,6 +35,7 @@ def test_aapl_annual_golden(tmp_path: Path) -> None:
     assert _without_timestamp(actual) == _without_timestamp(expected)
 
 
+@pytest.mark.raw
 def test_aapl_quarters_golden(tmp_path: Path) -> None:
     raw = paths.raw_dir("AAPL")
     if not (raw / "companyfacts.json").exists():

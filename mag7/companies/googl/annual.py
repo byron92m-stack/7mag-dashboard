@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -353,6 +354,10 @@ def main(argv: list[str] | None = None) -> int:
     debt_noncurrent = build_series(
         gaap, ["LongTermDebtNoncurrent", "LongTermDebt"], ends, False
     )
+    debt_current = build_series(
+        gaap, ["LongTermDebtCurrent", "DebtCurrent"], ends, False
+    )
+    commercial_paper = build_series(gaap, ["CommercialPaper"], ends, False)
     income_taxes_noncurrent = build_series(
         gaap, ["AccruedIncomeTaxesNoncurrent"], ends, False
     )
@@ -386,12 +391,15 @@ def main(argv: list[str] | None = None) -> int:
         gaap, ["AccumulatedOtherComprehensiveIncomeLossNetOfTax"], ends, False
     )
 
-    total_debt = [dn if dn is not None else 0.0 for dn in debt_noncurrent]
+    total_debt = [
+        (dc or 0) + (cp or 0) + (dn or 0)
+        for dc, cp, dn in zip(debt_current, commercial_paper, debt_noncurrent)
+    ]
+    # Caja neta comparable: efectivo + valores negociables; excluye inversiones
+    # no negociables (estratégicas) e incluye toda la deuda financiera corriente.
     net_cash = [
-        (c or 0) + (mc or 0) + (nm or 0) - (td or 0)
-        for c, mc, nm, td in zip(
-            cash, marketable_current, non_marketable, total_debt
-        )
+        (c or 0) + (mc or 0) - (td or 0)
+        for c, mc, td in zip(cash, marketable_current, total_debt)
     ]
 
     # ---------- Flujo de efectivo ----------
@@ -517,8 +525,10 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict] = []
     warnings: list[str] = list(segment_warnings)
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str, independent: bool = True) -> None:
+        checks.append(
+            {"name": name, "ok": bool(ok), "detail": detail, "independent": independent}
+        )
 
     check(
         "serie completa",
@@ -573,6 +583,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "proveedores + compensación + gastos + revenue share + diferido",
+        independent=False,
     )
     check(
         "activos no corrientes reconcilian",
@@ -592,6 +603,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "no negociables + impuesto diferido + PP&E + arrendamientos + goodwill + intangibles",
+        independent=False,
     )
     check(
         "pasivos no corrientes reconcilian",
@@ -609,6 +621,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "deuda + impuestos + diferido + arrendamientos + otros",
+        independent=False,
     )
     check(
         "segmentos suman ingresos",
@@ -638,7 +651,7 @@ def main(argv: list[str] | None = None) -> int:
         market_cap_source,
     )
 
-    ok = all(item["ok"] for item in checks)
+    ok = all(item["ok"] for item in checks if item.get("independent", True))
 
     output = {
         "company": companyfacts.get("entityName", "Alphabet Inc."),
@@ -685,7 +698,9 @@ def main(argv: list[str] | None = None) -> int:
             "accrued_revenue_share": accrued_revenue_share,
             "deferred_revenue_current": deferred_revenue_current,
             "current_liabilities": current_liabilities,
+            "debt_current": debt_current,
             "debt_noncurrent": debt_noncurrent,
+            "commercial_paper": commercial_paper,
             "income_taxes_noncurrent": income_taxes_noncurrent,
             "deferred_income_taxes": deferred_income_taxes,
             "operating_lease_liabilities": operating_lease_liabilities,
@@ -725,6 +740,19 @@ def main(argv: list[str] | None = None) -> int:
             "fuera de Google Services."
         ),
         "segments": {label: values for label, values in segments.items()},
+        "data_quality": {
+            "derived_fields": [
+                "other_noncurrent_assets",
+                "deferred_income_taxes",
+                "accrued_revenue_share",
+            ],
+            "notes": [
+                "Otros activos no corrientes, impuestos diferidos y revenue share se derivan como residuales.",
+                "Las comprobaciones marcadas como no independientes no validan el filing.",
+                "La caja neta excluye inversiones no negociables y suma deuda corriente y commercial paper.",
+            ],
+        },
+        "filings": annual_filings(gaap, ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
 
@@ -741,7 +769,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     log("")
     for item in checks:
-        log(f"{'✅' if item['ok'] else '❌'} {item['name']}: {item['detail']}")
+        icon = "✅" if item["ok"] else "❌"
+        if not item.get("independent", True):
+            icon = "ℹ️"
+        log(f"{icon} {item['name']}: {item['detail']}")
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")

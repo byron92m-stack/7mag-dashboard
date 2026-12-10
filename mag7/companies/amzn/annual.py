@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -329,6 +330,12 @@ def main(argv: list[str] | None = None) -> int:
     debt_noncurrent = build_series(
         gaap, ["LongTermDebtNoncurrent", "LongTermDebt"], ends, False
     )
+    debt_current = build_series(
+        gaap, ["LongTermDebtCurrent", "DebtCurrent"], ends, False
+    )
+    short_term_borrowings = build_series(
+        gaap, ["ShortTermBorrowings"], ends, False
+    )
     other_noncurrent_liabilities = build_series(
         gaap, ["OtherLiabilitiesNoncurrent"], ends, False
     )
@@ -348,7 +355,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     treasury = build_series(gaap, ["TreasuryStockCommonValue"], ends, False)
 
-    total_debt = [dn if dn is not None else 0.0 for dn in debt_noncurrent]
+    total_debt = [
+        (dc or 0) + (dn or 0) + (stb or 0)
+        for dc, dn, stb in zip(debt_current, debt_noncurrent, short_term_borrowings)
+    ]
     net_cash = [
         (c or 0) + (mc or 0) - (td or 0)
         for c, mc, td in zip(cash, marketable_current, total_debt)
@@ -480,8 +490,10 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict] = []
     warnings: list[str] = list(segment_warnings)
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str, independent: bool = True) -> None:
+        checks.append(
+            {"name": name, "ok": bool(ok), "detail": detail, "independent": independent}
+        )
 
     check(
         "serie completa",
@@ -495,7 +507,8 @@ def main(argv: list[str] | None = None) -> int:
             a is not None and l is not None and e is not None and abs(a - (l + e)) < tol
             for a, l, e in zip(total_assets, total_liabilities, equity)
         ),
-        "tolerancia USD 1M",
+        "informativo: pasivos derivados como activos − patrimonio",
+        independent=False,
     )
     check(
         "ganancia bruta = ingresos - costo",
@@ -550,6 +563,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "PP&E + arrendamientos + goodwill + otros",
+        independent=False,
     )
     check(
         "pasivos no corrientes reconcilian",
@@ -565,6 +579,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "arrendamientos + deuda + otros",
+        independent=False,
     )
     check(
         "segmentos suman ingresos",
@@ -594,7 +609,7 @@ def main(argv: list[str] | None = None) -> int:
         market_cap_source,
     )
 
-    ok = all(item["ok"] for item in checks)
+    ok = all(item["ok"] for item in checks if item.get("independent", True))
 
     output = {
         "company": companyfacts.get("entityName", "Amazon.com, Inc."),
@@ -637,7 +652,9 @@ def main(argv: list[str] | None = None) -> int:
             "deferred_revenue_current": deferred_revenue_current,
             "current_liabilities": current_liabilities,
             "operating_lease_liabilities": operating_lease_liabilities,
+            "debt_current": debt_current,
             "debt_noncurrent": debt_noncurrent,
+            "short_term_borrowings": short_term_borrowings,
             "other_noncurrent_liabilities": other_noncurrent_liabilities,
             "total_liabilities": total_liabilities,
             "equity": equity,
@@ -674,6 +691,14 @@ def main(argv: list[str] | None = None) -> int:
             "services, advertising, subscriptions, AWS y otros) suma el total."
         ),
         "segments": {label: values for label, values in segments.items()},
+        "data_quality": {
+            "derived_fields": ["total_liabilities", "other_noncurrent_assets"],
+            "notes": [
+                "Los pasivos totales y otros activos no corrientes se derivan como residuales.",
+                "Las comprobaciones marcadas como no independientes no validan el filing.",
+            ],
+        },
+        "filings": annual_filings(gaap, ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
 
@@ -690,7 +715,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     log("")
     for item in checks:
-        log(f"{'✅' if item['ok'] else '❌'} {item['name']}: {item['detail']}")
+        icon = "✅" if item["ok"] else "❌"
+        if not item.get("independent", True):
+            icon = "ℹ️"
+        log(f"{icon} {item['name']}: {item['detail']}")
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")

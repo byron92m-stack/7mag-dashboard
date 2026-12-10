@@ -198,6 +198,11 @@
       26229000000,
       28651000000
     ],
+    "debt_current": [
+      null,
+      null,
+      2747000000
+    ],
     "debt_noncurrent": [
       58748000000,
       83664000000,
@@ -241,12 +246,12 @@
     "total_debt": [
       58748000000,
       83664000000,
-      80922000000
+      83669000000
     ],
     "net_cash": [
       22432000000,
       6596000000,
-      1527000000
+      -1220000000
     ]
   },
   "cashflow": {
@@ -362,6 +367,7 @@
       "accrued_liabilities": 27047000000,
       "current_liabilities": 36958000000,
       "operating_lease_liabilities": 20113000000,
+      "debt_current": null,
       "debt_noncurrent": 28834000000,
       "long_term_income_taxes": 11738000000,
       "other_noncurrent_liabilities": 12135000000,

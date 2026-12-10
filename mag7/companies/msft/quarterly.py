@@ -271,11 +271,10 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         (dc or 0) + (cp or 0) + (dn or 0)
         for dc, cp, dn in zip(debt_current, commercial_paper, debt_noncurrent)
     ]
+    # Caja neta comparable: efectivo + inversiones a corto plazo - deuda total.
     net_cash = [
-        (c or 0) + (sti or 0) + (lti or 0) - (td or 0)
-        for c, sti, lti, td in zip(
-            cash, short_term_investments, long_term_investments, total_debt
-        )
+        (c or 0) + (sti or 0) - (td or 0)
+        for c, sti, td in zip(cash, short_term_investments, total_debt)
     ]
 
     return {

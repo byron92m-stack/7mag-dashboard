@@ -176,9 +176,7 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     fcf_margin = pct(fcf, revenue)
     roe = pct(net, equity)
     roa = pct(net, assets)
-    invested = (
-        (equity or 0.0) + (total_debt or 0.0) - (cash or 0.0) - (securities or 0.0)
-    )
+    invested = (equity or 0.0) + (total_debt or 0.0)
     roic = pct((operating or 0.0) * (1 - TAX_RATE), invested) if invested and invested > 0 else None
     ebitda = (operating or 0.0) + (da or 0.0) if operating is not None else None
     ev = (market_cap - net_cash) if market_cap is not None and net_cash is not None else None
@@ -201,6 +199,10 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "annual_latest": fy["fiscal_years"][-1],
         "quarter_latest": q.get("latest_10q", {}).get("label"),
         "period_end": period_end,
+        "filings": {
+            "annual": fy.get("filings", {}),
+            "latest_10q": q.get("latest_10q", {}),
+        },
         "ttm_basis": _ttm_basis(fy, q, company),
         "revenue": revenue,
         "gross_profit": gross,
@@ -228,6 +230,7 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "roe": roe,
         "roa": roa,
         "roic": roic,
+        "invested_capital": invested,
         "ebitda": ebitda,
         "ev": ev,
         "pe": pe,
@@ -286,9 +289,11 @@ def build_comparison() -> dict:
         "combined": combined,
         "methodology": [
             "TTM = último año fiscal + YTD actual − YTD del año anterior, salvo AAPL, cuyo 10-K FY2026 ya es un periodo de doce meses.",
+            "Cada JSON anual guarda accession y fecha de presentación del 10-K original; el JSON trimestral guarda el 10-Q más reciente.",
             "El balance usa el último trimestre disponible (o el 10-K en AAPL).",
             "Capitalización = precio de cierre/last sale × acciones diluidas del último reporte.",
-            "ROIC = EBIT TTM × (1 − 21%) / (patrimonio + deuda total − caja y valores negociables).",
+            "ROIC = EBIT TTM × (1 − 21%) / (patrimonio + deuda total), sobre capital bruto; no descuenta la caja para evitar distorsiones en empresas con mucha liquidez.",
+            "Caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda financiera total (corriente + no corriente + commercial paper). Excluye inversiones estratégicas no negociables.",
             "Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM.",
             "Los múltiplos son referencias y no incorporan ajustes por partidas extraordinarias; GOOGL/AMZN/META incluyen ganancias de inversiones en algunos periodos.",
         ],

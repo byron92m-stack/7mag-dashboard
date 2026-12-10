@@ -253,12 +253,26 @@
       89122000000,
       102745000000
     ],
+    "debt_current": [
+      0,
+      0,
+      1000000000,
+      999000000,
+      1996000000
+    ],
     "debt_noncurrent": [
       15440000000,
       15312000000,
       11870000000,
       10883000000,
       46547000000
+    ],
+    "commercial_paper": [
+      0,
+      0,
+      0,
+      2300000000,
+      0
     ],
     "income_taxes_noncurrent": [
       9176000000,
@@ -326,16 +340,16 @@
     "total_debt": [
       15440000000,
       15312000000,
-      11870000000,
-      10883000000,
-      46547000000
+      12870000000,
+      14182000000,
+      48543000000
     ],
     "net_cash": [
-      153758000000,
-      128942000000,
-      130054000000,
-      122756000000,
-      148983000000
+      124209000000,
+      98450000000,
+      98046000000,
+      81475000000,
+      78300000000
     ]
   },
   "cashflow": {
@@ -473,58 +487,117 @@
       -127000000.0
     ]
   },
+  "data_quality": {
+    "derived_fields": [
+      "other_noncurrent_assets",
+      "deferred_income_taxes",
+      "accrued_revenue_share"
+    ],
+    "notes": [
+      "Otros activos no corrientes, impuestos diferidos y revenue share se derivan como residuales.",
+      "Las comprobaciones marcadas como no independientes no validan el filing.",
+      "La caja neta excluye inversiones no negociables y suma deuda corriente y commercial paper."
+    ]
+  },
+  "filings": {
+    "2021-12-31": {
+      "form": "10-K",
+      "filed": "2022-02-02",
+      "accn": "0001652044-22-000019",
+      "fy": 2021,
+      "fp": "FY"
+    },
+    "2022-12-31": {
+      "form": "10-K",
+      "filed": "2023-02-03",
+      "accn": "0001652044-23-000016",
+      "fy": 2022,
+      "fp": "FY"
+    },
+    "2023-12-31": {
+      "form": "10-K",
+      "filed": "2024-01-31",
+      "accn": "0001652044-24-000022",
+      "fy": 2023,
+      "fp": "FY"
+    },
+    "2024-12-31": {
+      "form": "10-K",
+      "filed": "2025-02-05",
+      "accn": "0001652044-25-000014",
+      "fy": 2024,
+      "fp": "FY"
+    },
+    "2025-12-31": {
+      "form": "10-K",
+      "filed": "2026-02-05",
+      "accn": "0001652044-26-000018",
+      "fy": 2025,
+      "fp": "FY"
+    }
+  },
   "validation": {
     "ok": true,
     "checks": [
       {
         "name": "serie completa",
         "ok": true,
-        "detail": "5/5 años completos"
+        "detail": "5/5 años completos",
+        "independent": true
       },
       {
         "name": "activos = pasivos + patrimonio",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "tolerancia USD 1M",
+        "independent": true
       },
       {
         "name": "ganancia bruta = ingresos - costo",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "tolerancia USD 1M",
+        "independent": true
       },
       {
         "name": "activo corriente reconcilia",
         "ok": true,
-        "detail": "efectivo + valores + cobrar + inventario + otros"
+        "detail": "efectivo + valores + cobrar + inventario + otros",
+        "independent": true
       },
       {
         "name": "pasivo corriente reconcilia",
         "ok": true,
-        "detail": "proveedores + compensación + gastos + revenue share + diferido"
+        "detail": "proveedores + compensación + gastos + revenue share + diferido",
+        "independent": false
       },
       {
         "name": "activos no corrientes reconcilian",
         "ok": true,
-        "detail": "no negociables + impuesto diferido + PP&E + arrendamientos + goodwill + intangibles"
+        "detail": "no negociables + impuesto diferido + PP&E + arrendamientos + goodwill + intangibles",
+        "independent": false
       },
       {
         "name": "pasivos no corrientes reconcilian",
         "ok": true,
-        "detail": "deuda + impuestos + diferido + arrendamientos + otros"
+        "detail": "deuda + impuestos + diferido + arrendamientos + otros",
+        "independent": false
       },
       {
         "name": "segmentos suman ingresos",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "tolerancia USD 1M",
+        "independent": true
       },
       {
         "name": "CFO + CFI + CFF + FX = cambio en efectivo",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)"
+        "detail": "tolerancia USD 5M (incluye efecto cambiario)",
+        "independent": true
       },
       {
         "name": "capitalización de mercado",
         "ok": true,
-        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)"
+        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
+        "independent": true
       }
     ],
     "warnings": []

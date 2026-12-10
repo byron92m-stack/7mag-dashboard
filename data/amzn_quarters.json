@@ -193,10 +193,20 @@
       94338000000,
       98824000000
     ],
+    "debt_current": [
+      2832000000,
+      3330000000,
+      6827000000
+    ],
     "debt_noncurrent": [
       119074000000,
       128894000000,
       173125000000
+    ],
+    "short_term_borrowings": [
+      152000000,
+      325000000,
+      380000000
     ],
     "other_noncurrent_liabilities": [
       48072000000,
@@ -234,14 +244,14 @@
       7837000000
     ],
     "total_debt": [
-      119074000000,
-      128894000000,
-      173125000000
+      122058000000,
+      132549000000,
+      180332000000
     ],
     "net_cash": [
-      24015000000,
-      -5906000000,
-      -58899000000
+      21031000000,
+      -9561000000,
+      -66106000000
     ]
   },
   "cashflow": {
@@ -356,7 +366,9 @@
       "deferred_revenue_current": 21113000000,
       "current_liabilities": 195196000000,
       "operating_lease_liabilities": 84677000000,
+      "debt_current": 3997000000,
       "debt_noncurrent": 50742000000,
+      "short_term_borrowings": 220000000,
       "other_noncurrent_liabilities": 27675000000,
       "total_liabilities": 358290000000,
       "equity": 369631000000,
@@ -364,8 +376,8 @@
       "additional_paid_in_capital": 135679000000,
       "accumulated_other_comprehensive_income": 12333000000,
       "treasury_stock": 7837000000,
-      "total_debt": 50742000000,
-      "net_cash": 43455000000
+      "total_debt": 54959000000,
+      "net_cash": 39238000000
     },
     "ytd_income": {
       "revenue": 503538000000,
@@ -536,52 +548,62 @@
       {
         "name": "Balance A=L+E 2026-03-31",
         "ok": true,
-        "detail": "activos 916.6 B vs pasivos+patrimonio 916.6 B"
+        "detail": "activos 916.6 B vs pasivos+patrimonio 916.6 B",
+        "independent": false
       },
       {
         "name": "Balance A=L+E 2026-06-30",
         "ok": true,
-        "detail": "activos 1,095.7 B vs pasivos+patrimonio 1,095.7 B"
+        "detail": "activos 1,095.7 B vs pasivos+patrimonio 1,095.7 B",
+        "independent": false
       },
       {
         "name": "Balance A=L+E 2026-09-30",
         "ok": true,
-        "detail": "activos 1,243.4 B vs pasivos+patrimonio 1,243.4 B"
+        "detail": "activos 1,243.4 B vs pasivos+patrimonio 1,243.4 B",
+        "independent": false
       },
       {
         "name": "Ingresos Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 584.1 B vs 9M 584.1 B"
+        "detail": "suma trimestral 584.1 B vs 9M 584.1 B",
+        "independent": true
       },
       {
         "name": "Ganancia neta Q1–Q3 = 9M",
         "ok": true,
-        "detail": "suma trimestral 113.6 B vs 9M 113.6 B"
+        "detail": "suma trimestral 113.6 B vs 9M 113.6 B",
+        "independent": true
       },
       {
         "name": "Segmentos suman ingresos (q3_fy_current)",
         "ok": true,
-        "detail": "segmentos 201.9 B vs total 201.9 B"
+        "detail": "segmentos 201.9 B vs total 201.9 B",
+        "independent": true
       },
       {
         "name": "Segmentos suman ingresos (q3_fy_prior)",
         "ok": true,
-        "detail": "segmentos 180.2 B vs total 180.2 B"
+        "detail": "segmentos 180.2 B vs total 180.2 B",
+        "independent": true
       },
       {
         "name": "Segmentos suman ingresos (ytd_current)",
         "ok": true,
-        "detail": "segmentos 584.1 B vs total 584.1 B"
+        "detail": "segmentos 584.1 B vs total 584.1 B",
+        "independent": true
       },
       {
         "name": "Segmentos suman ingresos (ytd_prior)",
         "ok": true,
-        "detail": "segmentos 503.5 B vs total 503.5 B"
+        "detail": "segmentos 503.5 B vs total 503.5 B",
+        "independent": true
       },
       {
         "name": "Mercado = ingresos Q3",
         "ok": true,
-        "detail": "mercado 201.9 B vs total 201.9 B"
+        "detail": "mercado 201.9 B vs total 201.9 B",
+        "independent": true
       }
     ],
     "warnings": [

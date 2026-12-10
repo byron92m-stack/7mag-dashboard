@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -321,11 +322,11 @@ def main(argv: list[str] | None = None) -> int:
         (dc or 0) + (cp or 0) + (dn or 0)
         for dc, cp, dn in zip(debt_current, commercial_paper, debt_noncurrent)
     ]
+    # Caja neta comparable: efectivo + inversiones a corto plazo - deuda total.
+    # Las inversiones a largo plazo son estratégicas y no se tratan como caja.
     net_cash = [
-        (c or 0) + (sti or 0) + (lti or 0) - (td or 0)
-        for c, sti, lti, td in zip(
-            cash, short_term_investments, long_term_investments, total_debt
-        )
+        (c or 0) + (sti or 0) - (td or 0)
+        for c, sti, td in zip(cash, short_term_investments, total_debt)
     ]
 
     # ---------- Flujo de efectivo ----------
@@ -648,6 +649,7 @@ def main(argv: list[str] | None = None) -> int:
             "usan la estructura anterior y no son directamente comparables."
         ),
         "segments": {label: values for label, values in segments.items()},
+        "filings": annual_filings(gaap, ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
 

@@ -533,8 +533,9 @@ def build_html(report: dict) -> str:
 </div>
 <div class="note">
   <b>Rentabilidad:</b> los mejores márgenes operativos son {_join(top_op, 'operating_margin', fmt_pct)}.
-  En ROIC lideran {_join(top_roic, 'roic', fmt_pct)}; Apple aparece muy arriba porque su capital
-  invertido es bajo tras la caja neta y las recompras, así que su ROIC debe leerse con cautela.
+  En ROIC sobre capital bruto lideran {_join(top_roic, 'roic', fmt_pct)}. El ROIC usa
+  patrimonio + deuda total, sin descontar la caja, para que las empresas con mucha liquidez no
+  aparezcan artificialmente por encima del resto.
 </div>
 <div class="note">
   <b>Generación de caja:</b> {_join(top_fcf, 'fcf', _fmt_money)} lideran el FCF TTM.
@@ -589,17 +590,17 @@ def build_html(report: dict) -> str:
   <div class="kpi"><div class="label">Caja neta</div><div class="value">{combined.get('net_cash_positive')} / 7</div><div class="delta">{combined.get('net_cash_negative')} con deuda neta</div></div>
 </div>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="showTab('resumen', this)">📈 Resumen</button>
-  <button class="tab-btn" onclick="showTab('tabla', this)">📋 Tabla comparativa</button>
-  <button class="tab-btn" onclick="showTab('margenes', this)">📊 Crecimiento y márgenes</button>
-  <button class="tab-btn" onclick="showTab('caja', this)">💵 Caja y balance</button>
-  <button class="tab-btn" onclick="showTab('valoracion', this)">💰 Valoración</button>
-  <button class="tab-btn" onclick="showTab('tesis', this)">🧭 Fortalezas y riesgos</button>
-  <button class="tab-btn" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
+<div class="tabs" role="tablist" aria-label="Secciones de la comparativa">
+  <button id="tabbtn-resumen" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-resumen" onclick="showTab('resumen', this)">📈 Resumen</button>
+  <button id="tabbtn-tabla" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-tabla" onclick="showTab('tabla', this)">📋 Tabla comparativa</button>
+  <button id="tabbtn-margenes" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-margenes" onclick="showTab('margenes', this)">📊 Crecimiento y márgenes</button>
+  <button id="tabbtn-caja" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-caja" onclick="showTab('caja', this)">💵 Caja y balance</button>
+  <button id="tabbtn-valoracion" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-valoracion" onclick="showTab('valoracion', this)">💰 Valoración</button>
+  <button id="tabbtn-tesis" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-tesis" onclick="showTab('tesis', this)">🧭 Fortalezas y riesgos</button>
+  <button id="tabbtn-conclusiones" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-conclusiones" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
 </div>
 
-<div id="tab-resumen" class="tab-content active">
+<div id="tab-resumen" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-resumen">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart1"></div></div>
     <div class="card"><div class="plot" data-fig="chart2"></div></div>
@@ -610,7 +611,7 @@ def build_html(report: dict) -> str:
   </div>
 </div>
 
-<div id="tab-tabla" class="tab-content">
+<div id="tab-tabla" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-tabla" aria-hidden="true">
   <h2>Comparativa TTM</h2>
   {table_master}
   <h2>Base temporal de cada empresa</h2>
@@ -618,7 +619,7 @@ def build_html(report: dict) -> str:
   <div class="note">Las fechas de cierre no son idénticas. La tabla superior normaliza a TTM, pero no elimina partidas extraordinarias ni diferencias de calendario fiscal.</div>
 </div>
 
-<div id="tab-margenes" class="tab-content">
+<div id="tab-margenes" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-margenes" aria-hidden="true">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart3"></div></div>
     <div class="card"><div class="plot" data-fig="chart10"></div></div>
@@ -627,16 +628,16 @@ def build_html(report: dict) -> str:
   <div class="note">Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM. Un valor superior a 40 indica un equilibrio saludable entre crecimiento y caja.</div>
 </div>
 
-<div id="tab-caja" class="tab-content">
+<div id="tab-caja" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-caja" aria-hidden="true">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart5"></div></div>
     <div class="card"><div class="plot" data-fig="chart6"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart4"></div></div>
-  <div class="note">Caja neta = efectivo + valores negociables − deuda total. Un FCF negativo no implica necesariamente un balance frágil si la compañía tiene caja neta y acceso a financiamiento. El ROIC puede distorsionarse cuando la caja neta reduce mucho el capital invertido (caso Apple); se muestra como referencia, no como ranking puro.</div>
+  <div class="note">Caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda financiera total (corriente + no corriente + commercial paper). Se excluyen inversiones estratégicas no negociables y de largo plazo. Un FCF negativo no implica necesariamente un balance frágil si la compañía tiene caja neta y acceso a financiamiento. El ROIC se calcula sobre capital bruto (patrimonio + deuda) y se muestra como referencia.</div>
 </div>
 
-<div id="tab-valoracion" class="tab-content">
+<div id="tab-valoracion" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valoracion" aria-hidden="true">
   <div class="grid2">
     <div class="card"><div class="plot" data-fig="chart7"></div></div>
     <div class="card"><div class="plot" data-fig="chart8"></div></div>
@@ -650,12 +651,12 @@ def build_html(report: dict) -> str:
   <div class="note">Market cap = precio × acciones diluidas del último reporte. P/E y EV/EBITDA usan ganancias TTM; no ajustan por crecimiento, recompras ni partidas extraordinarias.</div>
 </div>
 
-<div id="tab-tesis" class="tab-content">
+<div id="tab-tesis" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-tesis" aria-hidden="true">
   <h2>Fortalezas, debilidades, riesgos y oportunidades</h2>
   {''.join(cards)}
 </div>
 
-<div id="tab-conclusiones" class="tab-content">
+<div id="tab-conclusiones" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-conclusiones" aria-hidden="true">
   {conclusions}
   <h2>Matriz de conclusiones</h2>
   {table_matrix}
@@ -689,11 +690,19 @@ function mountVisible(root) {{
   (root || document).querySelectorAll('.tab-content.active .plot').forEach(mountPlot);
 }}
 function showTab(id, btn) {{
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(el => {{
+    el.classList.remove('active');
+    el.setAttribute('aria-hidden', 'true');
+  }});
+  document.querySelectorAll('.tab-btn').forEach(el => {{
+    el.classList.remove('active');
+    el.setAttribute('aria-selected', 'false');
+  }});
   var pane = document.getElementById('tab-' + id);
   pane.classList.add('active');
+  pane.setAttribute('aria-hidden', 'false');
   btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
   mountVisible(pane);
   setTimeout(function () {{
     pane.querySelectorAll('.plot').forEach(function (el) {{
@@ -701,6 +710,15 @@ function showTab(id, btn) {{
     }});
   }}, 30);
 }}
+document.querySelectorAll('.tab-btn').forEach(function (el, idx, all) {{
+  el.addEventListener('keydown', function (event) {{
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    var next = event.key === 'ArrowRight' ? (idx + 1) % all.length : (idx - 1 + all.length) % all.length;
+    all[next].focus();
+    all[next].click();
+  }});
+}});
 mountVisible(document);
 window.addEventListener('resize', function () {{
   document.querySelectorAll('.plot').forEach(function (el) {{

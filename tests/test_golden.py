@@ -45,6 +45,7 @@ def test_registry_has_the_seven_mag7_companies() -> None:
     assert all(company.implemented for company in companies.values())
 
 
+@pytest.mark.raw
 def test_nvda_annual_golden(tmp_path: Path) -> None:
     raw = paths.raw_dir("NVDA")
     if not (raw / "companyfacts.json").exists():
@@ -58,6 +59,7 @@ def test_nvda_annual_golden(tmp_path: Path) -> None:
     assert _without_timestamp(actual) == _without_timestamp(expected)
 
 
+@pytest.mark.raw
 def test_nvda_quarters_golden(tmp_path: Path) -> None:
     raw = paths.raw_dir("NVDA")
     if not (raw / "companyfacts.json").exists():

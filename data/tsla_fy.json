@@ -431,58 +431,116 @@
       12771000000.0
     ]
   },
+  "data_quality": {
+    "derived_fields": [
+      "equity",
+      "other_noncurrent_assets",
+      "total_liabilities"
+    ],
+    "notes": [
+      "El patrimonio total incluye NCI rescatable y se deriva como activos − pasivos.",
+      "Las comprobaciones marcadas como no independientes no validan el filing."
+    ]
+  },
+  "filings": {
+    "2021-12-31": {
+      "form": "10-K",
+      "filed": "2022-02-07",
+      "accn": "0000950170-22-000796",
+      "fy": 2021,
+      "fp": "FY"
+    },
+    "2022-12-31": {
+      "form": "10-K",
+      "filed": "2023-01-31",
+      "accn": "0000950170-23-001409",
+      "fy": 2022,
+      "fp": "FY"
+    },
+    "2023-12-31": {
+      "form": "10-K",
+      "filed": "2024-01-29",
+      "accn": "0001628280-24-002390",
+      "fy": 2023,
+      "fp": "FY"
+    },
+    "2024-12-31": {
+      "form": "10-K",
+      "filed": "2025-01-30",
+      "accn": "0001628280-25-003063",
+      "fy": 2024,
+      "fp": "FY"
+    },
+    "2025-12-31": {
+      "form": "10-K",
+      "filed": "2026-01-29",
+      "accn": "0001628280-26-003952",
+      "fy": 2025,
+      "fp": "FY"
+    }
+  },
   "validation": {
     "ok": true,
     "checks": [
       {
         "name": "serie completa",
         "ok": true,
-        "detail": "5/5 años completos"
+        "detail": "5/5 años completos",
+        "independent": true
       },
       {
         "name": "activos = pasivos + patrimonio",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "informativo: patrimonio derivado como activos − pasivos",
+        "independent": false
       },
       {
         "name": "ganancia bruta = ingresos - costo",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "tolerancia USD 1M",
+        "independent": true
       },
       {
         "name": "activo corriente reconcilia",
         "ok": true,
-        "detail": "efectivo + inversiones + cobrar + inventario + prepagos"
+        "detail": "efectivo + inversiones + cobrar + inventario + prepagos",
+        "independent": true
       },
       {
         "name": "pasivo corriente reconcilia",
         "ok": true,
-        "detail": "proveedores + gastos + diferido + deuda corriente"
+        "detail": "proveedores + gastos + diferido + deuda corriente",
+        "independent": true
       },
       {
         "name": "activos no corrientes reconcilian",
         "ok": true,
-        "detail": "PP&E + arrendamientos + digitales + impuesto diferido + otros"
+        "detail": "PP&E + arrendamientos + digitales + impuesto diferido + otros",
+        "independent": false
       },
       {
         "name": "pasivos no corrientes reconcilian",
         "ok": true,
-        "detail": "deuda + ingresos diferidos + otros"
+        "detail": "deuda + ingresos diferidos + otros",
+        "independent": false
       },
       {
         "name": "segmentos suman ingresos",
         "ok": true,
-        "detail": "tolerancia USD 1M"
+        "detail": "tolerancia USD 1M",
+        "independent": true
       },
       {
         "name": "CFO + CFI + CFF + FX = cambio en efectivo",
         "ok": true,
-        "detail": "tolerancia USD 5M (incluye efecto cambiario)"
+        "detail": "tolerancia USD 5M (incluye efecto cambiario)",
+        "independent": true
       },
       {
         "name": "capitalización de mercado",
         "ok": true,
-        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)"
+        "detail": "EntityPublicFloat (SEC, fiscal Q2 end)",
+        "independent": true
       }
     ],
     "warnings": []

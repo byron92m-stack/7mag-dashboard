@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -513,8 +514,10 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict] = []
     warnings: list[str] = list(segment_warnings)
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str, independent: bool = True) -> None:
+        checks.append(
+            {"name": name, "ok": bool(ok), "detail": detail, "independent": independent}
+        )
 
     check(
         "serie completa",
@@ -528,7 +531,8 @@ def main(argv: list[str] | None = None) -> int:
             a is not None and l is not None and e is not None and abs(a - (l + e)) < tol
             for a, l, e in zip(total_assets, total_liabilities, equity)
         ),
-        "tolerancia USD 1M",
+        "informativo: patrimonio derivado como activos − pasivos",
+        independent=False,
     )
     check(
         "ganancia bruta = ingresos - costo",
@@ -585,6 +589,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "PP&E + arrendamientos + digitales + impuesto diferido + otros",
+        independent=False,
     )
     check(
         "pasivos no corrientes reconcilian",
@@ -600,6 +605,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         ),
         "deuda + ingresos diferidos + otros",
+        independent=False,
     )
     check(
         "segmentos suman ingresos",
@@ -629,7 +635,7 @@ def main(argv: list[str] | None = None) -> int:
         market_cap_source,
     )
 
-    ok = all(item["ok"] for item in checks)
+    ok = all(item["ok"] for item in checks if item.get("independent", True))
 
     output = {
         "company": companyfacts.get("entityName", "Tesla, Inc."),
@@ -711,6 +717,18 @@ def main(argv: list[str] | None = None) -> int:
             "y otros países suma el ingreso consolidado."
         ),
         "segments": {label: values for label, values in segments.items()},
+        "data_quality": {
+            "derived_fields": [
+                "equity",
+                "other_noncurrent_assets",
+                "total_liabilities",
+            ],
+            "notes": [
+                "El patrimonio total incluye NCI rescatable y se deriva como activos − pasivos.",
+                "Las comprobaciones marcadas como no independientes no validan el filing.",
+            ],
+        },
+        "filings": annual_filings(gaap, ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
 
@@ -727,7 +745,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     log("")
     for item in checks:
-        log(f"{'✅' if item['ok'] else '❌'} {item['name']}: {item['detail']}")
+        icon = "✅" if item["ok"] else "❌"
+        if not item.get("independent", True):
+            icon = "ℹ️"
+        log(f"{icon} {item['name']}: {item['detail']}")
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")

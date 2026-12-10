@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test test-full
 
 list:
 	$(PYTHON) -m mag7 list
@@ -67,4 +67,7 @@ price:
 	$(PYTHON) -m mag7 price TSLA
 
 test:
+	$(PYTHON) -m pytest -q -m "not raw"
+
+test-full:
 	$(PYTHON) -m pytest -q

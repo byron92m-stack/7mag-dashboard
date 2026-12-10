@@ -1,0 +1,37 @@
+# Changelog
+
+## 0.9.1 — 2026-12-10
+
+Audit remediation.
+
+- Fixed `mag7 fetch` for all seven tenants; removed the dead NVDA-only guard.
+- SEC client no longer impersonates a browser. Network downloads require
+  `SEC_USER_AGENT`; offline builds keep working with the local caches.
+- Validations now distinguish independent checks from informational identities.
+  Residual fields are declared in `data_quality.derived_fields`.
+- Annual JSON files include `filings` (original 10-K accession and filing date).
+- Net cash uses one definition across tenants: cash + short-term investments +
+  marketable securities − total financial debt (current + non-current +
+  commercial paper). Strategic non-marketable/long-term investments are excluded.
+- Company dashboards show P/E TTM next to P/E FY; the comparison uses TTM only.
+- Comparison ROIC uses gross capital (equity + total debt) to avoid cash distortions.
+- Added CI (`pytest -m "not raw"` + dashboard drift check), the `raw` pytest marker,
+  and CLI/data-quality tests.
+- Fixed negative formatting (`-$46.9B`), stale landing-page tab count, and added
+  ARIA roles/keyboard navigation to tabs.
+
+## 0.9.0 — 2026-12-10
+
+- Added the Mag7 TTM comparison dashboard with cross-company conclusions and
+  strengths/weaknesses/risks/opportunities.
+- Added `mag7 compare`, `config/narratives.yaml`, and `data/mag7_comparison.json`.
+
+## 0.8.0 — 2026-12-10
+
+- Added Tesla (TSLA) with Automotive, Energy, US/China/Other segments.
+- Completed the seven-company landing page.
+
+## 0.7.0 and earlier
+
+- NVDA custom dashboard, then Apple, Microsoft, Alphabet, Amazon and Meta tenants.
+- Shared SEC client, fiscal-calendar helpers, generic renderer and golden tests.

@@ -3710,21 +3710,21 @@ code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
   <div class="kpi green"><div class="label">Margen neto</div><div class="value">4.0%</div><div class="delta">ROE 4.6%</div></div>
   <div class="kpi"><div class="label">EPS diluido</div><div class="value">1.08</div><div class="delta">-47.1% vs año anterior</div></div>
   <div class="kpi green"><div class="label">FCF FY2025</div><div class="value">$6.2B</div><div class="delta">Margen FCF 6.6%</div></div>
-  <div class="kpi green"><div class="label">Caja neta</div><div class="value">$35.7B</div><div class="delta">Deuda total $8.4B</div></div>
-  <div class="kpi orange"><div class="label">Capitalización</div><div class="value">$1.23T</div><div class="delta">P/E 321.6x</div></div>
+  <div class="kpi green"><div class="label">Caja neta FY2025</div><div class="value">$35.7B</div><div class="delta">Últ. trimestre $35.9B · deuda $8.4B</div></div>
+  <div class="kpi orange"><div class="label">Capitalización</div><div class="value">$1.23T</div><div class="delta">P/E TTM 380.8x</div></div>
 </div>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="showTab('resumen', this)">📈 Resumen</button>
-  <button class="tab-btn" onclick="showTab('estados', this)">📋 Estados Financieros</button>
-  <button class="tab-btn" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
-  <button class="tab-btn" onclick="showTab('ratios', this)">📊 Ratios</button>
-  <button class="tab-btn" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
-  <button class="tab-btn" onclick="showTab('trimestre', this)">🗓️ Trimestre</button>
-  <button class="tab-btn" onclick="showTab('valoracion', this)">💰 Valoración</button>
+<div class="tabs" role="tablist" aria-label="Secciones del dashboard">
+  <button id="tabbtn-resumen" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-resumen" onclick="showTab('resumen', this)">📈 Resumen</button>
+  <button id="tabbtn-estados" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-estados" onclick="showTab('estados', this)">📋 Estados Financieros</button>
+  <button id="tabbtn-flujo" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-flujo" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
+  <button id="tabbtn-ratios" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-ratios" onclick="showTab('ratios', this)">📊 Ratios</button>
+  <button id="tabbtn-segmentos" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-segmentos" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
+  <button id="tabbtn-trimestre" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-trimestre" onclick="showTab('trimestre', this)">🗓️ Trimestre</button>
+  <button id="tabbtn-valoracion" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-valoracion" onclick="showTab('valoracion', this)">💰 Valoración</button>
 </div>
 
-<div id="tab-resumen" class="tab-content active">
+<div id="tab-resumen" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-resumen">
   <div class="grid2">
     <div class="card"><div id="chart1"></div></div>
     <div class="card"><div id="chart2"></div></div>
@@ -3736,24 +3736,24 @@ code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
   <div class="card" style="margin-top:14px"><div id="chart5"></div></div>
 </div>
 
-<div id="tab-estados" class="tab-content">
+<div id="tab-estados" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-estados" aria-hidden="true">
   <h2>Estado de resultados (USD millones)</h2>
   <div class="table-wrap"><table id="table-income" class="data-table"><thead><tr><th>Concepto</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th></tr></thead><tbody><tr><td>Ingresos</td><td>53,823</td><td>81,462</td><td>96,773</td><td>97,690</td><td>94,827</td></tr><tr><td>Costo de ventas</td><td>(40,217)</td><td>(60,609)</td><td>(79,113)</td><td>(80,240)</td><td>(77,733)</td></tr><tr><td>Ganancia bruta</td><td>13,606</td><td>20,853</td><td>17,660</td><td>17,450</td><td>17,094</td></tr><tr><td>Investigación y desarrollo</td><td>(2,593)</td><td>(3,075)</td><td>(3,969)</td><td>(4,540)</td><td>(6,411)</td></tr><tr><td>Ventas, general y administración</td><td>(4,517)</td><td>(3,946)</td><td>(4,800)</td><td>(5,150)</td><td>(5,834)</td></tr><tr><td>Gastos operativos</td><td>(7,083)</td><td>(7,197)</td><td>(8,769)</td><td>(10,374)</td><td>(12,739)</td></tr><tr><td>Ganancia operativa</td><td>6,523</td><td>13,656</td><td>8,891</td><td>7,076</td><td>4,355</td></tr><tr><td>Otros ingresos/(gastos)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Ganancia antes de impuestos</td><td>6,343</td><td>13,719</td><td>9,973</td><td>8,990</td><td>5,278</td></tr><tr><td>Impuesto a la renta</td><td>(699)</td><td>(1,132)</td><td>(5,001)</td><td>(1,837)</td><td>(1,423)</td></tr><tr><td>Ganancia neta</td><td>5,519</td><td>12,556</td><td>14,997</td><td>7,091</td><td>3,794</td></tr><tr><td>EPS diluido (USD)</td><td>1.63</td><td>3.62</td><td>4.30</td><td>2.04</td><td>1.08</td></tr></tbody></table></div>
   <h2>Balance general (USD millones)</h2>
   <div class="table-wrap"><table id="table-balance" class="data-table"><thead><tr><th>Concepto</th><th>FY2025</th><th>FY2024</th></tr></thead><tbody><tr><td>Efectivo y equivalentes</td><td>16,513</td><td>16,139</td></tr><tr><td>Inversiones a corto plazo</td><td>27,546</td><td>20,424</td></tr><tr><td>Cuentas por cobrar</td><td>4,576</td><td>4,418</td></tr><tr><td>Inventarios</td><td>12,392</td><td>12,017</td></tr><tr><td>Prepagos y otros corrientes</td><td>7,615</td><td>5,362</td></tr><tr><td>Total activo corriente</td><td>68,642</td><td>58,360</td></tr><tr><td>PP&amp;E neto</td><td>40,643</td><td>35,836</td></tr><tr><td>Activos por arrendamiento operativo</td><td>6,027</td><td>5,160</td></tr><tr><td>Activos digitales</td><td>1,008</td><td>1,076</td></tr><tr><td>Impuesto a la renta diferido</td><td>6,925</td><td>6,524</td></tr><tr><td>Otros activos no corrientes</td><td>14,561</td><td>15,114</td></tr><tr><td>TOTAL ACTIVOS</td><td>137,806</td><td>122,070</td></tr><tr><td>Cuentas por pagar</td><td>13,371</td><td>12,474</td></tr><tr><td>Gastos acumulados y otros</td><td>13,279</td><td>10,723</td></tr><tr><td>Ingresos diferidos corrientes</td><td>3,424</td><td>3,168</td></tr><tr><td>Deuda y leases corrientes</td><td>1,640</td><td>2,456</td></tr><tr><td>Total pasivo corriente</td><td>31,714</td><td>28,821</td></tr><tr><td>Deuda y leases no corrientes</td><td>6,736</td><td>5,757</td></tr><tr><td>Ingresos diferidos no corrientes</td><td>3,631</td><td>3,317</td></tr><tr><td>Otros pasivos no corrientes</td><td>12,860</td><td>10,495</td></tr><tr><td>TOTAL PASIVOS</td><td>54,941</td><td>48,390</td></tr><tr><td>Patrimonio total (incl. NCI)</td><td>82,865</td><td>73,680</td></tr><tr><td>Ganancias retenidas</td><td>39,003</td><td>35,209</td></tr><tr><td>Deuda total</td><td>8,376</td><td>8,213</td></tr><tr><td>Caja neta</td><td>35,683</td><td>28,350</td></tr></tbody></table></div>
 </div>
 
-<div id="tab-flujo" class="tab-content">
+<div id="tab-flujo" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-flujo" aria-hidden="true">
   <h2>Flujo de efectivo (USD millones)</h2>
   <div class="table-wrap"><table id="table-cashflow" class="data-table"><thead><tr><th>Concepto</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th></tr></thead><tbody><tr><td>Flujo de caja operativo (CFO)</td><td>11,497</td><td>14,724</td><td>13,256</td><td>14,923</td><td>14,747</td></tr><tr><td>Capex</td><td>(6,482)</td><td>(7,158)</td><td>(8,899)</td><td>(11,342)</td><td>(8,527)</td></tr><tr><td>Free cash flow (FCF)</td><td>5,015</td><td>7,566</td><td>4,357</td><td>3,581</td><td>6,220</td></tr><tr><td>Flujo de inversión (CFI)</td><td>(7,868)</td><td>(11,973)</td><td>(15,584)</td><td>(18,787)</td><td>(15,478)</td></tr><tr><td>Flujo de financiación (CFF)</td><td>(5,203)</td><td>(3,527)</td><td>2,589</td><td>3,853</td><td>1,139</td></tr><tr><td>Dividendos</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Recompras de acciones</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Depreciación y amortización</td><td>1,910</td><td>2,420</td><td>3,330</td><td>4,120</td><td>5,030</td></tr><tr><td>Compensación en acciones</td><td>2,121</td><td>1,560</td><td>1,812</td><td>1,999</td><td>2,825</td></tr></tbody></table></div>
 </div>
 
-<div id="tab-ratios" class="tab-content">
+<div id="tab-ratios" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-ratios" aria-hidden="true">
   <h2>Ratios y métricas</h2>
   <div class="table-wrap"><table id="table-ratios" class="data-table"><thead><tr><th>Métrica</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th></tr></thead><tbody><tr><td>Crecimiento de ingresos</td><td>—</td><td>51.4%</td><td>18.8%</td><td>0.9%</td><td>-2.9%</td></tr><tr><td>Crecimiento de EPS</td><td>—</td><td>122.1%</td><td>18.8%</td><td>-52.6%</td><td>-47.1%</td></tr><tr><td>Margen bruto</td><td>25.3%</td><td>25.6%</td><td>18.2%</td><td>17.9%</td><td>18.0%</td></tr><tr><td>Margen operativo</td><td>12.1%</td><td>16.8%</td><td>9.2%</td><td>7.2%</td><td>4.6%</td></tr><tr><td>Margen neto</td><td>10.3%</td><td>15.4%</td><td>15.5%</td><td>7.3%</td><td>4.0%</td></tr><tr><td>ROE</td><td>17.5%</td><td>27.4%</td><td>23.6%</td><td>9.6%</td><td>4.6%</td></tr><tr><td>ROA</td><td>8.9%</td><td>15.2%</td><td>14.1%</td><td>5.8%</td><td>2.8%</td></tr><tr><td>Razón corriente</td><td>1.38x</td><td>1.53x</td><td>1.73x</td><td>2.02x</td><td>2.16x</td></tr><tr><td>Deuda / Patrimonio</td><td>0.22x</td><td>0.07x</td><td>0.08x</td><td>0.11x</td><td>0.10x</td></tr><tr><td>FCF / Ingresos</td><td>9.3%</td><td>9.3%</td><td>4.5%</td><td>3.7%</td><td>6.6%</td></tr><tr><td>Caja neta</td><td>$10.9B</td><td>$19.1B</td><td>$23.9B</td><td>$28.4B</td><td>$35.7B</td></tr></tbody></table></div>
 </div>
 
-<div id="tab-segmentos" class="tab-content">
+<div id="tab-segmentos" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-segmentos" aria-hidden="true">
   <h2>Ingresos por segmento (USD millones)</h2>
   <div class="table-wrap"><table id="table-segments" class="data-table"><thead><tr><th>Segmento</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>Mix FY2025</th></tr></thead><tbody><tr><td>Automotive</td><td>51,034</td><td>77,553</td><td>90,738</td><td>87,604</td><td>82,056</td><td>86.5%</td></tr><tr><td>Energy Generation &amp; Storage</td><td>2,789</td><td>3,909</td><td>6,035</td><td>10,086</td><td>12,771</td><td>13.5%</td></tr></tbody></table></div>
   <div class="note">Tesla reporta Automotive y Energy Generation &amp; Storage; Services and Other se incluye dentro de Automotive. La geografía US, China y otros países suma el ingreso consolidado.</div>
@@ -3761,7 +3761,7 @@ code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
 
 
 <!-- TAB: QUARTERLY -->
-<div id="tab-trimestre" class="tab-content">
+<div id="tab-trimestre" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-trimestre" aria-hidden="true">
   <h2>Q3 FY2026 — trimestre cerrado el 2026-09-30</h2>
   <div class="note">Fuente: 10-Q presentado el 2026-10-22 (accession <code>0001628280-26-066775</code>). Q1–Q3 FY2026 son los últimos 10-Q; Q4 FY2026 se reportará en el 10-K.</div>
   <div class="kpi-grid">
@@ -3793,17 +3793,17 @@ code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
 </div>
 
 
-<div id="tab-valoracion" class="tab-content">
+<div id="tab-valoracion" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valoracion" aria-hidden="true">
   
   <h2>Valoración de mercado</h2>
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Precio actual</div><div class="value">$347.35</div><div class="delta">2026-12-10 · Nasdaq last sale</div></div>
     <div class="kpi green"><div class="label">Capitalización</div><div class="value">$1.23T</div><div class="delta">3.53B acciones diluidas</div></div>
-    <div class="kpi green"><div class="label">P/E FY2025</div><div class="value">321.6x</div><div class="delta">EPS 1.08</div></div>
+    <div class="kpi green"><div class="label">P/E TTM</div><div class="value">380.8x</div><div class="delta">FY FY2025: 321.6x · EPS TTM 0.91</div></div>
     <div class="kpi green"><div class="label">FCF yield</div><div class="value">0.5%</div><div class="delta">Dividendo —</div></div>
   </div>
-  <div class="table-wrap"><table id="table-valuation" class="data-table"><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody><tr><td>Precio</td><td>$347.35</td></tr><tr><td>Fecha / fuente</td><td>2026-12-10 · Nasdaq last sale</td></tr><tr><td>Acciones diluidas</td><td>3.53B</td></tr><tr><td>Capitalización</td><td>$1.23T</td></tr><tr><td>Caja neta</td><td>$35.7B</td></tr><tr><td>Enterprise value</td><td>$1.19T</td></tr><tr><td>P/E</td><td>321.6x</td></tr><tr><td>EV/EBITDA</td><td>126.8x</td></tr><tr><td>FCF yield</td><td>0.5%</td></tr><tr><td>Dividend yield</td><td>—</td></tr></tbody></table></div>
-  <div class="note">Múltiplos de referencia, no una recomendación de inversión. La capitalización usa precio × acciones diluidas; la caja neta descuenta la deuda total.</div>
+  <div class="table-wrap"><table id="table-valuation" class="data-table"><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody><tr><td>Precio</td><td>$347.35</td></tr><tr><td>Fecha / fuente</td><td>2026-12-10 · Nasdaq last sale</td></tr><tr><td>Acciones diluidas</td><td>3.53B</td></tr><tr><td>Capitalización</td><td>$1.23T</td></tr><tr><td>Caja neta FY2025</td><td>$35.7B</td></tr><tr><td>Caja neta último trimestre</td><td>$35.9B</td></tr><tr><td>Enterprise value</td><td>$1.19T</td></tr><tr><td>P/E TTM</td><td>380.8x</td></tr><tr><td>P/E FY</td><td>321.6x</td></tr><tr><td>EPS TTM</td><td>0.91</td></tr><tr><td>EPS FY</td><td>1.08</td></tr><tr><td>EV/EBITDA</td><td>126.8x</td></tr><tr><td>FCF yield</td><td>0.5%</td></tr><tr><td>Dividend yield</td><td>—</td></tr></tbody></table></div>
+  <div class="note">Múltiplos de referencia, no una recomendación de inversión. La capitalización usa precio × acciones diluidas. La caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda total (corriente + no corriente + commercial paper); excluye inversiones estratégicas no negociables.</div>
 
 </div>
 
@@ -3820,16 +3820,34 @@ var chart6 = {"data":[{"marker":{"color":"#e82127"},"name":"Ingresos","x":["Q3 F
 var chart7 = {"data":[{"line":{"color":"#e82127","width":3},"mode":"lines+markers","name":"Margen bruto","x":["Q3 FY2025","Q1 FY2026","Q2 FY2026","Q3 FY2026"],"y":[17.98896600818651,21.083664626792334,16.826037682391274,19.589246238322755],"type":"scatter"},{"line":{"color":"#175cd3","width":3},"mode":"lines+markers","name":"Margen operativo","x":["Q3 FY2025","Q1 FY2026","Q2 FY2026","Q3 FY2026"],"y":[5.7803879693895714,4.203332291061777,1.4095480946309675,2.560079868786993],"type":"scatter"},{"line":{"color":"#067647","width":3},"mode":"lines+markers","name":"Margen neto","x":["Q3 FY2025","Q1 FY2026","Q2 FY2026","Q3 FY2026"],"y":[4.886990567716676,2.130700853173717,3.945318033715824,2.8061042572915924],"type":"scatter"}],"layout":{"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"title":{"font":{"size":14},"text":"M\u00e1rgenes Trimestrales (%)"},"margin":{"l":55,"r":25,"t":72,"b":45},"legend":{"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"right","x":1},"height":360,"hovermode":"x unified","yaxis":{"title":{"text":"%"},"ticksuffix":"%"}}};
 
 function showTab(id, btn) {
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-hidden', 'true');
+  });
+  document.querySelectorAll('.tab-btn').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-selected', 'false');
+  });
+  var pane = document.getElementById('tab-' + id);
+  pane.classList.add('active');
+  pane.setAttribute('aria-hidden', 'false');
   btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
   setTimeout(() => {
-    document.querySelectorAll('#tab-' + id + ' [id^="chart"]').forEach(el => {
+    pane.querySelectorAll('[id^="chart"]').forEach(el => {
       if (el.data) Plotly.Plots.resize(el);
     });
   }, 50);
 }
+document.querySelectorAll('.tab-btn').forEach(function (el, idx, all) {
+  el.addEventListener('keydown', function (event) {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    var next = event.key === 'ArrowRight' ? (idx + 1) % all.length : (idx - 1 + all.length) % all.length;
+    all[next].focus();
+    all[next].click();
+  });
+});
 Plotly.newPlot('chart1', chart1.data, chart1.layout, {responsive: true});
 Plotly.newPlot('chart2', chart2.data, chart2.layout, {responsive: true});
 Plotly.newPlot('chart3', chart3.data, chart3.layout, {responsive: true});

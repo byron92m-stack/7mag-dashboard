@@ -10,6 +10,52 @@
       "annual_latest": "FY2025",
       "quarter_latest": "Q3 FY2026",
       "period_end": "2026-09-30",
+      "filings": {
+        "annual": {
+          "2021-12-31": {
+            "form": "10-K",
+            "filed": "2022-02-04",
+            "accn": "0001018724-22-000005",
+            "fy": 2021,
+            "fp": "FY"
+          },
+          "2022-12-31": {
+            "form": "10-K",
+            "filed": "2023-02-03",
+            "accn": "0001018724-23-000004",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-12-31": {
+            "form": "10-K",
+            "filed": "2024-02-02",
+            "accn": "0001018724-24-000008",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-12-31": {
+            "form": "10-K",
+            "filed": "2025-02-07",
+            "accn": "0001018724-25-000004",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-12-31": {
+            "form": "10-K",
+            "filed": "2026-02-06",
+            "accn": "0001018724-26-000004",
+            "fy": 2025,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q3 FY2026",
+          "end": "2026-09-30",
+          "filed": "2026-10-30",
+          "accn": "0001018724-26-000040",
+          "document": "amzn-20260930.htm"
+        }
+      },
       "ttm_basis": "FY2025 + 9M FY2026 − Q3 FY2025",
       "revenue": 797455000000,
       "gross_profit": 409682000000,
@@ -24,8 +70,8 @@
       "buybacks": 0.0,
       "cash": 55783000000,
       "securities": 58443000000,
-      "total_debt": 173125000000,
-      "net_cash": -58899000000,
+      "total_debt": 180332000000,
+      "net_cash": -66106000000,
       "equity": 613601000000,
       "assets": 1243390000000,
       "growth_q": 12.085874928539315,
@@ -36,15 +82,16 @@
       "fcf_margin": -5.880206406631095,
       "roe": 21.965251034467023,
       "roa": 10.839640016406758,
-      "roic": 12.260095167286247,
+      "roic": 10.384898977621537,
+      "invested_capital": 793933000000,
       "ebitda": 183719000000,
-      "ev": 2762292630000.0,
+      "ev": 2769499630000.0,
       "pe": 20.057973645746,
-      "ev_ebitda": 15.035421649366695,
+      "ev_ebitda": 15.074650036196584,
       "fcf_yield": -1.7345605715583492,
       "dividend_yield": 0.0,
-      "net_cash_to_market_cap": -2.178706028836799,
-      "net_debt_ebitda": 0.320592861925005,
+      "net_cash_to_market_cap": -2.4452968767260135,
+      "net_debt_ebitda": 0.35982124875489196,
       "eps_ttm": 12.448415997044426,
       "rule40": 6.20566852190822,
       "fcf_conversion": -34.791770231267485,
@@ -83,6 +130,52 @@
       "annual_latest": "FY2026",
       "quarter_latest": "Q3 FY2026",
       "period_end": "2026-09-26",
+      "filings": {
+        "annual": {
+          "2022-09-24": {
+            "form": "10-K",
+            "filed": "2022-10-28",
+            "accn": "0000320193-22-000108",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-09-30": {
+            "form": "10-K",
+            "filed": "2023-11-03",
+            "accn": "0000320193-23-000106",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-09-28": {
+            "form": "10-K",
+            "filed": "2024-11-01",
+            "accn": "0000320193-24-000123",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-09-27": {
+            "form": "10-K",
+            "filed": "2025-10-31",
+            "accn": "0000320193-25-000079",
+            "fy": 2025,
+            "fp": "FY"
+          },
+          "2026-09-26": {
+            "form": "10-K",
+            "filed": "2026-11-03",
+            "accn": "0000320193-26-000026",
+            "fy": 2026,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q3 FY2026",
+          "end": "2026-06-27",
+          "filed": "2026-07-31",
+          "accn": "0000320193-26-000020",
+          "document": "aapl-20260627.htm"
+        }
+      },
       "ttm_basis": "FY2026 (10-K)",
       "revenue": 478834000000,
       "gross_profit": 233602000000,
@@ -109,7 +202,8 @@
       "fcf_margin": 28.414022396070454,
       "roe": 117.91548089532799,
       "roa": 32.67226633180735,
-      "roic": 225.93093777705406,
+      "roic": 64.96731077396932,
+      "invested_capital": 192204000000,
       "ebitda": 171486000000,
       "ev": 5101024019340.0,
       "pe": 39.02287133981464,
@@ -156,6 +250,52 @@
       "annual_latest": "FY2025",
       "quarter_latest": "Q3 FY2026",
       "period_end": "2026-09-30",
+      "filings": {
+        "annual": {
+          "2021-12-31": {
+            "form": "10-K",
+            "filed": "2022-02-02",
+            "accn": "0001652044-22-000019",
+            "fy": 2021,
+            "fp": "FY"
+          },
+          "2022-12-31": {
+            "form": "10-K",
+            "filed": "2023-02-03",
+            "accn": "0001652044-23-000016",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-12-31": {
+            "form": "10-K",
+            "filed": "2024-01-31",
+            "accn": "0001652044-24-000022",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-12-31": {
+            "form": "10-K",
+            "filed": "2025-02-05",
+            "accn": "0001652044-25-000014",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-12-31": {
+            "form": "10-K",
+            "filed": "2026-02-05",
+            "accn": "0001652044-26-000018",
+            "fy": 2025,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q3 FY2026",
+          "end": "2026-09-30",
+          "filed": "2026-10-29",
+          "accn": "0001652044-26-000084",
+          "document": "goog-20260930.htm"
+        }
+      },
       "ttm_basis": "FY2025 + 9M FY2026 − Q3 FY2025",
       "revenue": 471098000000,
       "gross_profit": 286698000000,
@@ -169,9 +309,9 @@
       "dividends": 10436000000,
       "buybacks": 5899000000,
       "cash": 56334000000,
-      "securities": 343994000000,
-      "total_debt": 125102000000,
-      "net_cash": 275226000000,
+      "securities": 208764000000,
+      "total_debt": 126118000000,
+      "net_cash": 138980000000,
       "equity": 677549000000,
       "assets": 1003312000000,
       "growth_q": 24.652648857796102,
@@ -182,15 +322,16 @@
       "fcf_margin": 4.191696844393311,
       "roe": 34.78626638073409,
       "roa": 23.49159583459582,
-      "roic": 30.82375106568603,
+      "roic": 15.430649759166421,
+      "invested_capital": 803667000000,
       "ebitda": 178112000000,
-      "ev": 3056470600000.0,
+      "ev": 3192716600000.0,
       "pe": 14.135686950028427,
-      "ev_ebitda": 17.160385600071866,
+      "ev_ebitda": 17.925331252245776,
       "fcf_yield": 0.5927010280587974,
       "dividend_yield": 0.31323380406247076,
-      "net_cash_to_market_cap": 8.260836235808506,
-      "net_debt_ebitda": -1.545241196550485,
+      "net_cash_to_market_cap": 4.171448264526848,
+      "net_debt_ebitda": -0.780295544376572,
       "eps_ttm": 19.271790678659034,
       "rule40": 28.844345702189415,
       "fcf_conversion": 8.378236187599175,
@@ -229,6 +370,52 @@
       "annual_latest": "FY2026",
       "quarter_latest": "Q3 FY2027",
       "period_end": "2026-10-25",
+      "filings": {
+        "annual": {
+          "2022-01-30": {
+            "form": "10-K",
+            "filed": "2022-03-18",
+            "accn": "0001045810-22-000036",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-01-29": {
+            "form": "10-K",
+            "filed": "2023-02-24",
+            "accn": "0001045810-23-000017",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-01-28": {
+            "form": "10-K",
+            "filed": "2024-02-21",
+            "accn": "0001045810-24-000029",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-01-26": {
+            "form": "10-K",
+            "filed": "2025-02-26",
+            "accn": "0001045810-25-000023",
+            "fy": 2025,
+            "fp": "FY"
+          },
+          "2026-01-25": {
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "accn": "0001045810-26-000021",
+            "fy": 2026,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q3 FY2027",
+          "end": "2026-10-25",
+          "filed": "2026-12-09",
+          "accn": "0001045810-26-000101",
+          "document": "nvda-20261025.htm"
+        }
+      },
       "ttm_basis": "FY2026 + 9M FY2027 − Q3 FY2026",
       "revenue": 361808000000,
       "gross_profit": 271069000000,
@@ -255,7 +442,8 @@
       "fcf_margin": 41.105503471454476,
       "roe": 84.84658711646779,
       "roa": 60.79105183401937,
-      "roic": 93.82785411264443,
+      "roic": 63.16312028277438,
+      "invested_capital": 299037000000.0,
       "ebitda": 243280000000,
       "ev": 3192795740000.0,
       "pe": 14.400242821216581,
@@ -302,6 +490,52 @@
       "annual_latest": "FY2026",
       "quarter_latest": "Q1 FY2027",
       "period_end": "2026-09-30",
+      "filings": {
+        "annual": {
+          "2022-06-30": {
+            "form": "10-K",
+            "filed": "2022-07-28",
+            "accn": "0001564590-22-026876",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-06-30": {
+            "form": "10-K",
+            "filed": "2023-07-27",
+            "accn": "0000950170-23-035122",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-06-30": {
+            "form": "10-K",
+            "filed": "2024-07-30",
+            "accn": "0000950170-24-087843",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-06-30": {
+            "form": "10-K",
+            "filed": "2025-07-30",
+            "accn": "0000950170-25-100235",
+            "fy": 2025,
+            "fp": "FY"
+          },
+          "2026-06-30": {
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "accn": "0001193125-26-323660",
+            "fy": 2026,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q1 FY2027",
+          "end": "2026-09-30",
+          "filed": "2026-10-28",
+          "accn": "0001193125-26-436133",
+          "document": "msft-20260930.htm"
+        }
+      },
       "ttm_basis": "FY2026 + Q1 FY2027 (3M) − Q1 FY2026",
       "revenue": 346445000000,
       "gross_profit": 234394000000,
@@ -315,9 +549,9 @@
       "dividends": 26962000000,
       "buybacks": 21000000000,
       "cash": 20281000000,
-      "securities": 82036000000,
+      "securities": 44228000000,
       "total_debt": 35481000000,
-      "net_cash": 66836000000,
+      "net_cash": 29028000000,
       "equity": 470509000000,
       "assets": 779403000000,
       "growth_q": 18.804475171552536,
@@ -328,15 +562,16 @@
       "fcf_margin": 17.306354544011317,
       "roe": 30.314191652019407,
       "roa": 18.30003220413573,
-      "roic": 31.936961352381754,
+      "roic": 25.478940295262753,
+      "invested_capital": 505990000000,
       "ebitda": 197491000000,
-      "ev": 3357668440000.0,
+      "ev": 3395476440000.0,
       "pe": 24.00953817893726,
-      "ev_ebitda": 17.001627618473755,
+      "ev_ebitda": 17.19306925378878,
       "fcf_yield": 1.7508226679361527,
       "dividend_yield": 0.7873255962255373,
-      "net_cash_to_market_cap": 1.9516984477905948,
-      "net_debt_ebitda": -0.33842554850600787,
+      "net_cash_to_market_cap": 0.8476554931842927,
+      "net_debt_ebitda": -0.14698391319098086,
       "eps_ttm": 19.13739433785053,
       "rule40": 36.11082971556385,
       "fcf_conversion": 42.03644369036184,
@@ -375,6 +610,52 @@
       "annual_latest": "FY2025",
       "quarter_latest": "Q3 FY2026",
       "period_end": "2026-09-30",
+      "filings": {
+        "annual": {
+          "2021-12-31": {
+            "form": "10-K",
+            "filed": "2022-02-03",
+            "accn": "0001326801-22-000018",
+            "fy": 2021,
+            "fp": "FY"
+          },
+          "2022-12-31": {
+            "form": "10-K",
+            "filed": "2023-02-02",
+            "accn": "0001326801-23-000013",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-12-31": {
+            "form": "10-K",
+            "filed": "2024-02-02",
+            "accn": "0001326801-24-000012",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-12-31": {
+            "form": "10-K",
+            "filed": "2025-01-30",
+            "accn": "0001326801-25-000017",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-12-31": {
+            "form": "10-K",
+            "filed": "2026-01-29",
+            "accn": "0001628280-26-003942",
+            "fy": 2025,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q3 FY2026",
+          "end": "2026-09-30",
+          "filed": "2026-10-22",
+          "accn": "0001628280-26-066773",
+          "document": "meta-20260930.htm"
+        }
+      },
       "ttm_basis": "FY2025 + 9M FY2026 − Q3 FY2025",
       "revenue": 241605000000,
       "gross_profit": 195782000000,
@@ -389,8 +670,8 @@
       "buybacks": 0.0,
       "cash": 11222000000,
       "securities": 71227000000,
-      "total_debt": 80922000000,
-      "net_cash": 1527000000,
+      "total_debt": 83669000000,
+      "net_cash": -1220000000,
       "equity": 272386000000,
       "assets": 478836000000,
       "growth_q": 26.070410990983962,
@@ -401,15 +682,16 @@
       "fcf_margin": 11.857784400157282,
       "roe": 27.625869170955923,
       "roa": 15.714983835801819,
-      "roic": 23.15234125504414,
+      "roic": 17.61250368622825,
+      "invested_capital": 356055000000,
       "ebitda": 104300000000,
-      "ev": 1657184340000.0,
+      "ev": 1659931340000.0,
       "pe": 22.042968544432483,
-      "ev_ebitda": 15.888632214765101,
+      "ev_ebitda": 15.914969702780441,
       "fcf_yield": 1.7271841886605779,
       "dividend_yield": 0.32543335719884814,
-      "net_cash_to_market_cap": 0.09205941764406096,
-      "net_debt_ebitda": -0.014640460210930009,
+      "net_cash_to_market_cap": -0.07355107369073632,
+      "net_debt_ebitda": 0.011697027804410355,
       "eps_ttm": 29.234265734265733,
       "rule40": 37.928195391141244,
       "fcf_conversion": 38.07226674108626,
@@ -448,6 +730,52 @@
       "annual_latest": "FY2025",
       "quarter_latest": "Q3 FY2026",
       "period_end": "2026-09-30",
+      "filings": {
+        "annual": {
+          "2021-12-31": {
+            "form": "10-K",
+            "filed": "2022-02-07",
+            "accn": "0000950170-22-000796",
+            "fy": 2021,
+            "fp": "FY"
+          },
+          "2022-12-31": {
+            "form": "10-K",
+            "filed": "2023-01-31",
+            "accn": "0000950170-23-001409",
+            "fy": 2022,
+            "fp": "FY"
+          },
+          "2023-12-31": {
+            "form": "10-K",
+            "filed": "2024-01-29",
+            "accn": "0001628280-24-002390",
+            "fy": 2023,
+            "fp": "FY"
+          },
+          "2024-12-31": {
+            "form": "10-K",
+            "filed": "2025-01-30",
+            "accn": "0001628280-25-003063",
+            "fy": 2024,
+            "fp": "FY"
+          },
+          "2025-12-31": {
+            "form": "10-K",
+            "filed": "2026-01-29",
+            "accn": "0001628280-26-003952",
+            "fy": 2025,
+            "fp": "FY"
+          }
+        },
+        "latest_10q": {
+          "label": "Q3 FY2026",
+          "end": "2026-09-30",
+          "filed": "2026-10-22",
+          "accn": "0001628280-26-066775",
+          "document": "tsla-20260930.htm"
+        }
+      },
       "ttm_basis": "FY2025 + 9M FY2026 − Q3 FY2025",
       "revenue": 103570000000,
       "gross_profit": 19974000000,
@@ -474,7 +802,8 @@
       "fcf_margin": 3.189147436516366,
       "roe": 3.5799708529408494,
       "roa": 2.0429540938438393,
-      "roic": 5.073918280366904,
+      "roic": 2.7543354926970585,
+      "invested_capital": 99412000000,
       "ebitda": 8496000000,
       "ev": 1189526800000.0,
       "pe": 380.81131137352395,
@@ -521,14 +850,16 @@
     "fcf": 349543000000,
     "median_growth": 18.804475171552536,
     "median_pe": 22.042968544432483,
-    "net_cash_positive": 6,
-    "net_cash_negative": 1
+    "net_cash_positive": 5,
+    "net_cash_negative": 2
   },
   "methodology": [
     "TTM = último año fiscal + YTD actual − YTD del año anterior, salvo AAPL, cuyo 10-K FY2026 ya es un periodo de doce meses.",
+    "Cada JSON anual guarda accession y fecha de presentación del 10-K original; el JSON trimestral guarda el 10-Q más reciente.",
     "El balance usa el último trimestre disponible (o el 10-K en AAPL).",
     "Capitalización = precio de cierre/last sale × acciones diluidas del último reporte.",
-    "ROIC = EBIT TTM × (1 − 21%) / (patrimonio + deuda total − caja y valores negociables).",
+    "ROIC = EBIT TTM × (1 − 21%) / (patrimonio + deuda total), sobre capital bruto; no descuenta la caja para evitar distorsiones en empresas con mucha liquidez.",
+    "Caja neta = efectivo + inversiones a corto plazo y valores negociables − deuda financiera total (corriente + no corriente + commercial paper). Excluye inversiones estratégicas no negociables.",
     "Rule of 40 = crecimiento de ingresos del último trimestre + margen FCF TTM.",
     "Los múltiplos son referencias y no incorporan ajustes por partidas extraordinarias; GOOGL/AMZN/META incluyen ganancias de inversiones en algunos periodos."
   ]

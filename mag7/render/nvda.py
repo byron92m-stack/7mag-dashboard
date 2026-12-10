@@ -289,6 +289,19 @@ def build_dashboard(
 
     # ---------- Valuation ----------
     pe_current = safe_div(current_price, eps[-1])
+    ttm_net = net[-1]
+    ttm_eps = eps[-1]
+    if Q:
+        q_end = (Q.get("latest_10q") or {}).get("end")
+        if q_end and D["fiscal_year_ends"][-1] < q_end:
+            qy = Q.get("ytd_income") or {}
+            qp = (Q.get("prior_year") or {}).get("ytd_income") or {}
+            if qy.get("net_income") is not None and qp.get("net_income") is not None:
+                ttm_net = (net[-1] or 0) + qy["net_income"] - qp["net_income"]
+            if qy.get("eps_diluted") is not None and qp.get("eps_diluted") is not None:
+                ttm_eps = (eps[-1] or 0) + qy["eps_diluted"] - qp["eps_diluted"]
+    ttm_eps = safe_div(ttm_net, shares_diluted[-1]) or ttm_eps
+    pe_ttm_current = safe_div(current_price, ttm_eps)
     ev_current = safe_add(safe_sub(current_market_cap, cash_sec[-1]), total_debt[-1])
     ev_ebitda_current = safe_div(ev_current, ebitda[-1])
     p_fcf_current = safe_div(current_market_cap, fcf[-1])
@@ -1194,7 +1207,9 @@ def build_dashboard(
         ["Fair value base", fmt_price(fair_base)],
         ["Fair value range", f"{fmt_price(fair_low)} – {fmt_price(fair_high)}"],
         ["Upside/downside vs base", fmt_signed(upside_base, 1, "%")],
+        ["P/E TTM", fmt_x(pe_ttm_current, 1)],
         ["P/E (FY2026)", fmt_x(pe_current, 1)],
+        ["Net income TTM", fmt_b(ttm_net)],
         ["EV/EBITDA (FY2026)", fmt_x(ev_ebitda_current, 1)],
         ["P/FCF (FY2026)", fmt_x(p_fcf_current, 1)],
         ["FCF yield", fmt_pct(fcf_yield_current)],
@@ -1632,7 +1647,8 @@ def build_dashboard(
         )
 
         q_tab_button = (
-            '<button class="tab-btn" onclick="showTab(\'q3fy27\', this)">'
+            '<button class="tab-btn" role="tab" aria-selected="false" '
+            'onclick="showTab(\'q3fy27\', this)">'
             "🆕 Q3 FY2027</button>"
         )
         q_overview_banner = f"""
@@ -1799,21 +1815,21 @@ li { margin: 4px 0; }
   <div class="kpi green"><div class="label">Deuda / EBITDA</div><div class="value">{fmt_x(debt_ebitda26)}</div><div class="delta">Caja neta {fmt_b(net_cash26)}</div></div>
   <div class="kpi green"><div class="label">EVA FY2026</div><div class="value">{fmt_b(eva26)}</div><div class="delta">Spread ROIC−WACC {fmt_signed(spread26, 1, " pp")}</div></div>
   <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(dc_share26)}</div><div class="delta">del total de ingresos</div></div>
-  <div class="kpi orange"><div class="label">P/E</div><div class="value">{fmt_x(pe_current, 1)}</div><div class="delta">Current market cap {fmt_b(current_market_cap)}</div></div>
+  <div class="kpi orange"><div class="label">P/E TTM</div><div class="value">{fmt_x(pe_ttm_current, 1)}</div><div class="delta">FY2026: {fmt_x(pe_current, 1)} · current market cap {fmt_b(current_market_cap)}</div></div>
 </div>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="showTab('resumen', this)">📈 Resumen</button>
+<div class="tabs" role="tablist" aria-label="Secciones del dashboard">
+  <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('resumen', this)">📈 Resumen</button>
   {q_tab_button}
-  <button class="tab-btn" onclick="showTab('estados', this)">📋 Estados Financieros</button>
-  <button class="tab-btn" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
-  <button class="tab-btn" onclick="showTab('ratios', this)">📊 Ratios</button>
-  <button class="tab-btn" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
-  <button class="tab-btn" onclick="showTab('wacc', this)">⚖️ WACC / EVA</button>
-  <button class="tab-btn" onclick="showTab('valoracion', this)">💰 Valuation</button>
-  <button class="tab-btn" onclick="showTab('riesgos', this)">⚠️ Riesgos</button>
-  <button class="tab-btn" onclick="showTab('proyeccion', this)">{PROJ_TAB}</button>
-  <button class="tab-btn" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('estados', this)">📋 Estados Financieros</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('flujo', this)">💵 Flujo de Efectivo</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('ratios', this)">📊 Ratios</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('segmentos', this)">🧩 Segmentos</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('wacc', this)">⚖️ WACC / EVA</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('valoracion', this)">💰 Valuation</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('riesgos', this)">⚠️ Riesgos</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('proyeccion', this)">{PROJ_TAB}</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('conclusiones', this)">📌 Conclusiones</button>
 </div>
 """
 
@@ -2013,9 +2029,13 @@ li { margin: 4px 0; }
         + """
 function showTab(id, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-selected', 'false');
+  });
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
   setTimeout(() => {
     document.querySelectorAll('#tab-' + id + ' [id^="chart"]').forEach(el => {
       if (el.data) Plotly.Plots.resize(el);

@@ -67,9 +67,11 @@ def fmt_eps(v) -> str:
 def fmt_b(v) -> str:
     if v is None:
         return "—"
-    if abs(v) >= 1e12:
-        return f"${v / 1e12:,.2f}T"
-    return f"${v / 1e9:,.1f}B"
+    sign = "-" if v < 0 else ""
+    value = abs(v)
+    if value >= 1e12:
+        return f"{sign}${value / 1e12:,.2f}T"
+    return f"{sign}${value / 1e9:,.1f}B"
 
 
 def fmt_price(v) -> str:

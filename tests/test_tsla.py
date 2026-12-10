@@ -23,6 +23,7 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+@pytest.mark.raw
 def test_tsla_annual_golden(tmp_path: Path) -> None:
     raw = paths.raw_dir("TSLA")
     if not (raw / "companyfacts.json").exists():
@@ -34,6 +35,7 @@ def test_tsla_annual_golden(tmp_path: Path) -> None:
     assert _without_timestamp(actual) == _without_timestamp(expected)
 
 
+@pytest.mark.raw
 def test_tsla_quarters_golden(tmp_path: Path) -> None:
     raw = paths.raw_dir("TSLA")
     if not (raw / "companyfacts.json").exists():

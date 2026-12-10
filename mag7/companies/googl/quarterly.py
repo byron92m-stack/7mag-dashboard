@@ -281,6 +281,10 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
     debt_noncurrent = series(
         facts, ["LongTermDebtNoncurrent", "LongTermDebt"], ends, False
     )
+    debt_current = series(
+        facts, ["LongTermDebtCurrent", "DebtCurrent"], ends, False
+    )
+    commercial_paper = series(facts, ["CommercialPaper"], ends, False)
     income_taxes_noncurrent = series(
         facts, ["AccruedIncomeTaxesNoncurrent"], ends, False
     )
@@ -317,12 +321,14 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         facts, ["AccumulatedOtherComprehensiveIncomeLossNetOfTax"], ends, False
     )
 
-    total_debt = [dn if dn is not None else 0.0 for dn in debt_noncurrent]
+    total_debt = [
+        (dc or 0) + (cp or 0) + (dn or 0)
+        for dc, cp, dn in zip(debt_current, commercial_paper, debt_noncurrent)
+    ]
+    # Caja neta comparable: excluye inversiones no negociables y suma deuda corriente.
     net_cash = [
-        (c or 0) + (mc or 0) + (nm or 0) - (td or 0)
-        for c, mc, nm, td in zip(
-            cash, marketable_current, non_marketable, total_debt
-        )
+        (c or 0) + (mc or 0) - (td or 0)
+        for c, mc, td in zip(cash, marketable_current, total_debt)
     ]
 
     return {
@@ -346,7 +352,9 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         "accrued_revenue_share": accrued_revenue_share,
         "deferred_revenue_current": deferred_rev,
         "current_liabilities": current_liabilities,
+        "debt_current": debt_current,
         "debt_noncurrent": debt_noncurrent,
+        "commercial_paper": commercial_paper,
         "income_taxes_noncurrent": income_taxes_noncurrent,
         "deferred_income_taxes": deferred_income_taxes,
         "operating_lease_liabilities": operating_lease_liabilities,

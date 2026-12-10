@@ -277,6 +277,9 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
     debt_noncurrent = series(
         facts, ["LongTermDebtNoncurrent", "LongTermDebt"], ends, False
     )
+    debt_current = series(
+        facts, ["LongTermDebtCurrent", "DebtCurrent"], ends, False
+    )
     other_ncl = series(facts, ["OtherLiabilitiesNoncurrent"], ends, False)
     total_liabilities = series(facts, ["Liabilities"], ends, False)
     long_term_income_taxes = [
@@ -299,7 +302,10 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         facts, ["AccumulatedOtherComprehensiveIncomeLossNetOfTax"], ends, False
     )
 
-    total_debt = [dn if dn is not None else 0.0 for dn in debt_noncurrent]
+    total_debt = [
+        (dc or 0) + (dn or 0)
+        for dc, dn in zip(debt_current, debt_noncurrent)
+    ]
     net_cash = [
         (c or 0) + (mc or 0) - (td or 0)
         for c, mc, td in zip(cash, marketable_current, total_debt)
@@ -323,6 +329,7 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         "accrued_liabilities": accrued_liabilities,
         "current_liabilities": current_liabilities,
         "operating_lease_liabilities": operating_lease_liabilities,
+        "debt_current": debt_current,
         "debt_noncurrent": debt_noncurrent,
         "long_term_income_taxes": long_term_income_taxes,
         "other_noncurrent_liabilities": other_ncl,

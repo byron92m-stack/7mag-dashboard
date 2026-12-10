@@ -1,9 +1,9 @@
 """Small SEC client with on-disk cache.
 
-The SEC rejects some generic User-Agents and some Python TLS fingerprints with
-HTTP 403. This client uses ``curl`` with browser headers (the combination that
-works from the development machine) and always allows a declared contact via
-``SEC_USER_AGENT``.
+The SEC requires a descriptive ``User-Agent`` with a contact. This client does
+not impersonate a browser: it uses ``SEC_USER_AGENT`` when provided and falls
+back to a project-level identifier with a warning. Set a real contact in
+``SEC_USER_AGENT`` if you plan to download filings regularly.
 """
 
 from __future__ import annotations
@@ -14,11 +14,11 @@ import subprocess
 import time
 from pathlib import Path
 
+from mag7 import __version__
 from mag7.config import Company
 
-DEFAULT_BROWSER_UA = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+DEFAULT_USER_AGENT = (
+    f"mag7-dashboard/{__version__} (offline placeholder; set SEC_USER_AGENT)"
 )
 
 
@@ -30,7 +30,7 @@ class SecClient:
         pause: float = 0.25,
     ) -> None:
         self.declared_ua = bool(ua or os.environ.get("SEC_USER_AGENT"))
-        self.ua = ua or os.environ.get("SEC_USER_AGENT") or DEFAULT_BROWSER_UA
+        self.ua = ua or os.environ.get("SEC_USER_AGENT") or DEFAULT_USER_AGENT
         self.offline = offline
         self.pause = pause
 
@@ -38,11 +38,18 @@ class SecClient:
         if self.declared_ua:
             return None
         return (
-            "SEC_USER_AGENT no está definido; se usa un User-Agent de navegador. "
-            "Define un contacto real para cumplir la política SEC."
+            "SEC_USER_AGENT no está definido; las descargas de red están bloqueadas. "
+            "Define SEC_USER_AGENT con un nombre y un correo de contacto."
         )
 
     def _curl(self, url: str, out: Path) -> None:
+        if not self.declared_ua:
+            raise SystemExit(
+                "SEC_USER_AGENT no está definido. La SEC exige un User-Agent con "
+                "contacto. Define uno antes de descargar:\n"
+                "  export SEC_USER_AGENT='Tu Nombre tu@correo.com'\n"
+                "Mientras tanto puedes usar las cachés locales con --offline."
+            )
         cmd = [
             "curl",
             "-sS",
@@ -59,14 +66,6 @@ class SecClient:
             "Accept: application/json, text/xml, text/html, */*",
             "-H",
             "Accept-Language: en-US,en;q=0.9",
-            "-H",
-            "Sec-Fetch-Dest: document",
-            "-H",
-            "Sec-Fetch-Mode: navigate",
-            "-H",
-            "Sec-Fetch-Site: none",
-            "-H",
-            "Upgrade-Insecure-Requests: 1",
             "-o",
             str(out),
             url,

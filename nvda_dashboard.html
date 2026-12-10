@@ -3682,21 +3682,21 @@ li { margin: 4px 0; }
   <div class="kpi green"><div class="label">Debt / EBITDA</div><div class="value">0.06x</div><div class="delta">Net cash $54.1B</div></div>
   <div class="kpi green"><div class="label">FY2026 EVA</div><div class="value">$88.7B</div><div class="delta">ROIC−WACC spread +86.0 pp</div></div>
   <div class="kpi orange"><div class="label">Data Center</div><div class="value">89.7%</div><div class="delta">of total revenue</div></div>
-  <div class="kpi orange"><div class="label">P/E</div><div class="value">27.1x</div><div class="delta">Current market cap $3.26T</div></div>
+  <div class="kpi orange"><div class="label">P/E TTM</div><div class="value">14.4x</div><div class="delta">FY2026: 27.1x · current market cap $3.26T</div></div>
 </div>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="showTab('resumen', this)">📈 Overview</button>
-  <button class="tab-btn" onclick="showTab('q3fy27', this)">🆕 Q3 FY2027</button>
-  <button class="tab-btn" onclick="showTab('estados', this)">📋 Financial Statements</button>
-  <button class="tab-btn" onclick="showTab('flujo', this)">💵 Cash Flow</button>
-  <button class="tab-btn" onclick="showTab('ratios', this)">📊 Ratios</button>
-  <button class="tab-btn" onclick="showTab('segmentos', this)">🧩 Segments</button>
-  <button class="tab-btn" onclick="showTab('wacc', this)">⚖️ WACC / EVA</button>
-  <button class="tab-btn" onclick="showTab('valoracion', this)">💰 Valuation</button>
-  <button class="tab-btn" onclick="showTab('riesgos', this)">⚠️ Risks</button>
-  <button class="tab-btn" onclick="showTab('proyeccion', this)">🔮 FY2027E Base</button>
-  <button class="tab-btn" onclick="showTab('conclusiones', this)">📌 Conclusions</button>
+<div class="tabs" role="tablist" aria-label="Secciones del dashboard">
+  <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('resumen', this)">📈 Overview</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('q3fy27', this)">🆕 Q3 FY2027</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('estados', this)">📋 Financial Statements</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('flujo', this)">💵 Cash Flow</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('ratios', this)">📊 Ratios</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('segmentos', this)">🧩 Segments</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('wacc', this)">⚖️ WACC / EVA</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('valoracion', this)">💰 Valuation</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('riesgos', this)">⚠️ Risks</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('proyeccion', this)">🔮 FY2027E Base</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('conclusiones', this)">📌 Conclusions</button>
 </div>
 
 <!-- TAB: OVERVIEW -->
@@ -3879,7 +3879,7 @@ li { margin: 4px 0; }
   </div>
   <div class="card"><div id="chart12"></div></div>
   <h3>Valuation summary</h3>
-  <div class="table-wrap"><table id="tabla-val" class="data-table"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>Current price</td><td>$132.91 (2026-12-09 · Nasdaq close)</td></tr><tr><td>Fair value base</td><td>$194.21</td></tr><tr><td>Fair value range</td><td>$165.25 – $220.50</td></tr><tr><td>Upside/downside vs base</td><td>+46.1%</td></tr><tr><td>P/E (FY2026)</td><td>27.1x</td></tr><tr><td>EV/EBITDA (FY2026)</td><td>24.0x</td></tr><tr><td>P/FCF (FY2026)</td><td>33.7x</td></tr><tr><td>FCF yield</td><td>3.0%</td></tr><tr><td>Verdict</td><td>Undervalued</td></tr></tbody></table></div>
+  <div class="table-wrap"><table id="tabla-val" class="data-table"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>Current price</td><td>$132.91 (2026-12-09 · Nasdaq close)</td></tr><tr><td>Fair value base</td><td>$194.21</td></tr><tr><td>Fair value range</td><td>$165.25 – $220.50</td></tr><tr><td>Upside/downside vs base</td><td>+46.1%</td></tr><tr><td>P/E TTM</td><td>14.4x</td></tr><tr><td>P/E (FY2026)</td><td>27.1x</td></tr><tr><td>Net income TTM</td><td>$226.3B</td></tr><tr><td>EV/EBITDA (FY2026)</td><td>24.0x</td></tr><tr><td>P/FCF (FY2026)</td><td>33.7x</td></tr><tr><td>FCF yield</td><td>3.0%</td></tr><tr><td>Verdict</td><td>Undervalued</td></tr></tbody></table></div>
   <h3>Relative valuation</h3>
   <div class="table-wrap"><table id="tabla-rel" class="data-table"><thead><tr><th>Method</th><th>Multiple</th><th>Implied price</th><th>vs current</th></tr></thead><tbody><tr><td>P/E</td><td>35x</td><td>$171.50</td><td>+29.0%</td></tr><tr><td>P/E</td><td>40x</td><td>$196.00</td><td>+47.5%</td></tr><tr><td>P/E</td><td>45x</td><td>$220.50</td><td>+65.9%</td></tr><tr><td>EV/EBITDA</td><td>30x</td><td>$165.25</td><td>+24.3%</td></tr><tr><td>EV/EBITDA</td><td>35x</td><td>$192.43</td><td>+44.8%</td></tr><tr><td>EV/EBITDA</td><td>40x</td><td>$219.60</td><td>+65.2%</td></tr><tr><td>P/FCF</td><td>40x</td><td>$157.75</td><td>+18.7%</td></tr><tr><td>P/FCF</td><td>45x</td><td>$177.47</td><td>+33.5%</td></tr><tr><td>P/FCF</td><td>50x</td><td>$197.19</td><td>+48.4%</td></tr></tbody></table></div>
   <h3>DCF scenarios</h3>
@@ -3973,9 +3973,13 @@ var chart16 = {"data": [{"marker": {"color": "#76b900"}, "name": "Q3 FY2027", "x
 
 function showTab(id, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-selected', 'false');
+  });
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
   setTimeout(() => {
     document.querySelectorAll('#tab-' + id + ' [id^="chart"]').forEach(el => {
       if (el.data) Plotly.Plots.resize(el);

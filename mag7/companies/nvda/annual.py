@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
 from mag7.sec.client import SecClient
@@ -773,6 +774,7 @@ def main(argv: list[str] | None = None) -> int:
             "tax_rate_statutory": 0.21,
         },
         "segments": {label: series(values) for label, values in segments.items()},
+        "filings": annual_filings(gaap, display_ends),
         "validation": {"ok": ok, "checks": checks, "warnings": warnings},
     }
 

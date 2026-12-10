@@ -103,6 +103,7 @@ the FY2027 presentation.
 | Upside/downside vs base | +46.1% |
 | Verdict | Undervalued |
 | P/E (FY2026) | 27.1x |
+| P/E TTM | 14.4x |
 | EV/EBITDA (FY2026) | 24.0x |
 | P/FCF (FY2026) | 33.7x |
 | DCF base (conservative) | $52.22 |
@@ -171,7 +172,7 @@ series. Q4 FY2026 is derived from the 10-K because Microsoft does not file a Q4 
 | Net margin | 40.3% |
 | Diluted EPS | $17.95 |
 | Free cash flow | $67.0B |
-| Net cash | $72.9B |
+| Net cash | $36.5B |
 | Total debt | $40.3B |
 
 FY2026 segments: Productivity & Business Processes **$140.0B**, Intelligent Cloud **$137.8B**,
@@ -191,8 +192,8 @@ The Q1 FY2027 10-Q reports the new segments **Agents & Infrastructure** ($76.8B)
 **Devices & Consumer** ($15.5B). The annual FY2022–FY2026 segment series uses the previous three
 segments and is labelled as not directly comparable.
 
-**Market snapshot:** price **$459.48** (2026-12-10), market cap **~$3.42T**, P/E **25.6x**,
-FCF yield **2.0%**. Multiples are reference values, not investment advice.
+**Market snapshot:** price **$459.48** (2026-12-10), market cap **~$3.42T**, P/E TTM **24.0x**
+(FY2026 **25.6x**), FCF yield **2.0%**. Multiples are reference values, not investment advice.
 
 ---
 
@@ -212,8 +213,8 @@ Alphabet's fiscal year ends in December, FY2026 is still open; the latest annual
 | Net margin | 32.8% |
 | Diluted EPS | $10.81 |
 | Free cash flow | $73.3B |
-| Net cash | $149.0B |
-| Total debt | $46.5B |
+| Net cash | $78.3B |
+| Total debt | $48.5B |
 
 FY2025 segments: Google Services **$342.7B**, Google Cloud **$58.7B**, Other Bets **$1.5B**.
 
@@ -234,7 +235,8 @@ Geography: US **$67.7B**, EMEA **$32.7B**, Asia Pacific **$19.9B**, Americas ex-
 > por eso la utilidad neta y el margen neto no son comparables con el resultado operativo. La
 > pestaña trimestral muestra ambas métricas; el margen operativo es la referencia más limpia.
 
-**Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.33T**, P/E **25.2x**.
+**Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.33T**, P/E TTM **14.1x**
+(FY2025 **25.2x**).
 Multiples are reference values, not investment advice.
 
 ---
@@ -255,8 +257,8 @@ fiscal year ends on December 31; the latest annual report is FY2025.
 | Net margin | 10.8% |
 | Diluted EPS | $7.17 |
 | Free cash flow | $7.7B |
-| Net cash | $57.4B |
-| Total debt | $65.6B |
+| Net cash | $54.2B |
+| Total debt | $68.9B |
 
 FY2025 segments: North America **$426.3B**, International **$161.9B**, AWS **$128.7B**.
 
@@ -279,7 +281,8 @@ advertising **$19.6B**, subscriptions **$14.0B**, physical stores **$5.7B**, oth
 > es la referencia más estable. Además, al cierre Q3 FY2026 Amazon pasa a **deuda neta** por el
 > fuerte capex de IA.
 
-**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E **34.8x**.
+**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E TTM **20.1x**
+(FY2025 **34.8x**).
 Multiples are reference values, not investment advice.
 
 ---
@@ -322,7 +325,8 @@ Geography: US & Canada **$26.2B**, Europe **$14.0B**, Asia Pacific **$17.0B**, R
 > por eso el Q3 FY2026 crece +264% en utilidad neta. El margen operativo es la comparación más
 > limpia: 20.1% vs 40.1%, presionado por el gasto en IA y Reality Labs.
 
-**Market snapshot:** price **$644.41** (2026-12-10), market cap **~$1.66T**, P/E **27.4x**.
+**Market snapshot:** price **$644.41** (2026-12-10), market cap **~$1.66T**, P/E TTM **22.0x**
+(FY2025 **27.4x**).
 Multiples are reference values, not investment advice.
 
 ---
@@ -361,11 +365,13 @@ FY2025 segments: Automotive **$82.1B**, Energy Generation & Storage **$12.8B**.
 Q3 FY2026 segments: Automotive **$25.2B**, Energy Generation & Storage **$2.9B**.
 Geography: United States **$12.5B**, China **$5.2B**, Other countries **$10.3B**.
 
-> **Nota:** el P/E de Tesla es muy alto (~322x) porque las ganancias están deprimidas frente a una
-> capitalización de ~$1.2T. Los múltiplos son referencias, no una recomendación. El dashboard separa
-> Automotive y Energy; los servicios y otros ingresos se incluyen dentro de Automotive.
+> **Nota:** el P/E de Tesla es muy alto (~381x TTM, ~322x FY2025) porque las ganancias están
+> deprimidas frente a una capitalización de ~$1.2T. Los múltiplos son referencias, no una
+> recomendación. El dashboard separa Automotive y Energy; los servicios y otros ingresos se
+> incluyen dentro de Automotive.
 
-**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E **321.6x**.
+**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E TTM **380.8x**
+(FY2025 **321.6x**).
 Multiples are reference values, not investment advice.
 
 ---
@@ -394,7 +400,11 @@ Multiples are reference values, not investment advice.
 - Otherwise **TTM = latest fiscal year + current-year YTD − prior-year YTD**.
 - Balance-sheet figures use the latest available quarter (or the 10-K for AAPL); market cap uses
   the committed price snapshot and diluted shares from the latest report.
-- **ROIC** = EBIT TTM × (1 − 21%) / (equity + total debt − cash and marketable securities).
+- **ROIC (comparativa)** = EBIT TTM × (1 − 21%) / (equity + total debt), sobre capital bruto;
+  no descuenta la caja para evitar que las empresas con mucha liquidez aparezcan infladas.
+- **Caja neta** = efectivo + inversiones a corto plazo y valores negociables − deuda financiera
+  total (corriente + no corriente + commercial paper). Excluye inversiones estratégicas no
+  negociables y de largo plazo.
 - **Rule of 40** = latest-quarter revenue growth + TTM FCF margin.
 - TSLA's P/E (~381x TTM) is not directly comparable: TTM earnings are depressed relative to its
   market cap. It is shown as a reference, not as a valuation conclusion.
@@ -409,6 +419,22 @@ Multiples are reference values, not investment advice.
 
 Outputs `data/mag7_comparison.json` and `mag7_comparison.html`. The qualitative profiles live in
 [`config/narratives.yaml`](config/narratives.yaml).
+
+### Data quality controls
+
+- Each annual JSON includes `validation.checks`; checks marked `"independent": false` are
+  informational because they validate a derived identity, not a reported figure. Only independent
+  checks determine `validation.ok`.
+- The adapters declare residual values in `data_quality.derived_fields` (for example, Amazon's total
+  liabilities, Tesla's total equity including redeemable NCI, or Alphabet's deferred taxes).
+- Each annual JSON includes a `filings` block with the original 10-K accession and filing date for
+  every fiscal year; the quarterly JSON keeps the latest 10-Q accession and document.
+- Company dashboards show **P/E TTM** next to **P/E FY**, and the comparison uses TTM only.
+- Net cash follows one definition across tenants: cash + short-term investments + marketable
+  securities − total financial debt (current + non-current + commercial paper). Strategic
+  non-marketable and long-term investments are excluded.
+- Tests cover validation honesty, net-cash definitions, ROIC on gross capital, CLI dispatch, and the
+  SEC contact guard. `pytest -m "not raw"` runs in CI without SEC caches.
 
 ---
 
@@ -568,6 +594,7 @@ nvda-dashboard/
 │   ├── normalize/
 │   │   └── periods.py      Fiscal calendars, quarter labels, 10-Q selection
 │   ├── companies/
+│   │   ├── provenance.py   Accession/filed metadata for annual periods
 │   │   ├── nvda/
 │   │   │   ├── annual.py       NVDA 10-K -> data/nvda_fy.json
 │   │   │   ├── quarterly.py    NVDA 10-Q -> data/nvda_quarters.json
@@ -612,6 +639,8 @@ nvda-dashboard/
 │   ├── test_meta.py        Meta golden tests
 │   ├── test_tsla.py        Tesla golden tests
 │   ├── test_compare.py     Mag7 TTM comparison tests
+│   ├── test_cli.py         CLI dispatch and SEC contact guard
+│   ├── test_quality.py     Validation/net-cash/ROIC invariants
 │   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT/GOOGL
 ├── fetch_sec_nvda.py       Legacy wrapper -> mag7.companies.nvda.annual
 ├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
@@ -656,6 +685,9 @@ nvda-dashboard/
 ├── LICENSE                 MIT license for the code
 ├── LICENSE-CONTENT.md      CC BY 4.0 for the dashboard and documentation
 ├── .nojekyll               Disable Jekyll processing on GitHub Pages
+├── .github/workflows/ci.yml  Non-raw tests + dashboard drift check
+├── pytest.ini              Registers the `raw` marker
+├── CHANGELOG.md            Release history
 ├── .gitignore
 └── README.md
 ```
@@ -697,16 +729,16 @@ python3 -m venv .venv
 
 ### 3. Set a real SEC contact
 
-The SEC requires a `User-Agent` with a real contact:
+The SEC requires a descriptive `User-Agent` with a contact:
 
 ```bash
 export SEC_USER_AGENT="Your Name your@email.com"
 ```
 
-If it is not set, the script uses a sample contact and prints a warning. The SEC may reject generic
-or `noreply` addresses with HTTP 403; use a real contact. The quarterly downloader uses `curl` with
-browser headers because the SEC also rejects some Python/urllib TLS fingerprints, but you should
-still declare your contact.
+If it is not set, the client uses an offline placeholder and **refuses network downloads** with a
+clear error. The SEC may reject generic addresses with HTTP 403, so define your own contact. The
+client does not impersonate a browser; it sends a normal `curl` request with the declared
+`User-Agent`.
 
 ### 4. Fetch and normalize a company
 
@@ -793,11 +825,21 @@ bash.
 
 ```bash
 .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q -m "not raw"
+# or, with local SEC caches:
 .venv/bin/python -m pytest -q
 ```
 
 The tests compare the refactored pipeline against the committed JSON, require the NVIDIA HTML to be
 byte-identical to `nvda_dashboard.html`, and check the seven-company TTM model and comparison HTML.
+Tests that need the ignored `data/raw` caches are marked `raw`; in a clean clone run:
+
+```bash
+.venv/bin/python -m pytest -q -m "not raw"
+```
+
+With local caches, `pytest -q` runs the full suite. CI runs the non-raw suite and rebuilds the
+committed dashboards to detect drift.
 
 ---
 
@@ -902,7 +944,8 @@ the current market price. At NVIDIA's debt level the difference is immaterial (D
 - `Spread = ROIC − WACC`
 
 Because cash and marketable securities are subtracted, ROIC can exceed 100% in years with a large
-cash pile. This is intentional and is explained in the dashboard.
+cash pile. This is intentional in the NVIDIA EVA model. The Mag7 comparison uses gross capital
+(equity + total debt) instead, so its ROIC is not directly comparable with the NVIDIA EVA ROIC.
 
 ### Altman Z-Score
 

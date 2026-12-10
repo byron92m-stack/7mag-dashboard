@@ -257,6 +257,12 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
     debt_noncurrent = series(
         facts, ["LongTermDebtNoncurrent", "LongTermDebt"], ends, False
     )
+    debt_current = series(
+        facts, ["LongTermDebtCurrent", "DebtCurrent"], ends, False
+    )
+    short_term_borrowings = series(
+        facts, ["ShortTermBorrowings"], ends, False
+    )
     other_ncl = series(facts, ["OtherLiabilitiesNoncurrent"], ends, False)
     equity = series(facts, ["StockholdersEquity"], ends, False)
     total_liabilities = [
@@ -272,7 +278,10 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
     )
     treasury = series(facts, ["TreasuryStockCommonValue"], ends, False)
 
-    total_debt = [dn if dn is not None else 0.0 for dn in debt_noncurrent]
+    total_debt = [
+        (dc or 0) + (dn or 0) + (stb or 0)
+        for dc, dn, stb in zip(debt_current, debt_noncurrent, short_term_borrowings)
+    ]
     net_cash = [
         (c or 0) + (mc or 0) - (td or 0)
         for c, mc, td in zip(cash, marketable_current, total_debt)
@@ -295,7 +304,9 @@ def build_balance(facts: dict, ends: list[str]) -> dict:
         "deferred_revenue_current": deferred_revenue,
         "current_liabilities": current_liabilities,
         "operating_lease_liabilities": operating_lease_liabilities,
+        "debt_current": debt_current,
         "debt_noncurrent": debt_noncurrent,
+        "short_term_borrowings": short_term_borrowings,
         "other_noncurrent_liabilities": other_ncl,
         "total_liabilities": total_liabilities,
         "equity": equity,
@@ -553,8 +564,13 @@ def reconcile_segments(segments: dict, totals_rev: dict, totals_op: dict) -> Non
             op[key].append(op_diff.get(key))
 
 
-def check(name: str, ok: bool, detail: str) -> dict:
-    return {"name": name, "ok": bool(ok), "detail": detail}
+def check(name: str, ok: bool, detail: str, independent: bool = True) -> dict:
+    return {
+        "name": name,
+        "ok": bool(ok),
+        "detail": detail,
+        "independent": independent,
+    }
 
 
 def money(value: float | None) -> str:
@@ -662,6 +678,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"Balance A=L+E {end}",
                 assets is not None and liab is not None and eq is not None and abs(assets - (liab + eq)) < 1e6,
                 f"activos {money(assets)} vs pasivos+patrimonio {money((liab or 0) + (eq or 0))}",
+                independent=False,
             )
         )
     # Tolerancia de USD 2 M: la SEC publica los estados en millones y la suma
@@ -761,7 +778,7 @@ def main(argv: list[str] | None = None) -> int:
         warnings.append(
             f"El comparativo anual usa {prior_end}, que no cae exactamente 364 días antes de {ends[-1]}."
         )
-    if any(c["ok"] is False for c in checks):
+    if any(c["ok"] is False for c in checks if c.get("independent", True)):
         warnings.append("Una o más validaciones fallaron; revisa los checks antes de publicar.")
 
     output = {
@@ -817,7 +834,7 @@ def main(argv: list[str] | None = None) -> int:
             ),
         },
         "validation": {
-            "ok": all(c["ok"] for c in checks),
+            "ok": all(c["ok"] for c in checks if c.get("independent", True)),
             "checks": checks,
             "warnings": warnings,
         },
@@ -846,7 +863,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     log("")
     for item in checks:
-        log(f"{'✅' if item['ok'] else '❌'} {item['name']}: {item['detail']}")
+        icon = "✅" if item["ok"] else "❌"
+        if not item.get("independent", True):
+            icon = "ℹ️"
+        log(f"{icon} {item['name']}: {item['detail']}")
     for warning in warnings:
         log(f"⚠️  {warning}")
     log("")

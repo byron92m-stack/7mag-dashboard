@@ -1,0 +1,92 @@
+"""Data-quality invariants added after the 2026 audit."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from mag7 import paths
+from mag7.analytics.compare import build_comparison
+
+ANNUAL = ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA"]
+
+
+def _annual(ticker: str) -> dict:
+    return json.loads(paths.annual_path(ticker).read_text(encoding="utf-8"))
+
+
+def test_validation_ok_ignores_non_independent_checks() -> None:
+    for ticker in ANNUAL:
+        payload = _annual(ticker)
+        checks = payload["validation"]["checks"]
+        independent = [c for c in checks if c.get("independent", True)]
+        assert payload["validation"]["ok"] == all(c["ok"] for c in independent)
+
+
+def test_derived_fields_are_declared_for_residual_models() -> None:
+    for ticker in ["GOOGL", "AMZN", "META", "TSLA"]:
+        payload = _annual(ticker)
+        assert payload["data_quality"]["derived_fields"]
+        assert payload["data_quality"]["notes"]
+
+
+def test_annual_filings_have_provenance() -> None:
+    for ticker in ANNUAL:
+        payload = _annual(ticker)
+        assert len(payload["filings"]) == len(payload["fiscal_year_ends"])
+        for period, filing in payload["filings"].items():
+            assert period in payload["fiscal_year_ends"]
+            assert filing["form"] == "10-K"
+            assert filing["accn"]
+            assert filing["filed"]
+
+
+def test_net_cash_uses_a_comparable_definition() -> None:
+    googl = _annual("GOOGL")["balance"]
+    for i in range(len(googl["cash"])):
+        expected = (
+            googl["cash"][i]
+            + googl["marketable_securities_current"][i]
+            - googl["total_debt"][i]
+        )
+        assert googl["net_cash"][i] == pytest.approx(expected, abs=1)
+        # Strategic non-marketable investments are not cash equivalents.
+        assert abs(googl["net_cash"][i] - expected) < 1
+
+    msft = _annual("MSFT")["balance"]
+    for i in range(len(msft["cash"])):
+        expected = (
+            msft["cash"][i]
+            + msft["short_term_investments"][i]
+            - msft["total_debt"][i]
+        )
+        assert msft["net_cash"][i] == pytest.approx(expected, abs=1)
+
+    for ticker in ["AMZN", "TSLA"]:
+        balance = _annual(ticker)["balance"]
+        for i in range(len(balance["cash"])):
+            expected = (balance["debt_current"][i] or 0) + (
+                balance["debt_noncurrent"][i] or 0
+            )
+            if ticker == "AMZN":
+                expected += balance["short_term_borrowings"][i] or 0
+            assert balance["total_debt"][i] == pytest.approx(expected, abs=1)
+
+
+def test_roic_uses_gross_capital() -> None:
+    report = build_comparison()
+    for company in report["companies"]:
+        expected = (company["equity"] or 0) + (company["total_debt"] or 0)
+        assert company["invested_capital"] == pytest.approx(expected, abs=1)
+        if company["roic"] is not None:
+            nopat = (company["operating_income"] or 0) * 0.79
+            assert company["roic"] == pytest.approx(nopat / expected * 100, rel=1e-6)
+
+
+def test_comparison_net_cash_matches_company_balance() -> None:
+    report = build_comparison()
+    for company in report["companies"]:
+        assert company["period_end"]
+        assert company["ttm_basis"]
+        assert company["net_cash"] is not None

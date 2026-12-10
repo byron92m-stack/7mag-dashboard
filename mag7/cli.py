@@ -35,11 +35,22 @@ def cmd_list(_: argparse.Namespace) -> int:
     return 0
 
 
+def _company_module(ticker: str, kind: str):
+    """Import a company adapter lazily, with a clear error if it is missing."""
+    from importlib import import_module
+
+    module_name = f"mag7.companies.{ticker.lower()}.{kind}"
+    try:
+        return import_module(module_name)
+    except ImportError as exc:  # pragma: no cover - defensive, registry-driven
+        raise SystemExit(
+            f"No hay adaptador de fetch para {ticker} ({module_name}): {exc}"
+        ) from exc
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     company = get_company(args.ticker)
     _require_implemented(company)
-    if company.ticker != "NVDA":
-        raise SystemExit(f"No hay adaptador de fetch para {company.ticker} todavía.")
 
     flags = []
     if args.refresh:
@@ -47,71 +58,10 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     if args.offline:
         flags.append("--offline")
 
-    if company.ticker == "NVDA":
-        if not args.quarters_only:
-            from mag7.companies.nvda import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.nvda import quarterly
-
-            quarterly.main(flags)
-    elif company.ticker == "AAPL":
-        if not args.quarters_only:
-            from mag7.companies.aapl import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.aapl import quarterly
-
-            quarterly.main(flags)
-    elif company.ticker == "MSFT":
-        if not args.quarters_only:
-            from mag7.companies.msft import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.msft import quarterly
-
-            quarterly.main(flags)
-    elif company.ticker == "GOOGL":
-        if not args.quarters_only:
-            from mag7.companies.googl import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.googl import quarterly
-
-            quarterly.main(flags)
-    elif company.ticker == "AMZN":
-        if not args.quarters_only:
-            from mag7.companies.amzn import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.amzn import quarterly
-
-            quarterly.main(flags)
-    elif company.ticker == "META":
-        if not args.quarters_only:
-            from mag7.companies.meta import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.meta import quarterly
-
-            quarterly.main(flags)
-    elif company.ticker == "TSLA":
-        if not args.quarters_only:
-            from mag7.companies.tsla import annual
-
-            annual.main(flags)
-        if not args.annual_only:
-            from mag7.companies.tsla import quarterly
-
-            quarterly.main(flags)
-    else:
-        raise SystemExit(f"No hay adaptador de fetch para {company.ticker} todavía.")
+    if not args.quarters_only:
+        _company_module(company.ticker, "annual").main(flags)
+    if not args.annual_only:
+        _company_module(company.ticker, "quarterly").main(flags)
     return 0
 
 
@@ -186,8 +136,11 @@ def cmd_validate(args: argparse.Namespace) -> int:
         checks = validation.get("checks", [])
         print(f"{'✅' if ok else '❌'} {label}: {path}")
         for check in checks:
+            icon = "✅" if check.get("ok") else "❌"
+            if not check.get("independent", True):
+                icon = "ℹ️"
             print(
-                f"   {'✅' if check.get('ok') else '❌'} "
+                f"   {icon} "
                 f"{check.get('name')}: {check.get('detail', '')}"
             )
         for warning in validation.get("warnings", []):
