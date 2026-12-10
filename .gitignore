@@ -5,8 +5,11 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+.pytest_cache/
+dist/
 
-# Large SEC caches (regenerate with fetch_sec_nvda.py --refresh)
+# Raw SEC caches (regenerate with: python -m mag7 fetch NVDA --refresh)
+data/raw/
 data/nvda_companyfacts.json
 data/nvda_submissions.json
 data/index_*.json

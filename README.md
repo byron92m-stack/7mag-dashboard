@@ -129,21 +129,39 @@ NVIDIA's fiscal year ends in late January:
 
 ```
 nvda-dashboard/
-├── fetch_sec_nvda.py       Download and normalize the five annual 10-K years
-├── fetch_sec_nvda_quarters.py  Download and normalize the latest 10-Q quarters
-├── fetch_nvda_price.py     Fetch the Nasdaq close -> data/nvda_price.csv
-├── nvda_dashboard.py       Build the self-contained HTML dashboard
+├── config/
+│   └── companies.yaml      Registry: 7 CIKs, fiscal calendars, NVDA segment maps
+├── mag7/
+│   ├── cli.py              python -m mag7 list|fetch|build|validate
+│   ├── config.py           Company dataclass + YAML loader
+│   ├── paths.py            Raw, normalized, price and build paths
+│   ├── sec/
+│   │   ├── client.py       curl-based SEC client, cache, UA, rate limit
+│   │   └── tags.py         XBRL fact-selection helpers
+│   ├── normalize/
+│   │   └── periods.py      Fiscal calendars, quarter labels, 10-Q selection
+│   ├── companies/nvda/
+│   │   ├── annual.py       NVDA 10-K normalization -> data/nvda_fy.json
+│   │   ├── quarterly.py    NVDA 10-Q normalization -> data/nvda_quarters.json
+│   │   └── price.py        Nasdaq close -> data/nvda_price.csv
+│   ├── analytics/
+│   │   └── metrics.py      Pure ratio and formatting helpers
+│   └── render/nvda.py      Self-contained HTML renderer
+├── tests/
+│   ├── test_golden.py      Golden tests: JSON equality + byte-identical HTML
+│   └── test_periods.py     Fiscal-calendar tests for NVDA/AAPL/MSFT
+├── fetch_sec_nvda.py       Legacy wrapper -> mag7.companies.nvda.annual
+├── fetch_sec_nvda_quarters.py  Legacy wrapper -> mag7.companies.nvda.quarterly
+├── fetch_nvda_price.py     Nasdaq close -> data/nvda_price.csv
+├── nvda_dashboard.py       Legacy wrapper -> mag7.render.nvda
 ├── translations.py         Spanish-to-English map for the rendered UI
-├── requirements.txt        Plotly 7.1.0 (pinned)
+├── requirements.txt        Plotly 7.1.0 + PyYAML (pinned)
+├── requirements-dev.txt    + pytest
 ├── data/
 │   ├── nvda_fy.json        Normalized five-year dataset (committed)
 │   ├── nvda_quarters.json  Normalized Q1–Q3 FY2027 + prior-year Q3 (committed)
 │   ├── nvda_price.csv      Market price used by the valuation (committed)
-│   ├── nvda_companyfacts.json   Cached companyfacts API (ignored)
-│   ├── nvda_submissions.json    Cached SEC submissions (ignored)
-│   ├── nvda_10k_FY20xx.xml      Cached 10-K XBRL instances (ignored)
-│   ├── nvda_10q_Q3FY2027.xml    Cached 10-Q XBRL instance (ignored)
-│   └── index_FY20xx.json        Cached filing indexes (ignored)
+│   └── raw/NVDA/           SEC caches: companyfacts, 10-K/10-Q, indexes (ignored)
 ├── nvda_dashboard.html     Generated dashboard (committed)
 ├── index.html              Redirect so the repository root opens the dashboard
 ├── LICENSE                 MIT license for the code
@@ -153,9 +171,18 @@ nvda-dashboard/
 └── README.md
 ```
 
-`fetch_sec_nvda.py` and `nvda_dashboard.py` only need the Python standard library plus **Plotly
-7.1.0** (pinned for reproducible HTML). The downloader itself uses `urllib` and
+The data layer needs only the Python standard library plus **PyYAML**; the renderer needs
+**Plotly 7.1.0** (pinned for reproducible HTML). The SEC client uses `curl` and
 `xml.etree.ElementTree`; no `requests` or `pandas` required.
+
+### Phase 2 boundaries
+
+- `mag7.sec` knows nothing about NVIDIA: it downloads and caches SEC payloads.
+- `mag7.companies.nvda` owns the NVIDIA tag and segment mappings (loaded from `config/companies.yaml`).
+- `mag7.render.nvda` owns the NVIDIA presentation. It accepts normalized annual/quarterly dicts, so
+  Phase 3 can add other tenants without copying the HTTP or normalization code.
+- The legacy top-level scripts remain as thin wrappers, so existing commands and the published
+  GitHub Pages build keep working.
 
 ---
 
@@ -188,73 +215,90 @@ or `noreply` addresses with HTTP 403; use a real contact. The quarterly download
 browser headers because the SEC also rejects some Python/urllib TLS fingerprints, but you should
 still declare your contact.
 
-### 4. Download and normalize the data
+### 4. Fetch and normalize NVDA
 
 ```bash
-.venv/bin/python fetch_sec_nvda.py --refresh
+.venv/bin/python -m mag7 fetch NVDA --refresh
 ```
 
-This downloads `companyfacts`, the submissions JSON and the five 10-K XBRL instances. The result is
-`data/nvda_fy.json`. The script validates accounting identities and prints a summary.
+This downloads `companyfacts`, submissions, the five 10-K instances, the latest three 10-Qs and the
+10-Q XBRL instance. It writes `data/nvda_fy.json` and `data/nvda_quarters.json`, validates accounting
+identities and prints a summary.
 
-### 5. Download the latest quarter (10-Q)
+Useful variants:
 
 ```bash
-.venv/bin/python fetch_sec_nvda_quarters.py --refresh
+.venv/bin/python -m mag7 fetch NVDA --annual-only
+.venv/bin/python -m mag7 fetch NVDA --quarters-only
+.venv/bin/python -m mag7 fetch NVDA --offline
 ```
 
-This downloads the latest three 10-Qs, the 10-Q XBRL instance and writes
-`data/nvda_quarters.json`. It does **not** overwrite the annual dataset. It validates that the
-quarters add up to the 9M figures, that assets equal liabilities plus equity and that the segment
-revenues reconcile to total revenue.
-
-### 6. Refresh the market price (optional)
+### 5. Refresh the market price (optional)
 
 ```bash
-.venv/bin/python fetch_nvda_price.py
+.venv/bin/python -m mag7 price NVDA
 ```
 
 This writes `data/nvda_price.csv` with the latest Nasdaq close. The repository already contains a
 committed snapshot, so this step is optional; the dashboard builds offline with the committed CSV.
 
-### 7. Generate the dashboard
+### 6. Generate the dashboard
 
 ```bash
-.venv/bin/python nvda_dashboard.py
+.venv/bin/python -m mag7 build NVDA
 ```
 
 Output: `nvda_dashboard.html`.
 
-### 8. Open it
+### 7. Validate and open it
 
 ```bash
+.venv/bin/python -m mag7 validate NVDA
 xdg-open nvda_dashboard.html
 ```
 
-On macOS/Windows, double-click the file or open it with Chrome, Edge or Firefox. It is **not** an
-executable; do not run it from bash.
+`mag7 validate` prints the stored accounting and segment checks. On macOS/Windows, double-click the
+HTML file or open it with Chrome, Edge or Firefox. It is **not** an executable; do not run it from
+bash.
+
+### 8. Run the golden tests
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+```
+
+The tests compare the refactored pipeline against the committed JSON and require the generated HTML
+to be byte-identical to `nvda_dashboard.html`.
 
 ---
 
 ## Regenerating and caching
 
 ```bash
-# Use the cache when available
-.venv/bin/python fetch_sec_nvda.py
+# Use the cache when available (annual + quarterly)
+.venv/bin/python -m mag7 fetch NVDA
 
 # Force a fresh download
-.venv/bin/python fetch_sec_nvda.py --refresh
+.venv/bin/python -m mag7 fetch NVDA --refresh
 
-# Work without network, using the cached files
-.venv/bin/python fetch_sec_nvda.py --offline
+# Work without network, using data/raw/NVDA
+.venv/bin/python -m mag7 fetch NVDA --offline
 
-# Rebuild the HTML from data/nvda_fy.json
-.venv/bin/python nvda_dashboard.py
+# Rebuild the HTML from the normalized JSON files
+.venv/bin/python -m mag7 build NVDA
+
+# Print the stored validation checks
+.venv/bin/python -m mag7 validate NVDA
 ```
 
-The large caches (`companyfacts`, 10-K instances and filing indexes) are ignored by git. The small
-normalized dataset `data/nvda_fy.json` is committed, so the dashboard can be rebuilt without
-redownloading anything.
+The large caches (`companyfacts`, 10-K/10-Q instances and filing indexes) live in `data/raw/NVDA/`
+and are ignored by git. The small normalized datasets `data/nvda_fy.json` and
+`data/nvda_quarters.json` are committed, so the dashboard can be rebuilt without redownloading
+anything.
+
+The historical commands `python fetch_sec_nvda.py`, `python fetch_sec_nvda_quarters.py` and
+`python nvda_dashboard.py` still work as wrappers around the package.
 
 ---
 
@@ -514,14 +558,16 @@ repository root.
 
 ## Customization
 
-- **Language:** `translations.py` maps the generator's Spanish labels to English. Adapt it for
-  another language, or edit the strings in `nvda_dashboard.py`.
+- **Language:** `translations.py` maps the renderer's Spanish labels to English. Adapt it for
+  another language, or edit the strings in `mag7/render/nvda.py`.
 - **Forecast assumptions:** `G_REV`, `GM_TARGET`, `OPEX_GROWTH`, `DA_GROWTH`, `INTEREST_27`,
-  `CAPEX_27`, `DIV_27`, `BUYBACK_27` in `nvda_dashboard.py`.
-- **Theme:** `NV_GREEN`, `NV_DARK`, `NV_RED`, etc. at the top of `nvda_dashboard.py`, plus the CSS
+  `CAPEX_27`, `DIV_27`, `BUYBACK_27` in `mag7/render/nvda.py`.
+- **Theme:** `NV_GREEN`, `NV_DARK`, `NV_RED`, etc. at the top of `mag7/render/nvda.py`, plus the CSS
   block near the bottom.
-- **Data refresh:** run `fetch_sec_nvda.py --refresh` and
-  `fetch_sec_nvda_quarters.py --refresh`, then regenerate the HTML.
+- **Segment mappings:** edit `config/companies.yaml` (`annual_segments` and `quarterly`) instead of
+  touching the normalization code.
+- **Data refresh:** run `python -m mag7 fetch NVDA --refresh`, then
+  `python -m mag7 build NVDA`.
 
 ---
 
@@ -530,10 +576,11 @@ repository root.
 - `EntityPublicFloat` is a second-quarter market value, not a fiscal year-end value. Use the optional
   CSV for exact market capitalization.
 - The FY2027 forecast is illustrative and not a consensus estimate.
-- Annual segment extraction depends on the SEC continuing to use `ProductOrServiceAxis` members.
-  Quarterly segment extraction uses `StatementBusinessSegmentsAxis` (Compute & Networking,
-  Graphics) and the FY2027 market-platform taxonomy. Both scripts fail visibly if the tags change.
-- 10-Qs report cash flow cumulatively (3M/6M/9M), not quarter by quarter. The quarterly script
+- Annual segment extraction depends on the SEC continuing to use the members declared in
+  `config/companies.yaml`. Quarterly segment extraction uses `StatementBusinessSegmentsAxis`
+  (Compute & Networking, Graphics) and the FY2027 market-platform taxonomy. Both adapters fail
+  visibly if the tags change.
+- 10-Qs report cash flow cumulatively (3M/6M/9M), not quarter by quarter. The quarterly adapter
   derives Q2 and Q3 cash flow by subtracting the prior YTD figure and validates the result.
 - NVIDIA changed its reportable segments in FY2027. The annual FY2022–FY2026 segment series and the
   Q3 FY2027 segment table are therefore not directly comparable; the dashboard labels both.
@@ -547,7 +594,7 @@ repository root.
 - The embedded plotly.js version depends on the pinned Plotly version (`7.1.0`). Changing the
   dependency changes the HTML hash and may change chart rendering.
 - The valuation uses the committed `data/nvda_price.csv` (2026-12-09 close). Refresh it manually
-  with `fetch_nvda_price.py`; the dashboard does not fetch live prices at render time.
+  with `python -m mag7 price NVDA`; the dashboard does not fetch live prices at render time.
 - `fetch_nvda_price.py` fails loudly if Nasdaq changes its timestamp format; update the parser if
   that happens rather than silently stamping today's date.
 - Relative multiples are reference ranges, not live peer medians. The DCF is deliberately

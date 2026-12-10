@@ -1,0 +1,96 @@
+# Mag7 dashboard — company registry.
+#
+# Phase 2 implements NVDA end-to-end. The other six companies are registered
+# with their SEC CIK and fiscal calendar so Phase 3 only needs tag/segment
+# mappings and a renderer profile.
+
+defaults:
+  currency: USD
+  data_dir: data
+  sec_rate_limit_seconds: 0.25
+
+companies:
+  NVDA:
+    name: NVIDIA Corporation
+    cik: "0001045810"
+    fiscal_year_end_month: 1
+    sector: Semiconductors
+    beta: 1.7
+    risk_free: 0.045
+    equity_risk_premium: 0.055
+    tax_rate: 0.21
+    implemented: true
+    colors:
+      primary: "#76b900"
+      dark: "#1b5e20"
+      red: "#c62828"
+    annual_segments:
+      axis: ProductOrServiceAxis
+      members:
+        DataCenterMember: Data Center
+        GamingMember: Gaming
+        ProfessionalVisualizationMember: Professional Visualization
+        AutomotiveMember: Automotive
+        OEMAndOtherMember: OEM & Other
+    quarterly:
+      reportable_segments:
+        axis: StatementBusinessSegmentsAxis
+        members:
+          ComputeAndNetworkingSegmentMember: Compute & Networking
+          GraphicsSegmentMember: Graphics
+      market_platform:
+        axis: ProductOrServiceAxis
+        members:
+          DataCenterMember: Data Center
+          HyperscaleMember: Hyperscale
+          AICloudsIndustrialEnterpriseMember: AI Clouds, Industrial & Enterprise
+          EdgeComputingMember: Edge Computing
+      geography:
+        axis: StatementGeographicalAxis
+        members:
+          US: United States
+          TW: Taiwan
+          ChinaIncludingHongKongMember: China
+          OtherCountriesMember: Other countries
+
+  AAPL:
+    name: Apple Inc.
+    cik: "0000320193"
+    fiscal_year_end_month: 9
+    sector: Technology Hardware
+    implemented: false
+
+  MSFT:
+    name: Microsoft Corporation
+    cik: "0000789019"
+    fiscal_year_end_month: 6
+    sector: Software
+    implemented: false
+
+  GOOGL:
+    name: Alphabet Inc.
+    cik: "0001652044"
+    fiscal_year_end_month: 12
+    sector: Interactive Media
+    implemented: false
+
+  AMZN:
+    name: Amazon.com, Inc.
+    cik: "0001018724"
+    fiscal_year_end_month: 12
+    sector: Consumer Discretionary
+    implemented: false
+
+  META:
+    name: Meta Platforms, Inc.
+    cik: "0001326801"
+    fiscal_year_end_month: 12
+    sector: Interactive Media
+    implemented: false
+
+  TSLA:
+    name: Tesla, Inc.
+    cik: "0001318605"
+    fiscal_year_end_month: 12
+    sector: Consumer Discretionary
+    implemented: false
