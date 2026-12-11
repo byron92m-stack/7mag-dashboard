@@ -155,6 +155,8 @@ def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
     assert "EV/EBITDA (FY)" in googl
     assert "FCF yield (TTM)" in googl
     assert "FCF yield (FY)" in googl
+    assert "EPS (TTM)" in googl
+    assert "EPS (FY)" in googl
 
     aapl = (built_html["aapl_dashboard.html"]).read_text(encoding="utf-8")
     assert "P/E (FY)" in aapl
@@ -163,6 +165,8 @@ def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
     assert "EV/EBITDA (TTM)" not in aapl
     assert "FCF yield (FY)" in aapl
     assert "FCF yield (TTM)" not in aapl
+    assert "EPS (FY)" in aapl
+    assert "EPS (TTM)" not in aapl
 
     nvda = (built_html["nvda_dashboard.html"]).read_text(encoding="utf-8")
     assert "ROIC (EVA, net capital)" in nvda

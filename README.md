@@ -58,7 +58,7 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.11
+- **Version:** 1.0.12
 - **Scope:** 7 companies + Mag7 TTM comparison
 - **Tests:** 104 total; 90 run without SEC caches
 - **Language:** English-only UI and code

@@ -695,8 +695,9 @@ def build_dashboard(
         ]
         if ttm_net_result.basis == "TTM":
             valuation_rows.append(["P/E (FY)", fmt_x(pe_current, 1)])
+        if ttm_net_result.basis == "TTM":
+            valuation_rows.append(["EPS (TTM)", fmt_eps(ttm_eps)])
         valuation_rows += [
-            ["EPS (TTM)", fmt_eps(ttm_eps)],
             ["EPS (FY)", fmt_eps(eps[last])],
             [ev_ebitda_ttm_label, fmt_x(ev_ebitda_ttm, 1)],
         ]

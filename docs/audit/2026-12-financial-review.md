@@ -61,6 +61,12 @@ not a silent rebase.
 - CI and Deploy Pages green for the remediation commit.
 - Published HTML compared with local SHA256 after deployment.
 
+## Post-addendum cleanup
+
+The remaining cosmetic observation from the `v1.0.11` verification is resolved in `v1.0.12`: AAPL
+no longer shows a duplicate `EPS (TTM)` row when the latest report is the 10-K. Companies with a
+newer 10-Q still show both `EPS (TTM)` and `EPS (FY)`. No metric changed.
+
 ## Residual risk
 
 The DCF remains a FY2026-based downside anchor. It is not a current-price valuation, and the

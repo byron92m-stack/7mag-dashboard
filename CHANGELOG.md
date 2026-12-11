@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.12 — 2026-12-11
+
+- Editorial cleanup: AAPL no longer shows a duplicate `EPS (TTM)` row when its valuation basis is
+  FY. Companies with a newer 10-Q keep both `EPS (TTM)` and `EPS (FY)`.
+- No metric changes. The AAPL golden hash was updated intentionally.
+
 ## 1.0.11 — 2026-12-11
 
 - Labeled the NVIDIA DCF as using a FY2026 actual revenue base. FY2027E is explicitly not used in
