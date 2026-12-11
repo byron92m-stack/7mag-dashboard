@@ -166,7 +166,9 @@ def _top(companies: list[dict], key: str, n: int = 3, reverse: bool = True) -> l
 
 
 def _join(items: list[dict], key: str, formatter) -> str:
-    return ", ".join(f"{c['ticker']} ({formatter(c[key])})" for c in items)
+    return ", ".join(
+        f"{escape(str(c['ticker']))} ({formatter(c[key])})" for c in items
+    )
 
 
 def _company_read(c: dict) -> str:

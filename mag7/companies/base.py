@@ -7,11 +7,11 @@ client plumbing, fiscal helpers and quarter parsing live here.
 from __future__ import annotations
 
 import json
-import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.sec.xml import parse_xml
 from mag7.config import Company, get_company
 from mag7.sec.client import SecClient
 
@@ -223,7 +223,7 @@ class CompanyAdapter:
 
     @staticmethod
     def parse_instance(xml_bytes: bytes) -> list[dict]:
-        root = ET.fromstring(xml_bytes)
+        root = parse_xml(xml_bytes)
         contexts: dict[str, dict] = {}
         for ctx in root.findall(XBRL_NS + "context"):
             period = ctx.find(XBRL_NS + "period")

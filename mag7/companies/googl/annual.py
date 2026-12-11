@@ -20,11 +20,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.sec.xml import parse_xml
 from mag7.companies.provenance import annual_filings
 from mag7.companies.base import CompanyAdapter
 from mag7.config import get_company
@@ -55,7 +55,7 @@ get_instance = ADAPTER.get_instance_10k
 
 
 def parse_segments(xml_bytes: bytes) -> dict[str, dict[str, float]]:
-    root = ET.fromstring(xml_bytes)
+    root = parse_xml(xml_bytes)
     ns = "{http://www.xbrl.org/2003/instance}"
     contexts: dict[str, tuple[str | None, dict[str, str]]] = {}
     for ctx in root.findall(ns + "context"):

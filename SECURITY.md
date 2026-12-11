@@ -44,11 +44,19 @@ Out of scope:
   telemetry.
 - No secrets are tracked. `SEC_USER_AGENT` is supplied through the environment or a GitHub Actions
   secret; raw SEC caches are gitignored.
-- Runtime dependencies are pinned (`plotly==7.1.0`, `PyYAML==6.0.4`). CI runs `pip-audit`.
-- CI runs `gitleaks` on every push and pull request.
-- GitHub Actions are pinned by commit SHA and use least-privilege permissions.
-- Dynamic strings rendered into HTML are escaped; generated files are deterministic and verified
-  against `tests/golden_html.json`.
+- Runtime dependencies are pinned (`plotly==7.1.0`, `PyYAML==6.0.4`); `pip-audit==2.10.1` is
+  pinned and Dependabot watches pip and GitHub Actions.
+- CI runs `pip-audit` and `gitleaks` on every push and pull request. The gitleaks archive is
+  checksum-verified.
+- GitHub Actions are pinned by commit SHA. CI is read-only; the refresh workflow scopes
+  `contents`/`pull-requests` write; Pages uses `contents: read`, `pages: write` and `id-token`.
+- Every dynamic string rendered into HTML is escaped, including NVDA table cells and inline Plotly
+  JSON. Regression tests inject synthetic payloads.
+- SEC XML parsing rejects DTD/entity declarations and documents over 100 MB; cache paths are
+  sanitised before use.
+- Generated files are deterministic and verified against `tests/golden_html.json`. The manifest is
+  a regression snapshot, not an authenticity control; review and branch protection are the
+  integrity gate.
 - The repository is public and contains no user accounts or personal data.
 
 ## Threat model
@@ -62,7 +70,8 @@ The internal audit package lives in [docs/audit/](docs/audit/). The latest repor
 [docs/audit/2026-12-internal-audit.md](docs/audit/2026-12-internal-audit.md).
 
 This is an internal, maintainer-run audit with automated CI evidence. It is **not** a third-party
-certification, SOC 2 report, penetration test or financial audit.
+certification, SOC 2 report, penetration test or financial audit. The latest adversarial security
+review is [docs/audit/2026-12-security-review.md](docs/audit/2026-12-security-review.md).
 
 ## Disclosure
 
@@ -71,4 +80,4 @@ Credit will be given in the release notes unless the reporter prefers to remain 
 
 ---
 
-Last reviewed: 2026-12-11 against `v1.0.12`.
+Last reviewed: 2026-12-11 against `v1.0.13`.

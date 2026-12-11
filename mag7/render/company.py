@@ -711,7 +711,7 @@ def build_dashboard(
         valuation_note = f"""
   <h2>Market valuation</h2>
   <div class="kpi-grid">
-    <div class="kpi"><div class="label">Current price</div><div class="value">${price_value:,.2f}</div><div class="delta">{price.get('as_of','')} · {price.get('source','CSV')}</div></div>
+    <div class="kpi"><div class="label">Current price</div><div class="value">${price_value:,.2f}</div><div class="delta">{escape(str(price.get('as_of','')))} · {escape(str(price.get('source','CSV')))}</div></div>
     <div class="kpi green"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{f'{shares_last/1e9:,.2f}B' if shares_last else '—'} diluted shares as of {shares_as_of}</div></div>
     <div class="kpi green"><div class="label">{pe_ttm_label}</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">{pe_delta}</div></div>
     <div class="kpi green"><div class="label">{fcf_yield_ttm_label}</div><div class="value">{fmt_pct(fcf_yield_ttm)}</div><div class="delta">{fcf_delta}</div></div>
@@ -722,7 +722,7 @@ def build_dashboard(
     else:
         valuation_note = (
             '<div class="note">No market price available. Run '
-            f'<code>python -m mag7 price {company.ticker}</code> to update it.</div>'
+            f'<code>python -m mag7 price {escape(company.ticker)}</code> to update it.</div>'
         )
 
     q_section = ""
@@ -730,13 +730,13 @@ def build_dashboard(
         q_section = f"""
 <!-- TAB: QUARTERLY -->
 <div id="tab-quarter" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-quarter" aria-hidden="true">
-  <h2>{Q['latest_10q']['label']} — quarter ended {Q['latest_10q']['end']}</h2>
-  <div class="note">Source: 10-Q filed {Q['latest_10q']['filed']} (accession <code>{Q['latest_10q']['accn']}</code>). {q_note}</div>
+  <h2>{escape(str(Q['latest_10q']['label']))} — quarter ended {escape(str(Q['latest_10q']['end']))}</h2>
+  <div class="note">Source: 10-Q filed {escape(str(Q['latest_10q']['filed']))} (accession <code>{escape(str(Q['latest_10q']['accn']))}</code>). {escape(q_note)}</div>
   <div class="kpi-grid">
-    <div class="kpi"><div class="label">Revenue {Q['periods'][-1]['label']}</div><div class="value">{fmt_b(Q['income']['revenue'][-1])}</div><div class="delta">{fmt_signed(pct(Q['income']['revenue'][-1] - Q['prior_year']['income']['revenue'], Q['prior_year']['income']['revenue']), 1, '%')} YoY</div></div>
+    <div class="kpi"><div class="label">Revenue {escape(str(Q['periods'][-1]['label']))}</div><div class="value">{fmt_b(Q['income']['revenue'][-1])}</div><div class="delta">{fmt_signed(pct(Q['income']['revenue'][-1] - Q['prior_year']['income']['revenue'], Q['prior_year']['income']['revenue']), 1, '%')} YoY</div></div>
     <div class="kpi green"><div class="label">Net income</div><div class="value">{fmt_b(Q['income']['net_income'][-1])}</div><div class="delta">{fmt_signed(pct(Q['income']['net_income'][-1] - Q['prior_year']['income']['net_income'], Q['prior_year']['income']['net_income']), 1, '%')} YoY</div></div>
     <div class="kpi green"><div class="label">Gross margin</div><div class="value">{fmt_pct(pct(Q['income']['gross_profit'][-1], Q['income']['revenue'][-1]))}</div><div class="delta">Operating margin {fmt_pct(pct(Q['income']['operating_income'][-1], Q['income']['revenue'][-1]))}</div></div>
-    <div class="kpi green"><div class="label">Diluted EPS</div><div class="value">{fmt_eps(Q['income']['eps_diluted'][-1])}</div><div class="delta">{Q['ytd']['label']} {fmt_eps(Q['ytd_income']['eps_diluted'])}</div></div>
+    <div class="kpi green"><div class="label">Diluted EPS</div><div class="value">{fmt_eps(Q['income']['eps_diluted'][-1])}</div><div class="delta">{escape(str(Q['ytd']['label']))} {fmt_eps(Q['ytd_income']['eps_diluted'])}</div></div>
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="card"><div id="chart6"></div></div>
@@ -764,13 +764,13 @@ def build_dashboard(
 <div class="wrap">
 <header>
   <div>
-    <div class="eyebrow">SEC XBRL · {company.sector or 'Technology'}</div>
-    <h1>{escape(company.name)} <span>{company.ticker} · {years[0]}–{years[last]}</span></h1>
+    <div class="eyebrow">SEC XBRL · {escape(company.sector or 'Technology')}</div>
+    <h1>{escape(company.name)} <span>{escape(company.ticker)} · {years[0]}–{years[last]}</span></h1>
     <p class="sub">Self-contained financial dashboard built from SEC 10-K/10-Q filings. Figures in USD; fiscal years ending in month {company.fiscal_year_end_month}.</p>
   </div>
   <div class="meta">
-    <span class="pill">{company.ticker}</span>
-    <span>CIK {company.cik}</span>
+    <span class="pill">{escape(company.ticker)}</span>
+    <span>CIK {escape(company.cik)}</span>
     <span>Data: SEC XBRL</span>
   </div>
 </header>
@@ -890,7 +890,7 @@ window.addEventListener('resize', () => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(company.name)} ({company.ticker}) — Financial dashboard</title>
+<title>{escape(company.name)} ({escape(company.ticker)}) — Financial dashboard</title>
 <script>{plotly_js}</script>
 <style>{css}</style>
 </head>

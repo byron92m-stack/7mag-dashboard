@@ -51,12 +51,12 @@ required checks matter.
 | Threat | Impact | Existing controls | Residual risk |
 |---|---|---|---|
 | Compromised Python dependency | Code execution in CI or maintainer machines; altered output | Pinned runtime versions; `pip-audit`; small dependency set | A new zero-day or a malicious release inside the pinned version remains possible |
-| Compromised GitHub Action or release asset | Repository or Pages compromise | Actions pinned by commit SHA; least-privilege workflow permissions | The `gitleaks` binary is version-pinned but not checksum-verified (A-03) |
+| Compromised GitHub Action or release asset | Repository or Pages compromise | Actions pinned by commit SHA; least-privilege workflow permissions; gitleaks archive checksum-verified | A compromised release that also alters its checksum file remains possible |
 | Secret leakage (`SEC_USER_AGENT`, tokens) | Contact data exposure; workflow abuse | Secret supplied via environment/GitHub secret; `gitleaks`; raw caches gitignored; no secrets in tracked files | A maintainer could still paste a secret into a commit; branch protection and review reduce the window |
-| Malicious SEC/narrative content rendered into HTML | Stored XSS or visual defacement | Dynamic strings pass through `html.escape`; tables escape headers and cells; no user-generated content | No formal XSS/browser-security assessment (A-06) |
-| Data poisoning or restatement | Misleading financial output | Validation layer, deterministic JSON, golden hashes, filing links | Hash checks detect change, not correctness; requires filing spot-checks (A-07) |
+| Malicious SEC/narrative content rendered into HTML | Stored XSS or visual defacement | Every dynamic string is escaped, including table headers/cells and inline Plotly JSON; synthetic XSS tests | No CSP; defacement/phishing remains possible if escaping regresses |
+| Data poisoning or restatement | Misleading financial output | Validation layer, deterministic JSON, golden hashes, filing links, refresh PR review | Hashes are regression, not authenticity; review and branch protection are the integrity gate |
 | Unauthorized push to `main` | Arbitrary code or content published | GitHub authentication; CI required on pushes/PRs | Branch protection could not be verified from the audit environment (A-02) |
-| CI token abuse | Unauthorized PRs or content writes | Workflow-scoped permissions; refresh job limited to `contents`/`pull-requests` write | A compromised workflow can still open/update its data PR |
+| CI token abuse | Unauthorized PRs or content writes | CI is read-only; refresh scopes `contents`/`pull-requests` write; Pages is scoped | A compromised refresh workflow can still open/update its data PR |
 | Denial of service or workflow spam | Wasted CI minutes; delayed releases | GitHub-hosted runners; concurrency groups for Pages and SEC refresh | A public repository can still receive abusive PRs/issues; GitHub controls apply |
 | PII exposure | Privacy harm | No user accounts, forms, cookies or telemetry; only public filings | Third-party filing content could contain personal names; it is public source data |
 | Static-site defacement | Reputational damage | Pages deploys only from `main`; CI build and hash check | Depends on repository and GitHub account security |
@@ -84,4 +84,4 @@ Review this model when any of the following changes:
 - user input, accounts, cookies or any server-side component;
 - a security-relevant bug, incident or disclosure.
 
-Last reviewed: 2026-12-11 against `v1.0.9` (`24498dd`).
+Last reviewed: 2026-12-11 against `v1.0.13`.

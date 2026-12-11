@@ -20,11 +20,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 
 from mag7 import paths
+from mag7.sec.xml import parse_xml
 from mag7.companies.provenance import annual_filings
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label
@@ -160,7 +160,7 @@ def get_instance(accession: str, label: str, refresh: bool) -> bytes:
 
 def parse_segments(xml_bytes: bytes) -> dict[str, dict[str, float]]:
     """Return {end_date: {member: revenue}} from the XBRL instance."""
-    root = ET.fromstring(xml_bytes)
+    root = parse_xml(xml_bytes)
     ns = "{http://www.xbrl.org/2003/instance}"
     contexts: dict[str, tuple[str | None, dict[str, str]]] = {}
     for ctx in root.findall(ns + "context"):
@@ -201,7 +201,7 @@ def parse_scalar_fact(xml_bytes: bytes, localname: str, end: str) -> float | Non
     Balance sheet facts use <instant>; income statement facts use
     <startDate>/<endDate>. Both are accepted and dimensioned facts are discarded.
     """
-    root = ET.fromstring(xml_bytes)
+    root = parse_xml(xml_bytes)
     ns = "{http://www.xbrl.org/2003/instance}"
     ctx_info: dict[str, tuple[str | None, bool]] = {}
     for ctx in root.findall(ns + "context"):

@@ -38,10 +38,12 @@ jobs:
           for ticker in NVDA AAPL MSFT GOOGL AMZN META TSLA; do
             python -m mag7 fetch "$ticker" --refresh
           done
-      - name: Rebuild dashboards and hashes
-        run: |
-          make PYTHON=python build
-          make PYTHON=python hashes
+      - name: Rebuild dashboards
+        run: make PYTHON=python build
+      - name: Tests before accepting hashes
+        run: python -m pytest -q -m "not raw" -k "not test_generated_html_matches_hash_manifest"
+      - name: Refresh golden hashes
+        run: make PYTHON=python hashes
       - name: Full extraction tests
         run: make PYTHON=python test-full
       - name: Open or update data PR
@@ -59,6 +61,9 @@ jobs:
             - `data/*_fy.json` and `data/*_quarters.json`
             - `data/*_price.csv` if prices were refreshed manually
             - `tests/golden_html.json`
+
+            The hash update is a regression snapshot, not an authenticity control. Review the data
+            diff before merging; branch protection and review are the real integrity gate.
           add-paths: |
             data/
             tests/golden_html.json

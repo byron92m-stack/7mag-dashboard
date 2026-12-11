@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.13 — 2026-12-11
+
+- Security hardening: escaped every dynamic string in the generic and NVIDIA renderers, including
+  table headers/cells, KPI metadata and inline Plotly JSON. Added synthetic XSS regression tests.
+- CI now runs with `permissions: contents: read`; the gitleaks archive is checksum-verified;
+  `pip-audit` is pinned and Dependabot watches pip and GitHub Actions.
+- The SEC refresh workflow runs non-hash tests before accepting new golden hashes, and the PR body
+  states that review/branch protection is the integrity gate.
+- SEC XML parsing now rejects DTD/entity declarations and documents over 100 MB; cache paths are
+  sanitised before use.
+- Added the adversarial security review to `docs/audit/`, updated the threat model and checklist,
+  and documented the remaining CSP/lockfile/CodeQL/SBOM backlog.
+
 ## 1.0.12 — 2026-12-11
 
 - Editorial cleanup: AAPL no longer shows a duplicate `EPS (TTM)` row when its valuation basis is

@@ -26,11 +26,16 @@ commit being released.
 - [ ] `pip-audit -r requirements.txt` reports no known vulnerabilities.
 - [ ] `gitleaks detect --source . --redact --no-banner` passes.
 - [ ] No new secrets, tokens or personal data in the diff.
-- [ ] Runtime dependencies remain pinned.
+- [ ] Runtime dependencies remain pinned; `pip-audit` is pinned.
 - [ ] GitHub Actions remain pinned by commit SHA.
-- [ ] Workflow permissions are still least-privilege.
+- [ ] Workflow permissions are still least-privilege; CI is read-only.
+- [ ] Downloaded binaries are checksum-verified (gitleaks).
 - [ ] Branch protection requires the `CI` check and review (verify in repository settings).
-- [ ] Dependency and workflow changes were reviewed explicitly.
+- [ ] Dependency and workflow changes were reviewed explicitly; Dependabot is enabled.
+- [ ] XSS regression tests pass with synthetic payloads.
+- [ ] Dynamic strings are escaped in tables, KPIs and inline Plotly JSON.
+- [ ] SEC XML rejects DTD/entities and oversized documents.
+- [ ] SEC cache paths are sanitised.
 
 ## Deployment
 
@@ -54,6 +59,7 @@ commit being released.
 - [ ] Chart titles and table headers describe the metric basis.
 - [ ] Colour is not the only carrier of meaning.
 - [ ] A formal accessibility review is scheduled when the UI changes.
+- [ ] CSP/security-header limitations are documented (GitHub Pages + inline Plotly).
 
 ## Sign-off
 
@@ -71,7 +77,9 @@ pytest -q
 pytest -q -m "not raw"
 pip-audit -r requirements.txt
 
-curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz
+curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+tar -xzf gitleaks.tar.gz gitleaks
 ./gitleaks detect --source . --redact --no-banner
 ```
 

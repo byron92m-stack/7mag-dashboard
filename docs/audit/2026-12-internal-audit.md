@@ -13,8 +13,10 @@
 
 > **Post-audit addendum (2026-12-11).** An independent financial review of `v1.0.10` found F-01, a
 > high-severity DCF base-year disclosure issue, plus medium/low observations. See
-> [2026-12-financial-review.md](2026-12-financial-review.md). The original audit below did not
-> cover that review; the high finding is recorded and resolved in the addendum.
+> [2026-12-financial-review.md](2026-12-financial-review.md). A later adversarial security review
+> of `v1.0.12` found stored XSS and CI/supply-chain hardening gaps; see
+> [2026-12-security-review.md](2026-12-security-review.md). The original audit below did not cover
+> those reviews; the findings are recorded and resolved in the addenda.
 
 ## Executive summary
 

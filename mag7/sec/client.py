@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -20,6 +21,23 @@ from mag7.config import Company
 DEFAULT_USER_AGENT = (
     f"mag7-dashboard/{__version__} (offline placeholder; set SEC_USER_AGENT)"
 )
+
+
+def _safe_label(label: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", str(label)).strip("._")
+    return cleaned or "filing"
+
+
+def _safe_accession(accession: str) -> str:
+    cleaned = re.sub(r"\D", "", str(accession))
+    if not cleaned:
+        raise ValueError("invalid SEC accession")
+    return cleaned
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", Path(str(name)).name).strip("._")
+    return cleaned or "instance.xml"
 
 
 class SecClient:
@@ -120,12 +138,13 @@ class SecClient:
         raw_dir: Path,
         refresh: bool = False,
     ) -> dict:
-        accn_path = accession.replace("-", "")
+        accn_path = _safe_accession(accession)
+        safe_label = _safe_label(label)
         url = (
             f"https://www.sec.gov/Archives/edgar/data/{company.cik_int}/"
             f"{accn_path}/index.json"
         )
-        return self.get_json(url, raw_dir / f"index_{label}.json", refresh)
+        return self.get_json(url, raw_dir / f"index_{safe_label}.json", refresh)
 
     def filing_instance(
         self,
@@ -136,7 +155,9 @@ class SecClient:
         kind: str = "10k",
         refresh: bool = False,
     ) -> bytes:
-        accn_path = accession.replace("-", "")
+        accn_path = _safe_accession(accession)
+        safe_label = _safe_label(label)
+        safe_kind = _safe_label(kind)
         base = f"https://www.sec.gov/Archives/edgar/data/{company.cik_int}/{accn_path}"
         index = self.filing_index(company, accession, label, raw_dir, refresh)
         files = [
@@ -148,8 +169,9 @@ class SecClient:
             raise SystemExit(
                 f"XBRL instance not found for {company.ticker} {label} ({accession})"
             )
+        filename = _safe_filename(files[0])
         return self.get(
-            f"{base}/{files[0]}",
-            raw_dir / f"{kind}_{label}.xml",
+            f"{base}/{filename}",
+            raw_dir / f"{safe_kind}_{safe_label}.xml",
             refresh,
         )

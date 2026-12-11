@@ -52,6 +52,18 @@ from mag7.analytics.metrics import (
 )
 
 NV_GREEN = "#76b900"
+
+
+def _json_for_script(value) -> str:
+    """Serialize JSON for an inline <script> without allowing tag breakout."""
+    return (
+        json.dumps(value, ensure_ascii=False)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
 NV_DARK = "#1b5e20"
 NV_RED = "#c62828"
 NV_BLUE = "#1565c0"
@@ -878,9 +890,12 @@ def build_dashboard(
 
     # ---------- Tablas ----------
     def table(headers, rows, table_id):
-        th = "".join(f"<th>{h}</th>" for h in headers)
+        th = "".join(f"<th>{escape(str(h))}</th>" for h in headers)
         trs = "".join(
-            "<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows
+            "<tr>"
+            + "".join(f"<td>{escape(str(c))}</td>" for c in row)
+            + "</tr>"
+            for row in rows
         )
         return (
             f'<div class="table-wrap"><table id="{table_id}" class="data-table">'
@@ -1642,9 +1657,9 @@ def build_dashboard(
 <div id="tab-q3fy27" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-q3fy27" aria-hidden="true">
   <h2>Q3 FY2027 — Quarter ended October 25, 2026</h2>
   <div class="note">
-    Source: 10-Q filed on {Q['latest_10q']['filed']} (accession
-    <code>{Q['latest_10q']['accn']}</code>), SEC XBRL data.
-    {Q['meta']['note_q4_weeks']}
+    Source: 10-Q filed on {escape(str(Q['latest_10q']['filed']))} (accession
+    <code>{escape(str(Q['latest_10q']['accn']))}</code>), SEC XBRL data.
+    {escape(str(Q['meta']['note_q4_weeks']))}
   </div>
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Q3 FY2027 Revenue</div><div class="value">{fmt_b(q_rev[-1])}</div><div class="delta">{fmt_signed(q_rev_yoy, 1, "%")} YoY · {fmt_signed(q_rev_qoq, 1, "%")} QoQ</div></div>
@@ -1914,7 +1929,7 @@ li { margin: 4px 0; }
 <div id="tab-valuation" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valuation" aria-hidden="true">
   <h2>Valuation — Is NVDA Overvalued or Undervalued?</h2>
   <div class="kpi-grid">
-    <div class="kpi"><div class="label">Current Price</div><div class="value">{fmt_price(current_price)}</div><div class="delta">{price_date} · {price_source}</div></div>
+    <div class="kpi"><div class="label">Current Price</div><div class="value">{fmt_price(current_price)}</div><div class="delta">{escape(str(price_date))} · {escape(str(price_source))}</div></div>
     <div class="kpi green"><div class="label">Fair Value Base</div><div class="value">{fmt_price(fair_base)}</div><div class="delta">Range {fmt_price(fair_low)} – {fmt_price(fair_high)}</div></div>
     <div class="kpi orange"><div class="label">Verdict</div><div class="value">{verdict}</div><div class="delta">vs base {fmt_signed(upside_base, 1, "%")}</div></div>
     <div class="kpi red"><div class="label">DCF Base (FY2026 actual)</div><div class="value">{fmt_price(dcf_base)}</div><div class="delta">10-year FCFF · FY2026 actual base</div></div>
@@ -1995,7 +2010,7 @@ li { margin: 4px 0; }
     charts_js = ""
     for key, fig in figs.items():
         fig_dict = json.loads(fig.to_json())
-        charts_js += f"var {key} = {json.dumps(fig_dict, ensure_ascii=False)};\n"
+        charts_js += f"var {key} = {_json_for_script(fig_dict)};\n"
 
     plot_calls = ""
     for key in figs:

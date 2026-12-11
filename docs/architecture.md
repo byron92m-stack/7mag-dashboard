@@ -57,6 +57,8 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   │   ├── dcf.py          DCF scenarios and reverse DCF solvers
 │   │   ├── altman.py       Altman Z-Score model
 │   │   └── compare.py      TTM model for the seven-company comparison
+│   ├── sec/
+│   │   └── xml.py          Safe XML parsing for SEC instances
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
 │       ├── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META/TSLA)
@@ -72,6 +74,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── test_compare.py     Mag7 TTM comparison tests
 │   ├── test_company_metrics.py  Canonical metric tests
 │   ├── test_nvda_models.py  EVA/DCF/Altman unit and NVDA regression tests
+│   ├── test_security.py    XSS, XML guard and cache-path security tests
 │   ├── test_html.py        HTML language, ARIA and hash-manifest checks
 │   ├── golden_html.json    SHA256 manifest for generated dashboards
 │   ├── test_cli.py         CLI dispatch and SEC contact guard

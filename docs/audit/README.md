@@ -22,6 +22,7 @@ repository; it is not a third-party certification.
 |---|---|
 | [2026-12-internal-audit.md](2026-12-internal-audit.md) | Internal audit for `v1.0.9` (`24498dd`) |
 | [2026-12-financial-review.md](2026-12-financial-review.md) | Independent financial review of `v1.0.10` and disposition |
+| [2026-12-security-review.md](2026-12-security-review.md) | Adversarial security review of `v1.0.12` and disposition |
 | [threat-model.md](threat-model.md) | Assets, trust boundaries, threats and controls |
 | [checklist.md](checklist.md) | Reusable release audit checklist and commands |
 
@@ -52,7 +53,9 @@ pip-audit -r requirements.txt      # dependency audit
 `gitleaks` runs in CI. To run it locally, install the pinned version used by CI:
 
 ```bash
-curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz
+curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+tar -xzf gitleaks.tar.gz gitleaks
 ./gitleaks detect --source . --redact --no-banner
 ```
 
@@ -64,8 +67,9 @@ full audit at least quarterly and after any security-relevant change.
 ## Current status
 
 - **Audited release:** `v1.0.9` (`24498dd`), 2026-12-11.
-- **Post-audit review:** `v1.0.10` (`22227ff`); F-01 high DCF base-year disclosure resolved in
-  `v1.0.11`. See the financial review addendum.
-- **Result:** internal audit found no critical or high findings; the financial review addendum
-  records one high finding, now resolved.
+- **Post-audit reviews:** `v1.0.10` financial review (F-01 high, resolved in `v1.0.11`) and
+  `v1.0.12` adversarial security review (0 critical/high, medium/low findings resolved or
+  documented in `v1.0.13`).
+- **Result:** internal audit found no critical or high findings; the addenda record the post-audit
+  findings and dispositions.
 - **Published site:** all nine HTML files matched the local SHA256 values at audit time.
