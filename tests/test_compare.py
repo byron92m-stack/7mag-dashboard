@@ -21,9 +21,9 @@ def test_comparison_has_seven_companies_and_ttm_metrics() -> None:
         company = companies[ticker]
         assert company["revenue"] and company["revenue"] > 0
         assert company["net_income"] is not None
-        assert company["fcf"] is not None
-        assert company["period_end"]
-        assert company["ttm_basis"]
+        assert company["fcf_ttm"] is not None
+        assert company["balance_date"]
+        assert company["ttm_window"]
         assert len(company["strengths"]) == 3
         assert len(company["weaknesses"]) == 3
         assert len(company["risks"]) == 3
@@ -38,7 +38,7 @@ def test_ttm_formulas_for_known_companies() -> None:
     assert companies["NVDA"]["revenue"] == pytest.approx(361_784_000_000, rel=1e-3)
     assert companies["AMZN"]["revenue"] == pytest.approx(797_500_000_000, rel=1e-3)
     assert companies["MSFT"]["revenue"] == pytest.approx(346_400_000_000, rel=1e-3)
-    assert companies["AMZN"]["fcf"] < 0
+    assert companies["AMZN"]["fcf_ttm"] < 0
 
 
 def test_comparison_html_builds_and_is_deterministic(tmp_path: Path) -> None:

@@ -43,7 +43,7 @@ export SEC_USER_AGENT="Your Name your@email.com"   # required for network
 - Never hand-edit generated `*_dashboard.html` or `mag7_comparison.html`; rebuild them.
 - Generated HTML is not versioned; `pages.yml` builds and deploys `_site/` as a Pages artifact.
 - Keep committed JSON deterministic: no `date.today()` or timestamps in generated artifacts.
-- Keep comparison and company dashboards consistent: P/E TTM, net-cash definition, ROIC basis, TTM windows.
+- Keep comparison and company dashboards consistent: P/E (TTM), net-cash definition, ROIC basis and TTM windows.
 - Do not change metric definitions or fiscal logic without updating the relevant `README.md` section and tests.
 - Never commit `data/raw/`, secrets or personal data.
 - Network SEC downloads require `SEC_USER_AGENT`; use `--offline` when caches are present.
@@ -71,7 +71,7 @@ The scheduled `SEC data refresh` workflow needs the `SEC_USER_AGENT` repository 
 
 ## Known debt (do not “fix” opportunistically)
 
-- Annual/quarterly adapters and `price.py` are highly duplicated.
-- Generated HTML makes `.git` large; there is no LFS or CI-based deployment yet.
+- Annual/quarterly adapters still contain company-specific builders; `price.py` is shared.
+- Generated HTML is not versioned; Pages deploys from an Actions artifact.
 
 Address these only in a dedicated refactor with its own tests and audit.

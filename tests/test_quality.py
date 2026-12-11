@@ -104,16 +104,16 @@ def test_roic_uses_gross_capital() -> None:
     for company in report["companies"]:
         expected = (company["equity"] or 0) + (company["total_debt"] or 0)
         assert company["invested_capital"] == pytest.approx(expected, abs=1)
-        if company["roic"] is not None:
+        if company["roic_gross_capital"] is not None:
             nopat = (company["operating_income"] or 0) * 0.79
-            assert company["roic"] == pytest.approx(nopat / expected * 100, rel=1e-6)
+            assert company["roic_gross_capital"] == pytest.approx(nopat / expected * 100, rel=1e-6)
 
 
 def test_comparison_net_cash_matches_company_balance() -> None:
     report = build_comparison()
     for company in report["companies"]:
-        assert company["period_end"]
-        assert company["ttm_basis"]
+        assert company["balance_date"]
+        assert company["ttm_window"]
         assert company["net_cash"] is not None
 
 
@@ -140,4 +140,4 @@ def test_known_net_cash_and_roic_values() -> None:
     for ticker, expected in net_cash_b.items():
         assert companies[ticker]["net_cash"] / 1e9 == pytest.approx(expected, abs=0.01)
     for ticker, expected in roic.items():
-        assert companies[ticker]["roic"] == pytest.approx(expected, rel=1e-4)
+        assert companies[ticker]["roic_gross_capital"] == pytest.approx(expected, rel=1e-4)

@@ -19,6 +19,18 @@ from plotly.offline import get_plotlyjs
 from plotly.subplots import make_subplots
 
 from mag7 import paths
+from mag7.analytics.company_metrics import (
+    ebitda as compute_ebitda,
+    enterprise_value,
+    eps_from_net,
+    ev_ebitda as compute_ev_ebitda,
+    fcf as compute_fcf,
+    fcf_yield as compute_fcf_yield,
+    latest_balance,
+    net_cash as compute_net_cash,
+    pe as compute_pe,
+    ttm_value,
+)
 from mag7.analytics.metrics import (
     fmt_b,
     fmt_eps,
@@ -138,21 +150,21 @@ def _load_price(path: Path | None) -> dict:
         return {}
 
 
-def _ttm_flow(D: dict, Q: dict | None, key: str):
-    """TTM = last fiscal year + current YTD - prior-year YTD (if a newer 10-Q exists)."""
-    annual = (D.get("income") or {}).get(key) or []
-    annual_value = annual[-1] if annual else None
-    if not Q or annual_value is None:
-        return annual_value
+def _ttm(D: dict, Q: dict | None, block: str, key: str):
+    series = (D.get(block) or {}).get(key) or []
+    annual = series[-1] if series else None
     annual_end = D["fiscal_year_ends"][-1]
+    if not Q:
+        return ttm_value(annual, None, None, annual_end, None)
     q_end = (Q.get("latest_10q") or {}).get("end")
-    if not q_end or annual_end >= q_end:
-        return annual_value
-    current = (Q.get("ytd_income") or {}).get(key)
-    prior = ((Q.get("prior_year") or {}).get("ytd_income") or {}).get(key)
-    if current is None or prior is None:
-        return annual_value
-    return annual_value + current - prior
+    ytd_block = "ytd_income" if block == "income" else "ytd_cashflow"
+    current = (Q.get(ytd_block) or {}).get(key)
+    prior = ((Q.get("prior_year") or {}).get(ytd_block) or {}).get(key)
+    return ttm_value(annual, current, prior, annual_end, q_end)
+
+
+def _ttm_flow(D: dict, Q: dict | None, block: str, key: str):
+    return _ttm(D, Q, block, key).value
 
 
 def build_dashboard(
@@ -202,10 +214,9 @@ def build_dashboard(
             for i in range(len(years))
         ]
 
-    q_net_cash = None
-    if Q and Q.get("latest_10q", {}).get("end") and Q["latest_10q"]["end"] > ends[-1]:
-        q_balance = (Q.get("balance") or {}).get("net_cash") or []
-        q_net_cash = q_balance[-1] if q_balance else None
+    q_end = (Q.get("latest_10q") or {}).get("end") if Q else None
+    latest_bal, balance_date = latest_balance(balance, (Q or {}).get("balance"), ends[-1], q_end)
+    latest_net_cash = compute_net_cash(latest_bal)
 
     fcf = cashflow["fcf"]
     cfo = cashflow["cfo"]
@@ -235,13 +246,25 @@ def build_dashboard(
     market_cap_meta = meta.get("market_cap") or []
     market_cap_last = market_cap_meta[last] if market_cap_meta else None
     market_cap_current = price_value * shares_last if price_value and shares_last else market_cap_last
-    pe_current = safe_div(price_value, eps[last]) if price_value else None
-    ttm_net = _ttm_flow(D, Q, "net_income")
-    ttm_eps = safe_div(ttm_net, shares_last) or _ttm_flow(D, Q, "eps_diluted")
-    pe_ttm = safe_div(price_value, ttm_eps) if price_value and ttm_eps else None
-    ev_current = (market_cap_current - (net_cash[last] or 0)) if market_cap_current is not None else None
-    ev_ebitda = safe_div(ev_current, ebitda[last]) if ebitda[last] else None
-    fcf_yield = pct(fcf[last], market_cap_current) if market_cap_current else None
+    pe_current = compute_pe(price_value, eps[last])
+    ttm_net = _ttm_flow(D, Q, "income", "net_income")
+    ttm_eps = eps_from_net(ttm_net, shares_last)
+    pe_ttm = compute_pe(price_value, ttm_eps)
+    ttm_ebit = _ttm_flow(D, Q, "income", "operating_income")
+    ttm_da = _ttm_flow(D, Q, "cashflow", "depreciation_amortization")
+    ebitda_ttm = compute_ebitda(ttm_ebit, ttm_da)
+    ttm_fcf = _ttm_flow(D, Q, "cashflow", "fcf")
+    if ttm_fcf is None:
+        ttm_fcf = compute_fcf(
+            _ttm_flow(D, Q, "cashflow", "cfo"),
+            _ttm_flow(D, Q, "cashflow", "capex"),
+        )
+    ev_current = enterprise_value(market_cap_current, net_cash[last])
+    ev_ttm = enterprise_value(market_cap_current, latest_net_cash)
+    ev_ebitda = compute_ev_ebitda(ev_current, ebitda[last])
+    ev_ebitda_ttm = compute_ev_ebitda(ev_ttm, ebitda_ttm)
+    fcf_yield = compute_fcf_yield(fcf[last], market_cap_current)
+    fcf_yield_ttm = compute_fcf_yield(ttm_fcf, market_cap_current)
     div_yield = pct(dividends[last], market_cap_current) if market_cap_current and dividends[last] else None
 
     figs: dict[str, go.Figure] = {}
@@ -533,7 +556,7 @@ def build_dashboard(
                 if q_show_ytd:
                     row.append(fmt_m(ytd))
                 q_seg_rows.append(row)
-            headers = ["Producto", q_labels[-1], prior_label, "Chg. %"] + (
+            headers = ["Product", q_labels[-1], prior_label, "Chg. %"] + (
                 [q["ytd"]["label"]] if q_show_ytd else []
             )
             table_q_segments = _table(headers, q_seg_rows, "table-q-segments")
@@ -621,8 +644,8 @@ def build_dashboard(
   <div class="kpi green"><div class="label">Net margin</div><div class="value">{fmt_pct(net_margin[last])}</div><div class="delta">ROE {fmt_pct(roe[last])}</div></div>
   <div class="kpi"><div class="label">Diluted EPS</div><div class="value">{fmt_eps(eps[last])}</div><div class="delta">{fmt_signed(eps_growth[last], 1, "%")} vs prior year</div></div>
   <div class="kpi green"><div class="label">FCF {years[last]}</div><div class="value">{fmt_b(fcf[last])}</div><div class="delta">FCF margin {fmt_pct(fcf_margin[last])}</div></div>
-  <div class="kpi green"><div class="label">Net cash {years[last]}</div><div class="value">{fmt_b(net_cash[last])}</div><div class="delta">{f'Latest quarter {fmt_b(q_net_cash)} · debt {fmt_b(total_debt[last])}' if q_net_cash is not None else f'Total debt {fmt_b(total_debt[last])}'}</div></div>
-  <div class="kpi orange"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{('P/E TTM ' + fmt_x(pe_ttm, 1)) if pe_ttm else 'Price not available'}</div></div>
+  <div class="kpi green"><div class="label">Net cash {balance_date}</div><div class="value">{fmt_b(latest_net_cash)}</div><div class="delta">FY {years[last]}: {fmt_b(net_cash[last])} · debt {fmt_b(total_debt[last])}</div></div>
+  <div class="kpi orange"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{('P/E (TTM) ' + fmt_x(pe_ttm, 1)) if pe_ttm else 'Price not available'}</div></div>
 </div>
 """
 
@@ -633,26 +656,28 @@ def build_dashboard(
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Current price</div><div class="value">${price_value:,.2f}</div><div class="delta">{price.get('as_of','')} · {price.get('source','CSV')}</div></div>
     <div class="kpi green"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{f'{shares_last/1e9:,.2f}B' if shares_last else '—'} diluted shares</div></div>
-    <div class="kpi green"><div class="label">P/E TTM</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">FY {years[last]}: {fmt_x(pe_current, 1)} · EPS TTM {fmt_eps(ttm_eps)}</div></div>
-    <div class="kpi green"><div class="label">FCF yield</div><div class="value">{fmt_pct(fcf_yield)}</div><div class="delta">Dividend {fmt_pct(div_yield)}</div></div>
+    <div class="kpi green"><div class="label">P/E (TTM)</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">FY {years[last]}: {fmt_x(pe_current, 1)} · EPS (TTM) {fmt_eps(ttm_eps)}</div></div>
+    <div class="kpi green"><div class="label">FCF yield (TTM)</div><div class="value">{fmt_pct(fcf_yield_ttm)}</div><div class="delta">FY {years[last]}: {fmt_pct(fcf_yield)} · Div {fmt_pct(div_yield)}</div></div>
   </div>
   {_table(["Metric", "Value"], [
       ["Price", f"${price_value:,.2f}"],
       ["Date / source", f"{price.get('as_of','')} · {price.get('source','CSV')}"],
       ["Diluted shares", f"{shares_last/1e9:,.2f}B" if shares_last else "—"],
       ["Market cap", fmt_b(market_cap_current)],
-      ["Net cash " + years[last], fmt_b(net_cash[last])],
-      *([["Net cash latest quarter", fmt_b(q_net_cash)]] if q_net_cash is not None else []),
-      ["Enterprise value", fmt_b(ev_current)],
-      ["P/E TTM", fmt_x(pe_ttm, 1)],
-      ["P/E FY", fmt_x(pe_current, 1)],
-      ["EPS TTM", fmt_eps(ttm_eps)],
-      ["EPS FY", fmt_eps(eps[last])],
-      ["EV/EBITDA", fmt_x(ev_ebitda, 1)],
-      ["FCF yield", fmt_pct(fcf_yield)],
+      ["Net cash " + balance_date, fmt_b(latest_net_cash)],
+      ["Balance date", balance_date],
+      ["Enterprise value (TTM)", fmt_b(ev_ttm)],
+      ["P/E (TTM)", fmt_x(pe_ttm, 1)],
+      ["P/E (FY)", fmt_x(pe_current, 1)],
+      ["EPS (TTM)", fmt_eps(ttm_eps)],
+      ["EPS (FY)", fmt_eps(eps[last])],
+      ["EV/EBITDA (TTM)", fmt_x(ev_ebitda_ttm, 1)],
+      ["EV/EBITDA (FY)", fmt_x(ev_ebitda, 1)],
+      ["FCF yield (TTM)", fmt_pct(fcf_yield_ttm)],
+      ["FCF yield (FY)", fmt_pct(fcf_yield)],
       ["Dividend yield", fmt_pct(div_yield)],
   ], "table-valuation")}
-  <div class="note">Reference multiples, not investment advice. Market cap uses price × diluted shares. Net cash = cash + short-term investments + marketable securities (current and non-current) − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
+  <div class="note">Reference multiples, not investment advice. TTM is primary; FY is shown for reference. Market cap uses price × diluted shares. Net cash uses the latest reported balance and equals cash + short-term investments + marketable securities (current and non-current) − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
 """
     else:
         valuation_note = (
@@ -825,7 +850,7 @@ window.addEventListener('resize', () => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(company.name)} ({company.ticker}) — Dashboard financiero</title>
+<title>{escape(company.name)} ({company.ticker}) — Financial dashboard</title>
 <script>{plotly_js}</script>
 <style>{css}</style>
 </head>

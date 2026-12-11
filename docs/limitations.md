@@ -21,7 +21,7 @@ Data caveats, model limits and non-advice notice. Back to [README](../README.md)
 - Apple's latest 10-Q is Q3 FY2026; Q4 FY2026 is reported in the 10-K and the next 10-Q will be
   Q1 FY2027. The quarterly tab therefore covers Q1–Q3 FY2026.
 - Apple does not break out interest expense in the income statement, so the generic renderer does
-  not calculate WACC/EVA for AAPL. Its valuation tab uses reference P/E, EV/EBITDA and FCF-yield
+  not calculate WACC/EVA for AAPL. Its valuation tab uses reference P/E (TTM), EV/EBITDA (TTM) and FCF yield (TTM)
   multiples, not a DCF.
 - Microsoft changed its reportable segments in FY2027 to **Agents & Infrastructure** and
   **Devices & Consumer**. The annual FY2022–FY2026 series uses the previous three segments; the

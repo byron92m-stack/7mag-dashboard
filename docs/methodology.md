@@ -17,17 +17,17 @@ WACC, EVA, Altman, segments, splits, valuation and accounting checks. Back to [R
 The WACC weights use `EntityPublicFloat` (or the optional market-cap CSV); the Valuation tab uses
 the current market price. At NVIDIA's debt level the difference is immaterial (D/V below 1%).
 
-### EVA and ROIC
+### EVA and ROIC (EVA, net capital)
 
 - `NOPAT = EBIT × (1 − 21%)`
 - `Invested capital = equity + debt − cash and marketable securities`
-- `ROIC = NOPAT / invested capital`
+- `ROIC (EVA, net capital) = NOPAT / invested capital`
 - `EVA = NOPAT − WACC × invested capital`
-- `Spread = ROIC − WACC`
+- `Spread = ROIC (EVA, net capital) − WACC`
 
-Because cash and marketable securities are subtracted, ROIC can exceed 100% in years with a large
+Because cash and marketable securities are subtracted, ROIC (EVA, net capital) can exceed 100% in years with a large
 cash pile. This is intentional in the NVIDIA EVA model. The Mag7 comparison uses gross capital
-(equity + total debt) instead, so its ROIC is not directly comparable with the NVIDIA EVA ROIC.
+(equity + total debt) instead, so its ROIC (comparison, gross capital) is not directly comparable with the NVIDIA EVA ROIC.
 
 ### Altman Z-Score
 
@@ -77,8 +77,8 @@ other scenarios.
 
 The **Valuation** tab combines three views:
 
-- **Relative valuation:** 35–45x P/E, 30–40x EV/EBITDA and 40–50x P/FCF. The fair value range is
-  **$165.25–$220.50** and the base is **$194.21** (40x P/E and 35x EV/EBITDA).
+- **Relative valuation:** 35–45x P/E (FY), 30–40x EV/EBITDA (FY) and 40–50x P/FCF. The fair value range is
+  **$165.25–$220.50** and the base is **$194.21** (40x P/E (FY) and 35x EV/EBITDA (FY)).
 - **Conservative FCFF DCF:** 10-year explicit forecast with revenue growth fading from 18% to 3%,
   EBIT margin fading from 58% to 50%, 21% tax, D&A 1.5% of revenue, capex 3.0%, ΔNWC 12% of ΔRevenue,
   and a 13.8% WACC. Bear/base/bull values are **$35.26 / $52.22 / $76.18** per share. This is a

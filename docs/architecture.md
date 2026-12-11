@@ -52,6 +52,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   │       └── price.py        Nasdaq close -> data/tsla_price.csv
 │   ├── analytics/
 │   │   ├── metrics.py      Pure ratio and formatting helpers
+│   │   ├── company_metrics.py  Canonical TTM/valuation metrics
 │   │   └── compare.py      TTM model for the seven-company comparison
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
@@ -66,6 +67,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── test_meta.py        Meta golden tests
 │   ├── test_tsla.py        Tesla golden tests
 │   ├── test_compare.py     Mag7 TTM comparison tests
+│   ├── test_company_metrics.py  Canonical metric tests
 │   ├── test_html.py        HTML language, ARIA and hash-manifest checks
 │   ├── golden_html.json    SHA256 manifest for generated dashboards
 │   ├── test_cli.py         CLI dispatch and SEC contact guard

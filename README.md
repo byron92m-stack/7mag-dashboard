@@ -22,8 +22,8 @@ to open the dashboards.
 ## What this demonstrates
 
 - **Data engineering:** SEC XBRL extraction, normalization, caching, provenance and validation.
-- **Financial analysis:** TTM windows, margins, FCF, ROIC, Rule of 40, relative valuation, DCF and
-  reverse DCF.
+- **Financial analysis:** TTM windows, margins, FCF, ROIC (EVA and gross-capital definitions),
+  Rule of 40, relative valuation, DCF and reverse DCF.
 - **Software engineering:** typed Python, shared adapter base, golden tests, hash manifests and CI.
 - **Security and operations:** no PII or secrets, declared SEC contact, `pip-audit`, `gitleaks`,
   and GitHub Pages deployed from a build artifact.
@@ -58,7 +58,7 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.4
+- **Version:** 1.0.5
 - **Scope:** 7 companies + Mag7 TTM comparison
 - **Tests:** 64 total; 50 run without SEC caches
 - **Language:** English-only UI and code
@@ -71,7 +71,7 @@ compared against `tests/golden_html.json` instead of being committed.
 | Path | What lives there |
 |---|---|
 | `mag7/companies/` | Company adapters, shared SEC/fiscal base, Nasdaq prices |
-| `mag7/analytics/` | Ratio helpers and the TTM comparison model |
+| `mag7/analytics/` | Canonical derived metrics and the TTM comparison model |
 | `mag7/render/` | Plotly renderers: NVDA custom, generic company, Mag7 comparison |
 | `config/` | Company registry, balance rows, segment maps and narratives |
 | `tests/` | Golden JSON, formula/edge cases, HTML language/ARIA and hash manifest |
@@ -88,6 +88,8 @@ compared against `tests/golden_html.json` instead of being committed.
 | [Getting started](docs/getting-started.md) | Setup, fetch, build, validation and update runbook |
 | [Methodology and validation](docs/methodology.md) | WACC, EVA, Altman, segments, splits, DCF and checks |
 | [Publishing and customization](docs/operations.md) | Pages artifact, other hosts, themes and assumptions |
+| [Glossary](GLOSSARY.md) | Canonical metric names and period definitions |
+| [ADRs](docs/adr/) | Two ROIC bases and TTM-primary decisions |
 | [Limitations](docs/limitations.md) | Data caveats, model limits and non-advice notice |
 
 > The README is the entry point; each document contains the detailed reference.
@@ -121,9 +123,9 @@ helpers and renderer are shared.
 | Latest quarter | Income statement, balance sheet, cash flow, margins and YoY comparison |
 | Segments and geography | Company-specific revenue mix, validated against consolidated totals |
 | Ratios and returns | Margins, ROE, ROA, ROIC, liquidity, leverage and efficiency |
-| Valuation | Market cap, P/E TTM, EV/EBITDA, FCF yield and a valuation range |
+| Valuation | Market cap, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and a valuation range |
 | Thesis | Strengths, weaknesses, risks and opportunities per company |
-| Comparison | TTM ranking, Rule of 40, net cash, ROIC and a conclusion matrix |
+| Comparison | TTM ranking, Rule of 40, net cash, ROIC (comparison, gross capital) and a conclusion matrix |
 
 ## Quick start
 

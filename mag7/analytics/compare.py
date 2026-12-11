@@ -18,13 +18,26 @@ from statistics import median
 import yaml
 
 from mag7 import paths
+from mag7.analytics.company_metrics import (
+    ebitda,
+    enterprise_value,
+    eps_from_net,
+    ev_ebitda,
+    fcf,
+    fcf_yield,
+    latest_balance,
+    net_cash as compute_net_cash,
+    nopat,
+    pe,
+    roic_gross_capital,
+    ttm_value,
+)
 from mag7.analytics.metrics import pct, safe_div
 from mag7.config import get_company
 from mag7.normalize.periods import fiscal_year_label, quarter_label
 
 TICKERS = ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA"]
 NARRATIVES_PATH = paths.CONFIG_PATH.parent / "narratives.yaml"
-TAX_RATE = 0.21
 
 
 def _load_narratives() -> dict:
@@ -61,41 +74,23 @@ def _last(seq):
     return None
 
 
-def _ttm_flow(fy: dict, q: dict | None, block: str, key: str):
+def _ttm(fy: dict, q: dict | None, block: str, key: str):
     annual = _last(fy.get(block, {}).get(key, []))
-    if annual is None:
-        return None
-    if not q:
-        return annual
     annual_end = fy["fiscal_year_ends"][-1]
+    if not q:
+        return ttm_value(annual, None, None, annual_end, None)
     q_end = q.get("latest_10q", {}).get("end")
-    if not q_end or annual_end >= q_end:
-        return annual
     ytd_block = "ytd_income" if block == "income" else "ytd_cashflow"
     current = (q.get(ytd_block) or {}).get(key)
     prior = ((q.get("prior_year") or {}).get(ytd_block) or {}).get(key)
-    if current is None or prior is None:
-        return annual
-    return annual + current - prior
+    return ttm_value(annual, current, prior, annual_end, q_end)
 
 
-def _balance_context(fy: dict, q: dict | None):
-    annual_end = fy["fiscal_year_ends"][-1]
-    q_end = q.get("latest_10q", {}).get("end") if q else None
-    use_quarter = bool(q and q_end and annual_end < q_end)
-    block = q["balance"] if use_quarter else fy["balance"]
-    end = q_end if use_quarter else annual_end
-
-    def get(key, default=None):
-        value = block.get(key, default)
-        if isinstance(value, list):
-            return _last(value)
-        return value
-
-    return get, end
+def _ttm_flow(fy: dict, q: dict | None, block: str, key: str):
+    return _ttm(fy, q, block, key).value
 
 
-def _ttm_basis(fy: dict, q: dict | None, company) -> str:
+def _ttm_window(fy: dict, q: dict | None, company) -> str:
     annual = fy["fiscal_years"][-1]
     if not q:
         return f"{annual} (10-K)"
@@ -130,25 +125,22 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     dividends = _ttm_flow(fy, q, "cashflow", "dividends") or 0.0
     buybacks = _ttm_flow(fy, q, "cashflow", "buybacks") or 0.0
 
-    get_balance, period_end = _balance_context(fy, q)
-    cash = get_balance("cash")
-    debt_current = get_balance("debt_current") or 0.0
-    debt_noncurrent = get_balance("debt_noncurrent") or 0.0
-    total_debt = get_balance("total_debt") or (debt_current + debt_noncurrent)
-    net_cash = get_balance("net_cash")
-    if net_cash is None:
-        securities = (
-            (get_balance("marketable_total") or 0.0)
-            + (get_balance("marketable_securities_current") or 0.0)
-            + (get_balance("marketable_securities_noncurrent") or 0.0)
-            + (get_balance("short_term_investments") or 0.0)
-        )
-        net_cash = (cash or 0.0) + securities - (total_debt or 0.0)
+    annual_end = fy["fiscal_year_ends"][-1]
+    q_end = q.get("latest_10q", {}).get("end") if q else None
+    balance, balance_date = latest_balance(
+        fy["balance"], (q or {}).get("balance"), annual_end, q_end
+    )
+    get_balance = balance.get
+    cash = balance.get("cash")
+    debt_current = balance.get("debt_current") or 0.0
+    debt_noncurrent = balance.get("debt_noncurrent") or 0.0
+    total_debt = balance.get("total_debt") or (debt_current + debt_noncurrent)
+    net_cash = compute_net_cash(balance)
     securities = None
     if cash is not None and total_debt is not None and net_cash is not None:
         securities = net_cash + total_debt - cash
-    equity = get_balance("equity")
-    assets = get_balance("total_assets")
+    equity = balance.get("equity")
+    assets = balance.get("total_assets")
 
     # Growth: latest quarter YoY, plus 5-year annual CAGR.
     growth_q = None
@@ -176,16 +168,16 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     roe = pct(net, equity)
     roa = pct(net, assets)
     invested = (equity or 0.0) + (total_debt or 0.0)
-    roic = pct((operating or 0.0) * (1 - TAX_RATE), invested) if invested and invested > 0 else None
-    ebitda = (operating or 0.0) + (da or 0.0) if operating is not None else None
-    ev = (market_cap - net_cash) if market_cap is not None and net_cash is not None else None
-    pe = safe_div(market_cap, net)
-    ev_ebitda = safe_div(ev, ebitda)
-    fcf_yield = pct(fcf, market_cap)
+    roic_gross = roic_gross_capital(nopat(operating), equity, total_debt)
+    ebitda_ttm = ebitda(operating, da)
+    ev_ttm = enterprise_value(market_cap, net_cash)
+    pe_ttm = pe(price, eps_from_net(net, shares))
+    ev_ebitda_ttm = ev_ebitda(ev_ttm, ebitda_ttm)
+    fcf_yield_ttm = fcf_yield(fcf, market_cap)
     dividend_yield = pct(dividends, market_cap)
     net_cash_to_market_cap = pct(net_cash, market_cap)
-    net_debt_ebitda = safe_div(-net_cash, ebitda) if net_cash is not None and ebitda else None
-    eps_ttm = safe_div(net, shares)
+    net_debt_ebitda = safe_div(-net_cash, ebitda_ttm) if net_cash is not None and ebitda_ttm else None
+    eps_ttm = eps_from_net(net, shares)
     rule40 = (growth_q + fcf_margin) if growth_q is not None and fcf_margin is not None else None
     fcf_conversion = pct(fcf, net)
 
@@ -197,19 +189,19 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "color": company.colors.get("primary", "#175cd3"),
         "annual_latest": fy["fiscal_years"][-1],
         "quarter_latest": q.get("latest_10q", {}).get("label"),
-        "period_end": period_end,
+        "balance_date": balance_date,
         "filings": {
             "annual": fy.get("filings", {}),
             "latest_10q": q.get("latest_10q", {}),
         },
-        "ttm_basis": _ttm_basis(fy, q, company),
+        "ttm_window": _ttm_window(fy, q, company),
         "revenue": revenue,
         "gross_profit": gross,
         "operating_income": operating,
         "net_income": net,
         "cfo": cfo,
         "capex": capex,
-        "fcf": fcf,
+        "fcf_ttm": fcf,
         "da": da,
         "sbc": sbc,
         "dividends": dividends,
@@ -228,13 +220,13 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "fcf_margin": fcf_margin,
         "roe": roe,
         "roa": roa,
-        "roic": roic,
+        "roic_gross_capital": roic_gross,
         "invested_capital": invested,
-        "ebitda": ebitda,
-        "ev": ev,
-        "pe": pe,
-        "ev_ebitda": ev_ebitda,
-        "fcf_yield": fcf_yield,
+        "ebitda_ttm": ebitda_ttm,
+        "ev_ttm": ev_ttm,
+        "pe_ttm": pe_ttm,
+        "ev_ebitda_ttm": ev_ebitda_ttm,
+        "fcf_yield_ttm": fcf_yield_ttm,
         "dividend_yield": dividend_yield,
         "net_cash_to_market_cap": net_cash_to_market_cap,
         "net_debt_ebitda": net_debt_ebitda,
@@ -261,17 +253,17 @@ def build_comparison() -> dict:
 
     revenues = [c["revenue"] for c in companies if c.get("revenue") is not None]
     nets = [c["net_income"] for c in companies if c.get("net_income") is not None]
-    fcfs = [c["fcf"] for c in companies if c.get("fcf") is not None]
+    fcfs = [c["fcf_ttm"] for c in companies if c.get("fcf_ttm") is not None]
     growths = [c["growth_q"] for c in companies if c.get("growth_q") is not None]
-    pes = [c["pe"] for c in companies if c.get("pe") is not None and c["pe"] > 0]
+    pes = [c["pe_ttm"] for c in companies if c.get("pe_ttm") is not None and c["pe_ttm"] > 0]
 
     combined = {
         "companies": len(companies),
         "revenue": sum(revenues) if revenues else None,
         "net_income": sum(nets) if nets else None,
-        "fcf": sum(fcfs) if fcfs else None,
+        "fcf_ttm": sum(fcfs) if fcfs else None,
         "median_growth": median(growths) if growths else None,
-        "median_pe": median(pes) if pes else None,
+        "median_pe_ttm": median(pes) if pes else None,
         "net_cash_positive": sum(1 for c in companies if (c.get("net_cash") or 0) > 0),
         "net_cash_negative": sum(1 for c in companies if (c.get("net_cash") or 0) < 0),
     }

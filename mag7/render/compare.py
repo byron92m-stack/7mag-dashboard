@@ -160,14 +160,14 @@ def _company_read(c: dict) -> str:
         f"Grows {fmt_pct(c['growth_q'])} in the latest quarter with an operating margin of "
         f"{fmt_pct(c['operating_margin'])} and a Rule of 40 of {fmt_pct(c['rule40'])}."
     ]
-    if c.get("fcf") is not None:
-        if c["fcf"] < 0:
+    if c.get("fcf_ttm") is not None:
+        if c["fcf_ttm"] < 0:
             parts.append(
-                f"TTM FCF is negative ({_fmt_money(c['fcf'])}): capex exceeds operating cash flow."
+                f"TTM FCF is negative ({_fmt_money(c['fcf_ttm'])}): capex exceeds operating cash flow."
             )
         else:
             parts.append(
-                f"Generates {_fmt_money(c['fcf'])} of TTM FCF (margin {fmt_pct(c['fcf_margin'])}, "
+                f"Generates {_fmt_money(c['fcf_ttm'])} of TTM FCF (margin {fmt_pct(c['fcf_margin'])}, "
                 f"conversion {fmt_pct(c['fcf_conversion'])})."
             )
     if c.get("net_cash") is not None:
@@ -175,9 +175,9 @@ def _company_read(c: dict) -> str:
             parts.append(f"Ends with net cash of {_fmt_money(c['net_cash'])}.")
         else:
             parts.append(f"Ends with net debt of {_fmt_money(-c['net_cash'])}.")
-    if c.get("pe") is not None:
+    if c.get("pe_ttm") is not None:
         parts.append(
-            f"P/E TTM {fmt_x(c['pe'], 1)} and FCF yield {fmt_pct(c['fcf_yield'])}."
+            f"P/E (TTM) {fmt_x(c['pe_ttm'], 1)} and FCF yield (TTM) {fmt_pct(c['fcf_yield_ttm'])}."
         )
     return " ".join(parts)
 
@@ -255,9 +255,9 @@ def build_html(report: dict) -> str:
     f = go.Figure(
         go.Bar(
             x=tickers,
-            y=[(c["fcf"] or 0) / 1e9 for c in companies],
-            marker_color=["#067647" if (c["fcf"] or 0) >= 0 else "#b42318" for c in companies],
-            text=[_fmt_money(c["fcf"]) for c in companies],
+            y=[(c["fcf_ttm"] or 0) / 1e9 for c in companies],
+            marker_color=["#067647" if (c["fcf_ttm"] or 0) >= 0 else "#b42318" for c in companies],
+            text=[_fmt_money(c["fcf_ttm"]) for c in companies],
             textposition="outside",
         )
     )
@@ -285,41 +285,41 @@ def build_html(report: dict) -> str:
         go.Bar(x=tickers, y=[c.get("roe") for c in companies], name="ROE", marker_color="#175cd3")
     )
     f.add_trace(
-        go.Bar(x=tickers, y=[c.get("roic") for c in companies], name="ROIC", marker_color="#7c3aed")
+        go.Bar(x=tickers, y=[c.get("roic_gross_capital") for c in companies], name="ROIC (comparison, gross capital)", marker_color="#7c3aed")
     )
-    f.update_layout(**_layout("ROE vs ROIC TTM"), barmode="group")
+    f.update_layout(**_layout("ROE vs ROIC (TTM)"), barmode="group")
     f.update_yaxes(ticksuffix="%")
     figs["chart6"] = f
 
     # 7. P/E
-    pe_companies = [c for c in companies if c.get("pe") is not None and c["pe"] > 0]
-    pe_companies.sort(key=lambda c: c["pe"], reverse=True)
+    pe_companies = [c for c in companies if c.get("pe_ttm") is not None and c["pe_ttm"] > 0]
+    pe_companies.sort(key=lambda c: c["pe_ttm"], reverse=True)
     f = go.Figure(
         go.Bar(
             x=[c["ticker"] for c in pe_companies],
-            y=[c["pe"] for c in pe_companies],
+            y=[c["pe_ttm"] for c in pe_companies],
             marker_color=[c["color"] for c in pe_companies],
-            text=[fmt_x(c["pe"], 1) for c in pe_companies],
+            text=[fmt_x(c["pe_ttm"], 1) for c in pe_companies],
             textposition="outside",
         )
     )
-    f.update_layout(**_layout("P/E TTM"))
+    f.update_layout(**_layout("P/E (TTM)"))
     f.update_yaxes(ticksuffix="x")
     figs["chart7"] = f
 
     # 8. EV/EBITDA
-    ev_companies = [c for c in companies if c.get("ev_ebitda") is not None and c["ev_ebitda"] > 0]
-    ev_companies.sort(key=lambda c: c["ev_ebitda"], reverse=True)
+    ev_companies = [c for c in companies if c.get("ev_ebitda_ttm") is not None and c["ev_ebitda_ttm"] > 0]
+    ev_companies.sort(key=lambda c: c["ev_ebitda_ttm"], reverse=True)
     f = go.Figure(
         go.Bar(
             x=[c["ticker"] for c in ev_companies],
-            y=[c["ev_ebitda"] for c in ev_companies],
+            y=[c["ev_ebitda_ttm"] for c in ev_companies],
             marker_color=[c["color"] for c in ev_companies],
-            text=[fmt_x(c["ev_ebitda"], 1) for c in ev_companies],
+            text=[fmt_x(c["ev_ebitda_ttm"], 1) for c in ev_companies],
             textposition="outside",
         )
     )
-    f.update_layout(**_layout("EV/EBITDA TTM"))
+    f.update_layout(**_layout("EV/EBITDA (TTM)"))
     f.update_yaxes(ticksuffix="x")
     figs["chart8"] = f
 
@@ -327,13 +327,13 @@ def build_html(report: dict) -> str:
     f = go.Figure(
         go.Bar(
             x=tickers,
-            y=[c.get("fcf_yield") for c in companies],
+            y=[c.get("fcf_yield_ttm") for c in companies],
             marker_color=colors,
-            text=[fmt_pct(c.get("fcf_yield")) for c in companies],
+            text=[fmt_pct(c.get("fcf_yield_ttm")) for c in companies],
             textposition="outside",
         )
     )
-    f.update_layout(**_layout("FCF Yield TTM"))
+    f.update_layout(**_layout("FCF yield (TTM)"))
     f.update_yaxes(ticksuffix="%")
     figs["chart9"] = f
 
@@ -365,14 +365,14 @@ def build_html(report: dict) -> str:
                 fmt_pct(c["gross_margin"]),
                 fmt_pct(c["operating_margin"]),
                 fmt_pct(c["net_margin"]),
-                _fmt_money(c["fcf"]),
+                _fmt_money(c["fcf_ttm"]),
                 fmt_pct(c["fcf_margin"]),
                 fmt_pct(c["roe"]),
-                fmt_pct(c["roic"]),
+                fmt_pct(c["roic_gross_capital"]),
                 _fmt_money(c["net_cash"]),
-                fmt_x(c["pe"], 1),
-                fmt_x(c["ev_ebitda"], 1),
-                fmt_pct(c["fcf_yield"]),
+                fmt_x(c["pe_ttm"], 1),
+                fmt_x(c["ev_ebitda_ttm"], 1),
+                fmt_pct(c["fcf_yield_ttm"]),
                 fmt_pct(c["rule40"]),
             ]
         )
@@ -384,14 +384,14 @@ def build_html(report: dict) -> str:
             "Gross margin",
             "Op. margin",
             "Net margin",
-            "FCF TTM",
+            "FCF (TTM)",
             "FCF margin",
             "ROE",
-            "ROIC",
+            "ROIC (comparison, gross capital)",
             "Net cash",
-            "P/E",
-            "EV/EBITDA",
-            "FCF yield",
+            "P/E (TTM)",
+            "EV/EBITDA (TTM)",
+            "FCF yield (TTM)",
             "Rule of 40",
         ],
         master_rows,
@@ -406,15 +406,15 @@ def build_html(report: dict) -> str:
                 f"${c['price']:,.2f}" if c.get("price") else "—",
                 c.get("price_date", ""),
                 _fmt_money(c["market_cap"]),
-                fmt_x(c["pe"], 1),
-                fmt_x(c["ev_ebitda"], 1),
-                fmt_pct(c["fcf_yield"]),
+                fmt_x(c["pe_ttm"], 1),
+                fmt_x(c["ev_ebitda_ttm"], 1),
+                fmt_pct(c["fcf_yield_ttm"]),
                 fmt_pct(c["dividend_yield"]),
                 fmt_pct(c["net_cash_to_market_cap"]),
             ]
         )
     table_valuation = _table(
-        ["Ticker", "Price", "Date", "Market cap", "P/E", "EV/EBITDA", "FCF yield", "Div. yield", "Net cash / cap"],
+        ["Ticker", "Price", "Date", "Market cap", "P/E (TTM)", "EV/EBITDA (TTM)", "FCF yield (TTM)", "Div. yield", "Net cash / cap"],
         valuation_rows,
         "table-valuation",
     )
@@ -424,8 +424,8 @@ def build_html(report: dict) -> str:
             c["ticker"],
             c["annual_latest"],
             c.get("quarter_latest") or "—",
-            c["ttm_basis"],
-            c["period_end"],
+            c["ttm_window"],
+            c["balance_date"],
         ]
         for c in companies
     ]
@@ -467,16 +467,16 @@ def build_html(report: dict) -> str:
       <div class="eyebrow">{escape(c['ticker'])} · {escape(c.get('sector') or '')}</div>
       <h3 class="company-title">{escape(c['name'])}</h3>
     </div>
-    <div class="meta"><span class="pill">{escape(c['ticker'])}</span><span>TTM al {escape(str(c['period_end']))}</span></div>
+    <div class="meta"><span class="pill">{escape(c['ticker'])}</span><span>Balance: {escape(str(c['balance_date']))}</span></div>
   </div>
   <p class="company-summary">{escape(c.get('summary') or '')}</p>
   <div class="company-metrics">
     <div class="mini"><div class="label">Revenue TTM</div><div class="value">{_fmt_money(c['revenue'])}</div></div>
     <div class="mini"><div class="label">Qtr growth</div><div class="value">{fmt_signed(c['growth_q'], 1, '%')}</div></div>
     <div class="mini"><div class="label">Op. margin</div><div class="value">{fmt_pct(c['operating_margin'])}</div></div>
-    <div class="mini"><div class="label">FCF TTM</div><div class="value">{_fmt_money(c['fcf'])}</div></div>
+    <div class="mini"><div class="label">FCF TTM</div><div class="value">{_fmt_money(c['fcf_ttm'])}</div></div>
     <div class="mini"><div class="label">Net cash</div><div class="value">{_fmt_money(c['net_cash'])}</div></div>
-    <div class="mini"><div class="label">P/E</div><div class="value">{fmt_x(c['pe'], 1)}</div></div>
+    <div class="mini"><div class="label">P/E (TTM)</div><div class="value">{fmt_x(c['pe_ttm'], 1)}</div></div>
   </div>
   <div class="thesis">
     <div class="thesis-box strengths"><h4>Strengths</h4><ul>{bullets(c.get('strengths') or [])}</ul></div>
@@ -494,15 +494,15 @@ def build_html(report: dict) -> str:
     top_growth = _top(companies, "growth_q")
     low_growth = _top(companies, "growth_q", n=1, reverse=False)
     top_op = _top(companies, "operating_margin")
-    top_fcf = _top(companies, "fcf")
-    top_fcf_yield = _top(companies, "fcf_yield")
-    top_roic = _top(companies, "roic")
+    top_fcf = _top(companies, "fcf_ttm")
+    top_fcf_yield = _top(companies, "fcf_yield_ttm")
+    top_roic = _top(companies, "roic_gross_capital")
     top_rule = _top(companies, "rule40")
-    top_pe = _top([c for c in companies if (c.get("pe") or 0) > 0], "pe")
-    low_pe = _top([c for c in companies if (c.get("pe") or 0) > 0], "pe", n=3, reverse=False)
+    top_pe = _top([c for c in companies if (c.get("pe_ttm") or 0) > 0], "pe_ttm")
+    low_pe = _top([c for c in companies if (c.get("pe_ttm") or 0) > 0], "pe_ttm", n=3, reverse=False)
     net_cash_pos = [c for c in companies if (c.get("net_cash") or 0) > 0]
     net_cash_neg = [c for c in companies if (c.get("net_cash") or 0) < 0]
-    fcf_neg = [c for c in companies if (c.get("fcf") or 0) < 0]
+    fcf_neg = [c for c in companies if (c.get("fcf_ttm") or 0) < 0]
     rule_above = [c for c in companies if (c.get("rule40") or 0) >= 40]
     revenue_total = combined.get("revenue") or 0
     top3_share = (
@@ -533,22 +533,22 @@ def build_html(report: dict) -> str:
 </div>
 <div class="note">
   <b>Profitability:</b> the best operating margins are {_join(top_op, 'operating_margin', fmt_pct)}.
-  On ROIC over gross capital, the leaders are {_join(top_roic, 'roic', fmt_pct)}. ROIC uses
+  On ROIC over gross capital, the leaders are {_join(top_roic, 'roic_gross_capital', fmt_pct)}. ROIC uses
   equity + total debt, without netting cash, so that cash-rich companies do not
   appear artificially above the rest.
 </div>
 <div class="note">
-  <b>Cash generation:</b> {_join(top_fcf, 'fcf', _fmt_money)} lead TTM FCF.
+  <b>Cash generation:</b> {_join(top_fcf, 'fcf_ttm', _fmt_money)} lead TTM FCF.
   {'Negative FCF at ' + ', '.join(c['ticker'] for c in fcf_neg) + '.' if fcf_neg else 'All companies generate positive FCF.'}
-  The highest FCF yields are {_join(top_fcf_yield, 'fcf_yield', fmt_pct)}.
+  The highest FCF yields are {_join(top_fcf_yield, 'fcf_yield_ttm', fmt_pct)}.
 </div>
 <div class="note">
   <b>Balance sheet:</b> with net cash: {', '.join(c['ticker'] for c in net_cash_pos) or 'none'}.
   With net debt: {', '.join(c['ticker'] for c in net_cash_neg) or 'none'}.
 </div>
 <div class="note">
-  <b>Valuation:</b> the most demanding P/Es are {_join(top_pe, 'pe', lambda v: fmt_x(v, 1))}.
-  The lowest are {_join(low_pe, 'pe', lambda v: fmt_x(v, 1))}. Multiples are not adjusted
+  <b>Valuation:</b> the most demanding P/Es are {_join(top_pe, 'pe_ttm', lambda v: fmt_x(v, 1))}.
+  The lowest are {_join(low_pe, 'pe_ttm', lambda v: fmt_x(v, 1))}. Multiples are not adjusted
   for growth or extraordinary items.
 </div>
 <div class="note">
@@ -584,9 +584,9 @@ def build_html(report: dict) -> str:
 <div class="kpi-grid">
   <div class="kpi"><div class="label">Combined TTM revenue</div><div class="value">{_fmt_money(combined.get('revenue'))}</div><div class="delta">{combined.get('companies')} companies</div></div>
   <div class="kpi green"><div class="label">Combined TTM net income</div><div class="value">{_fmt_money(combined.get('net_income'))}</div><div class="delta">Simple sum, no eliminations</div></div>
-  <div class="kpi green"><div class="label">Combined TTM FCF</div><div class="value">{_fmt_money(combined.get('fcf'))}</div><div class="delta">CFO − capex</div></div>
+  <div class="kpi green"><div class="label">Combined TTM FCF</div><div class="value">{_fmt_money(combined.get('fcf_ttm'))}</div><div class="delta">CFO − capex</div></div>
   <div class="kpi"><div class="label">Median growth</div><div class="value">{fmt_pct(combined.get('median_growth'))}</div><div class="delta">Latest quarter YoY</div></div>
-  <div class="kpi orange"><div class="label">Median P/E</div><div class="value">{fmt_x(combined.get('median_pe'), 1)}</div><div class="delta">TTM · reference</div></div>
+  <div class="kpi orange"><div class="label">Median P/E (TTM)</div><div class="value">{fmt_x(combined.get('median_pe_ttm'), 1)}</div><div class="delta">TTM · reference</div></div>
   <div class="kpi"><div class="label">Net cash</div><div class="value">{combined.get('net_cash_positive')} / 7</div><div class="delta">{combined.get('net_cash_negative')} with net debt</div></div>
 </div>
 
@@ -648,7 +648,7 @@ def build_html(report: dict) -> str:
   </div>
   <h2>Valuation detail</h2>
   {table_valuation}
-  <div class="note">Market cap = price × diluted shares from the latest report. P/E and EV/EBITDA use TTM earnings; they do not adjust for growth, buybacks or extraordinary items.</div>
+  <div class="note">Market cap = price × diluted shares from the latest report. P/E (TTM) and EV/EBITDA (TTM) use TTM earnings; they do not adjust for growth, buybacks or extraordinary items.</div>
 </div>
 
 <div id="tab-thesis" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-thesis" aria-hidden="true">

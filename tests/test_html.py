@@ -145,3 +145,21 @@ def test_agents_md_stays_short_and_links_readme() -> None:
     assert len(text.splitlines()) <= 100
     assert "README.md" in text
     assert "make test" in text
+
+
+def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
+    aapl = (built_html["aapl_dashboard.html"]).read_text(encoding="utf-8")
+    assert "P/E (TTM)" in aapl
+    assert "P/E (FY)" in aapl
+    assert "EV/EBITDA (TTM)" in aapl
+    assert "EV/EBITDA (FY)" in aapl
+    assert "FCF yield (TTM)" in aapl
+    assert "FCF yield (FY)" in aapl
+
+    nvda = (built_html["nvda_dashboard.html"]).read_text(encoding="utf-8")
+    assert "ROIC (EVA, net capital)" in nvda
+
+    comparison = (built_html["mag7_comparison.html"]).read_text(encoding="utf-8")
+    assert "P/E (TTM)" in comparison
+    assert "ROIC (comparison, gross capital)" in comparison
+    assert "FCF yield (TTM)" in comparison

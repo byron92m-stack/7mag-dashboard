@@ -36,13 +36,13 @@ both the Overview and WACC/EVA tabs):
 
 | Tab | Contents |
 |---|---|
-| **Overview** | Revenue vs net income, margins, debt vs equity vs cash, EVA and ROIC vs WACC |
+| **Overview** | Revenue vs net income, margins, debt vs equity vs cash, EVA and ROIC (EVA, net capital) vs WACC |
 | **Q3 FY2027** | Latest 10-Q: quarterly income statement, balance sheet, cash flow, margins, segments and geography |
 | **Financial Statements** | Five-year income statement, balance sheet, and validated non-current components |
 | **Cash Flow** | CFO, CFI, CFF, free cash flow, capex, buybacks and dividends |
 | **Ratios** | Liquidity, solvency, profitability and efficiency ratios |
 | **Segments** | Revenue by market: Data Center, Gaming, Professional Visualization, Automotive, OEM & Other |
-| **WACC / EVA** | Cost of capital, economic value added, ROIC and spread |
+| **WACC / EVA** | Cost of capital, economic value added, ROIC (EVA, net capital) and spread |
 | **Valuation** | Current price, fair value range, relative multiples, DCF scenarios and reverse DCF |
 | **Risks** | Financial and strategic risk matrix, mitigation plan, methodologies |
 | **FY2027 Forecast** | Base-case projection, sensitivity analysis and budget KPIs |
@@ -58,7 +58,7 @@ one file. It works offline and can be shared by email or WhatsApp.
 | Revenue | $215.9B |
 | Net income | $120.1B |
 | Gross margin | 71.1% |
-| ROIC | 99.8% |
+| ROIC (EVA, net capital) | 99.8% |
 | WACC | 13.8% |
 | EVA | $88.7B |
 | Net cash | $54.1B |
@@ -94,8 +94,8 @@ the FY2027 presentation.
 | Upside/downside vs base | +46.1% |
 | Verdict | Undervalued |
 | P/E (FY2026) | 27.1x |
-| P/E TTM | 14.4x |
-| EV/EBITDA (FY2026) | 24.0x |
+| P/E (TTM) | 14.4x |
+| EV/EBITDA (FY) | 24.0x |
 | P/FCF (FY2026) | 33.7x |
 | DCF base (conservative) | $52.22 |
 
@@ -143,7 +143,7 @@ Nine-month FY2026 totals: revenue **$364.4B**, net income **$101.5B**, free cash
 The Q4 FY2026 quarter is reported in the 10-K; the next 10-Q will be Q1 FY2027 (December 2026).
 
 **Market snapshot:** price **$350.39** (2026-12-10), market cap **~$5.16T**, P/E **39.0x**,
-FCF yield **2.6%**. Multiples are reference values, not investment advice.
+FCF yield (TTM) **2.6%**. Multiples are reference values, not investment advice.
 
 ---
 
@@ -183,8 +183,8 @@ The Q1 FY2027 10-Q reports the new segments **Agents & Infrastructure** ($76.8B)
 **Devices & Consumer** ($15.5B). The annual FY2022–FY2026 segment series uses the previous three
 segments and is labelled as not directly comparable.
 
-**Market snapshot:** price **$459.48** (2026-12-10), market cap **~$3.42T**, P/E TTM **24.0x**
-(FY2026 **25.6x**), FCF yield **2.0%**. Multiples are reference values, not investment advice.
+**Market snapshot:** price **$459.48** (2026-12-10), market cap **~$3.42T**, P/E (TTM) **24.0x**
+(FY2026 **25.6x**), FCF yield (TTM) **2.0%**. Multiples are reference values, not investment advice.
 
 ---
 
@@ -226,7 +226,7 @@ Geography: US **$67.7B**, EMEA **$32.7B**, Asia Pacific **$19.9B**, Americas ex-
 > income and net margin are not comparable with operating results. The quarterly tab shows both
 > metrics; operating margin is the cleanest reference.
 
-**Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.33T**, P/E TTM **14.1x**
+**Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.33T**, P/E (TTM) **14.1x**
 (FY2025 **25.2x**).
 Multiples are reference values, not investment advice.
 
@@ -272,7 +272,7 @@ advertising **$19.6B**, subscriptions **$14.0B**, physical stores **$5.7B**, oth
 > stable reference. In addition, at the end of Q3 FY2026 Amazon moves to **net debt** because of
 > heavy AI capex.
 
-**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E TTM **20.1x**
+**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E (TTM) **20.1x**
 (FY2025 **34.8x**).
 Multiples are reference values, not investment advice.
 
@@ -316,7 +316,7 @@ Geography: US & Canada **$26.2B**, Europe **$14.0B**, Asia Pacific **$17.0B**, R
 > therefore Q3 FY2026 net income grows +264%. Operating margin is the cleaner comparison:
 > 20.1% vs 40.1%, pressured by AI and Reality Labs spending.
 
-**Market snapshot:** price **$644.41** (2026-12-10), market cap **~$1.66T**, P/E TTM **22.0x**
+**Market snapshot:** price **$644.41** (2026-12-10), market cap **~$1.66T**, P/E (TTM) **22.0x**
 (FY2025 **27.4x**).
 Multiples are reference values, not investment advice.
 
@@ -360,7 +360,7 @@ Geography: United States **$12.5B**, China **$5.2B**, Other countries **$10.3B**
 > relative to a ~$1.2T market cap. Multiples are references, not recommendations. The dashboard
 > separates Automotive and Energy; services and other revenue are included inside Automotive.
 
-**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E TTM **380.8x**
+**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E (TTM) **380.8x**
 (FY2025 **321.6x**).
 Multiples are reference values, not investment advice.
 
@@ -375,10 +375,10 @@ Multiples are reference values, not investment advice.
 
 - Seven tabs: summary, comparison table, growth and margins, cash and balance, valuation, thesis
   (strengths, weaknesses, risks, opportunities) and conclusions.
-- Ten charts: TTM revenue, growth vs operating margin, margins, FCF, net cash, ROE/ROIC, P/E,
-  EV/EBITDA, FCF yield and Rule of 40.
+- Ten charts: TTM revenue, growth vs operating margin, margins, FCF, net cash, ROE/ROIC (comparison, gross capital), P/E (TTM),
+  EV/EBITDA, FCF yield (TTM) and Rule of 40.
 - Master table with TTM revenue, quarterly growth, gross/operating/net margins, FCF, FCF margin,
-  ROE, ROIC, net cash, P/E, EV/EBITDA, FCF yield and Rule of 40.
+  ROE, ROIC, net cash, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and Rule of 40.
 - A card per company with its short thesis and a dynamic “Read” commentary generated from the metrics.
 - Cross-company conclusions plus a matrix with the main strength, weakness, risk and opportunity
   of each company.
@@ -390,7 +390,7 @@ Multiples are reference values, not investment advice.
 - Otherwise **TTM = latest fiscal year + current-year YTD − prior-year YTD**.
 - Balance-sheet figures use the latest available quarter (or the 10-K for AAPL); market cap uses
   the committed price snapshot and diluted shares from the latest report.
-- **ROIC (comparison)** = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital;
+- **ROIC (comparison, gross capital)** = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital;
   cash is not netted so that cash-rich companies do not appear artificially inflated.
 - **Net cash** = cash + short-term investments + marketable securities (current and non-current)
   − total financial debt (current + non-current + commercial paper). Strategic non-marketable
@@ -419,7 +419,7 @@ Outputs `data/mag7_comparison.json` and `mag7_comparison.html`. The qualitative 
   liabilities, Tesla's total equity including redeemable NCI, or Alphabet's deferred taxes).
 - Each annual JSON includes a `filings` block with the original 10-K accession and filing date for
   every fiscal year; the quarterly JSON keeps the latest 10-Q accession and document.
-- Company dashboards show **P/E TTM** next to **P/E FY**, and the comparison uses TTM only.
+- Company dashboards show **P/E (TTM)** next to **P/E (FY)**, and the comparison uses TTM only.
 - Net cash follows one definition across tenants: cash + short-term investments + marketable
   securities − total financial debt (current + non-current + commercial paper). Strategic
   non-marketable and long-term investments are excluded.

@@ -659,7 +659,7 @@ def build_dashboard(
         go.Scatter(
             x=YEARS,
             y=roic,
-            name="ROIC",
+            name="ROIC (EVA, net capital)",
             mode="lines+markers",
             line=dict(color=NV_BLUE, width=3),
         ),
@@ -676,7 +676,7 @@ def build_dashboard(
         secondary_y=True,
     )
     f.add_hline(y=0, line_dash="dot", line_color="#777")
-    f.update_layout(**base_layout("4. EVA and ROIC vs WACC"))
+    f.update_layout(**base_layout("4. EVA and ROIC (EVA, net capital) vs WACC"))
     f.update_yaxes(title_text="EVA (USD B)", secondary_y=False, tickprefix="$", ticksuffix="B")
     f.update_yaxes(title_text="%", secondary_y=True, ticksuffix="%")
     max_roic = max((v for v in roic if v is not None), default=0)
@@ -1047,7 +1047,7 @@ def build_dashboard(
         ["Net margin", *[fmt_pct(v) for v in net_margin], "≥20%"],
         ["ROA", *[fmt_pct(v) for v in roa], "≥15%"],
         ["ROE", *[fmt_pct(v) for v in roe], "≥20%"],
-        ["ROIC", *[fmt_pct(v) for v in roic], "≥WACC"],
+        ["ROIC (EVA, net capital)", *[fmt_pct(v) for v in roic], "≥WACC"],
     ]
     table_rent = table(ratio_headers, rent_rows, "table-rent")
 
@@ -1115,7 +1115,7 @@ def build_dashboard(
         )
     table_wacc = table(wacc_headers, wacc_rows, "table-wacc")
 
-    eva_headers = ["Year", "EBIT", "NOPAT", "Invested capital", "WACC", "Capital charge", "EVA", "ROIC", "Spread"]
+    eva_headers = ["Year", "EBIT", "NOPAT", "Invested capital", "WACC", "Capital charge", "EVA", "ROIC (EVA, net capital)", "Spread"]
     eva_rows = []
     for i, year in enumerate(YEARS):
         charge = (wacc[i] / 100) * invested_capital[i] if wacc[i] is not None and invested_capital[i] is not None else None
@@ -1291,7 +1291,7 @@ def build_dashboard(
     conc_rows = [
         ["1", "Extraordinary growth", f"Revenue CAGR FY22-FY26 {fmt_pct(cagr(revenue))}; FY2026 {fmt_b(revenue[-1])}"],
         ["2", "World-class margins", f"Gross margin {fmt_pct(gross_margin[-1])}; operating {fmt_pct(op_margin[-1])}; net {fmt_pct(net_margin[-1])}"],
-        ["3", "Creates economic value", f"ROIC {fmt_pct(roic[-1])} vs WACC {fmt_pct(wacc[-1])}; EVA {fmt_b(eva[-1])}"],
+        ["3", "Creates economic value", f"ROIC (EVA, net capital) {fmt_pct(roic[-1])} vs WACC {fmt_pct(wacc[-1])}; EVA {fmt_b(eva[-1])}"],
         ["4", "Net-cash balance sheet", f"Cash + securities {fmt_b(cash_sec[-1])} vs debt {fmt_b(total_debt[-1])}"],
         ["5", "Cash generation", f"FCF {fmt_b(fcf[-1])}; CFO {fmt_b(cfo[-1])}"],
         ["6", "Data Center concentration", f"Data Center {fmt_pct(dc_share[-1])} of revenue (FY2022: {fmt_pct(dc_share[0])})"],
@@ -1811,7 +1811,7 @@ li { margin: 4px 0; }
   <div class="kpi"><div class="label">FY2026 Revenue</div><div class="value">{fmt_b(rev26)}</div><div class="delta">{fmt_signed(rev_growth_26, 1, "%")} vs FY2025</div></div>
   <div class="kpi green"><div class="label">FY2026 Net Income</div><div class="value">{fmt_b(net26)}</div><div class="delta">{fmt_signed(net_growth_26, 1, "%")} vs FY2025</div></div>
   <div class="kpi green"><div class="label">Gross Margin</div><div class="value">{fmt_pct(gm26)}</div><div class="delta">Operating margin {fmt_pct(op_margin[-1])}</div></div>
-  <div class="kpi green"><div class="label">ROE</div><div class="value">{fmt_pct(roe26)}</div><div class="delta">ROIC {fmt_pct(roic[-1])}</div></div>
+  <div class="kpi green"><div class="label">ROE</div><div class="value">{fmt_pct(roe26)}</div><div class="delta">ROIC (EVA, net capital) {fmt_pct(roic[-1])}</div></div>
   <div class="kpi green"><div class="label">Debt / EBITDA</div><div class="value">{fmt_x(debt_ebitda26)}</div><div class="delta">Net cash {fmt_b(net_cash26)}</div></div>
   <div class="kpi green"><div class="label">FY2026 EVA</div><div class="value">{fmt_b(eva26)}</div><div class="delta">ROIC−WACC spread {fmt_signed(spread26, 1, " pp")}</div></div>
   <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(dc_share26)}</div><div class="delta">of total revenue</div></div>
@@ -1852,7 +1852,7 @@ li { margin: 4px 0; }
     <div class="card"><div id="chart3"></div></div>
     <div class="card"><div id="chart4"></div></div>
   </div>
-  <div class="ok"><b>Executive read:</b> NVDA grew from {fmt_b(revenue[0])} to {fmt_b(rev26)} in revenue (CAGR {fmt_pct(cagr_rev)}), with a gross margin of {fmt_pct(gm26)} and ROIC of {fmt_pct(roic[-1])} versus a WACC of {fmt_pct(wacc[-1])}. It generates an EVA of {fmt_b(eva26)} and has net cash of {fmt_b(net_cash26)}. The main risk is concentration: Data Center already represents {fmt_pct(dc_share26)} of revenue.</div>
+  <div class="ok"><b>Executive read:</b> NVDA grew from {fmt_b(revenue[0])} to {fmt_b(rev26)} in revenue (CAGR {fmt_pct(cagr_rev)}), with a gross margin of {fmt_pct(gm26)} and ROIC (EVA, net capital) of {fmt_pct(roic[-1])} versus a WACC of {fmt_pct(wacc[-1])}. It generates an EVA of {fmt_b(eva26)} and has net cash of {fmt_b(net_cash26)}. The main risk is concentration: Data Center already represents {fmt_pct(dc_share26)} of revenue.</div>
 </div>
 
 {q_tab_html}
@@ -1929,7 +1929,7 @@ li { margin: 4px 0; }
   {table_wacc}
   {table_eva}
   <div class="card"><div id="chart4b"></div></div>
-  <div class="ok"><b>Conclusion:</b> NVDA creates economic value in all five years: ROIC well above WACC and positive, growing EVA. WACC is dominated by the cost of equity because debt is marginal (D/V below 1%).</div>
+  <div class="ok"><b>Conclusion:</b> NVDA creates economic value in all five years: ROIC (EVA, net capital) well above WACC and positive, growing EVA. WACC is dominated by the cost of equity because debt is marginal (D/V below 1%).</div>
   <div class="note"><b>Note:</b> EVA uses invested capital = equity + debt − cash and marketable securities. Market capitalization comes from the SEC's EntityPublicFloat (end of the second fiscal quarter); if you add data/nvda_market_cap.csv with fiscal_year,market_cap_usd, the script uses exact market capitalization.</div>
 </div>
 

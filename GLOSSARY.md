@@ -1,0 +1,28 @@
+# Glossary
+
+## Periods
+
+- **FY**: the company's latest reported fiscal year.
+- **TTM**: trailing twelve months, computed as `FY + current YTD − prior-year YTD` when a newer 10-Q exists.
+- **TTM window**: the periods used in that calculation (for example `FY2026 + Q1 FY2027 − Q1 FY2026`).
+- **Balance date**: the closing date of the balance sheet used for net cash and enterprise value. It is the latest 10-Q when newer than the 10-K; otherwise the 10-K.
+
+## Metrics
+
+- **Net cash**: cash + short-term investments + marketable securities (current and non-current) − total financial debt (current, non-current and commercial paper).
+- **EBITDA (TTM)**: operating income TTM + depreciation and amortization TTM.
+- **FCF (TTM)**: operating cash flow TTM − capex TTM.
+- **EV (TTM)**: market capitalization − net cash at the balance date.
+- **EV/EBITDA (TTM)**: EV (TTM) / EBITDA (TTM).
+- **FCF yield (TTM)**: FCF (TTM) / market capitalization.
+- **P/E (TTM)**: price / (net income TTM / diluted shares).
+- **P/E (FY)**: price / diluted EPS from the latest 10-K.
+- **NOPAT**: operating income × (1 − 21%).
+- **ROIC (comparison, gross capital)**: NOPAT TTM / (equity + total debt). Cash is not netted.
+- **ROIC (EVA, net capital)**: the NVIDIA EVA model definition, using invested capital net of cash and marketable securities. It is deliberately different from the comparison definition.
+
+## Data fields
+
+- `basis`: `TTM` or `FY`.
+- `window`: the period description used for the metric.
+- `balance_date`: the date of the balance sheet used for net cash and EV.

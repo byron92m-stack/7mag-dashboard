@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     dei = companyfacts["facts"].get("dei", {})
     ends = fiscal_ends(gaap)
     years = [fiscal_year_label(end, COMPANY.fiscal_year_end_month) for end in ends]
-    log(f"Cierres fiscales: {', '.join(years)}")
+    log(f"Fiscal year ends: {', '.join(years)}")
 
     # ---------- Income statement ----------
     revenue = build_series(

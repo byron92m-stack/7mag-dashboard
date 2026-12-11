@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.5 — 2026-12-10
+
+- Added `mag7/analytics/company_metrics.py` as the canonical derived-metric
+  module (TTM, balance context, net cash, EBITDA, FCF, P/E, EV, FCF yield, ROIC).
+- Made TTM primary and FY secondary for EV/EBITDA and FCF yield; P/E labels now
+  state the basis explicitly.
+- Renamed comparison JSON fields to `pe_ttm`, `ev_ttm`, `ebitda_ttm`,
+  `fcf_ttm`, `ev_ebitda_ttm`, `fcf_yield_ttm`, `roic_gross_capital`,
+  `balance_date` and `ttm_window`.
+- Added explicit `ROIC (EVA, net capital)` labels to NVIDIA and `ROIC
+  (comparison, gross capital)` to the comparison.
+- Added GLOSSARY.md and ADRs for the two ROIC bases and TTM-primary policy.
+
 ## 1.0.4 — 2026-12-10
 
 - Split the engineering manual into `docs/`: company snapshots, data sources,

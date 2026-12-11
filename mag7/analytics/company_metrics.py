@@ -1,0 +1,151 @@
+"""Canonical derived metrics shared by dashboards and the Mag7 comparison.
+
+Pure functions only: no filesystem, no SEC client and no renderer imports.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Mapping
+
+from mag7.analytics.metrics import pct, safe_div
+
+TAX_RATE = 0.21
+
+
+@dataclass(frozen=True)
+class TTMValue:
+    value: float | None
+    basis: str
+    annual_end: str
+    quarter_end: str | None
+    fallback: bool = False
+
+
+def _last(value):
+    if isinstance(value, (list, tuple)):
+        for item in reversed(value):
+            if item is not None:
+                return item
+        return None
+    return value
+
+
+def ttm_value(
+    annual: float | None,
+    current_ytd: float | None,
+    prior_ytd: float | None,
+    annual_end: str,
+    quarter_end: str | None,
+) -> TTMValue:
+    """Apply FY + current YTD - prior YTD only when the 10-Q is newer."""
+    if annual is None:
+        return TTMValue(None, "FY", annual_end, quarter_end, True)
+    if not quarter_end or annual_end >= quarter_end:
+        return TTMValue(annual, "FY", annual_end, quarter_end, False)
+    if current_ytd is None or prior_ytd is None:
+        return TTMValue(annual, "FY", annual_end, quarter_end, True)
+    return TTMValue(
+        annual + current_ytd - prior_ytd,
+        "TTM",
+        annual_end,
+        quarter_end,
+        False,
+    )
+
+
+def latest_balance(
+    annual_balance: Mapping[str, object],
+    quarter_balance: Mapping[str, object] | None,
+    annual_end: str,
+    quarter_end: str | None,
+) -> tuple[dict[str, object], str]:
+    """Use the latest reported balance: 10-Q if newer, otherwise 10-K."""
+    use_quarter = bool(
+        quarter_balance and quarter_end and annual_end < quarter_end
+    )
+    block = quarter_balance if use_quarter else annual_balance
+    flat = {key: _last(value) for key, value in block.items()}
+    if use_quarter:
+        for key, value in annual_balance.items():
+            flat.setdefault(key, _last(value))
+    return flat, (quarter_end if use_quarter else annual_end)
+
+
+def net_cash(balance: Mapping[str, object]) -> float | None:
+    cash = _last(balance.get("cash"))
+    if cash is None:
+        return None
+    if balance.get("marketable_total") is not None:
+        securities = _last(balance.get("marketable_total")) or 0.0
+    else:
+        securities = (
+            (_last(balance.get("marketable_securities_current")) or 0.0)
+            + (_last(balance.get("marketable_securities_noncurrent")) or 0.0)
+        )
+    securities += _last(balance.get("short_term_investments")) or 0.0
+    debt = _last(balance.get("total_debt"))
+    if debt is None:
+        debt = (
+            (_last(balance.get("debt_current")) or 0.0)
+            + (_last(balance.get("debt_noncurrent")) or 0.0)
+            + (_last(balance.get("commercial_paper")) or 0.0)
+        )
+    return cash + securities - debt
+
+
+def ebitda(operating_income: float | None, depreciation: float | None) -> float | None:
+    if operating_income is None or depreciation is None:
+        return None
+    return operating_income + depreciation
+
+
+def fcf(cfo: float | None, capex: float | None) -> float | None:
+    if cfo is None or capex is None:
+        return None
+    return cfo - capex
+
+
+def eps_from_net(net_income: float | None, shares: float | None) -> float | None:
+    return safe_div(net_income, shares)
+
+
+def pe(price: float | None, eps: float | None) -> float | None:
+    return safe_div(price, eps)
+
+
+def enterprise_value(
+    market_cap: float | None, net_cash_value: float | None
+) -> float | None:
+    if market_cap is None or net_cash_value is None:
+        return None
+    return market_cap - net_cash_value
+
+
+def ev_ebitda(
+    enterprise_value_value: float | None, ebitda_value: float | None
+) -> float | None:
+    return safe_div(enterprise_value_value, ebitda_value)
+
+
+def fcf_yield(fcf_value: float | None, market_cap: float | None) -> float | None:
+    return pct(fcf_value, market_cap)
+
+
+def nopat(operating_income: float | None, tax_rate: float = TAX_RATE) -> float | None:
+    if operating_income is None:
+        return None
+    return operating_income * (1 - tax_rate)
+
+
+def roic_gross_capital(
+    nopat_value: float | None,
+    equity: float | None,
+    total_debt: float | None,
+) -> float | None:
+    if nopat_value is None or equity is None or total_debt is None:
+        return None
+    invested = equity + total_debt
+    if invested <= 0:
+        return None
+    return pct(nopat_value, invested)
