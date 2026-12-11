@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.14 — 2026-12-11
+
+Maintenance release for dependency and GitHub Actions updates. No metric, model or dashboard
+changes; the golden HTML hashes are unchanged.
+
+- Bump `plotly` from 7.1.0 to 7.2.0.
+- Bump `actions/checkout` from 4.4.0 to 7.0.1.
+- Bump `actions/setup-python` from 5.6.0 to 7.1.0.
+- Bump `actions/deploy-pages` from 4.0.5 to 5.0.1.
+- Bump `actions/configure-pages` from 5.0.0 to 6.0.0.
+- Bump `peter-evans/create-pull-request` from 6.1.0 to 8.1.3.
+
 ## 1.0.13 — 2026-12-11
 
 - Security hardening: escaped every dynamic string in the generic and NVIDIA renderers, including

@@ -1,6 +1,6 @@
 [project]
 name = "mag7-dashboard"
-version = "1.0.13"
+version = "1.0.14"
 description = "Self-contained SEC XBRL financial dashboards for the Magnificent Seven"
 requires-python = ">=3.11"
 dependencies = [
