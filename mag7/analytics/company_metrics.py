@@ -67,6 +67,29 @@ def ttm_value(
     )
 
 
+def ttm_from_reports(
+    annual_report: Mapping[str, object],
+    quarter_report: Mapping[str, object] | None,
+    block: str,
+    key: str,
+) -> TTMValue:
+    """Select the TTM legs from normalized report payloads.
+
+    Uses the last non-None annual point, matching the comparison and company
+    renderers, and applies FY + current YTD - prior YTD only when the 10-Q is
+    newer than the 10-K.
+    """
+    annual = last_value((annual_report.get(block) or {}).get(key, []))
+    annual_end = annual_report["fiscal_year_ends"][-1]
+    if not quarter_report:
+        return ttm_value(annual, None, None, annual_end, None)
+    q_end = (quarter_report.get("latest_10q") or {}).get("end")
+    ytd_block = "ytd_income" if block == "income" else "ytd_cashflow"
+    current = (quarter_report.get(ytd_block) or {}).get(key)
+    prior = ((quarter_report.get("prior_year") or {}).get(ytd_block) or {}).get(key)
+    return ttm_value(annual, current, prior, annual_end, q_end)
+
+
 def latest_balance(
     annual_balance: Mapping[str, object],
     quarter_balance: Mapping[str, object] | None,

@@ -134,7 +134,9 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
   segment calendars and company-specific derivations.
 - `mag7.render.nvda` keeps the custom NVIDIA presentation; `mag7.render.company` is the generic
   renderer used by the other six tenants; `mag7.render.compare` builds the cross-company TTM view.
-- `mag7.analytics.compare` owns the TTM formulas, derived ratios and the combined portfolio view.
+- `mag7.analytics.company_metrics` owns TTM period selection via `ttm_from_reports`; renderers
+  must not reimplement the FY + current YTD − prior YTD rule.
+- `mag7.analytics.compare` owns the comparison model, derived ratios and the combined portfolio view.
 - The legacy top-level scripts remain as thin wrappers, so existing commands and the published
   GitHub Pages build keep working.
 

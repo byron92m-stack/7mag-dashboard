@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8 — 2026-12-11
+
+- Centralized TTM period selection in `company_metrics.ttm_from_reports`, removing the
+  duplicated `_ttm` / `_ttm_flow` adapters from the comparison and company renderers.
+- The canonical adapter uses the last non-`None` annual point, so a trailing `None` can no
+  longer make the comparison and company dashboards disagree.
+- Added regression tests for the trailing-`None` case and the FY fallback.
+
 ## 1.0.7 — 2026-12-10
 
 - Comparison valuation cells now show `(FY)` when a metric falls back to FY, and the basis

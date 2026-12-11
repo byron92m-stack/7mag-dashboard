@@ -31,7 +31,7 @@ from mag7.analytics.company_metrics import (
     last_value,
     net_cash as compute_net_cash,
     pe as compute_pe,
-    ttm_value,
+    ttm_from_reports,
 )
 from mag7.analytics.metrics import (
     fmt_b,
@@ -152,23 +152,6 @@ def _load_price(path: Path | None) -> dict:
         return {}
 
 
-def _ttm(D: dict, Q: dict | None, block: str, key: str):
-    series = (D.get(block) or {}).get(key) or []
-    annual = series[-1] if series else None
-    annual_end = D["fiscal_year_ends"][-1]
-    if not Q:
-        return ttm_value(annual, None, None, annual_end, None)
-    q_end = (Q.get("latest_10q") or {}).get("end")
-    ytd_block = "ytd_income" if block == "income" else "ytd_cashflow"
-    current = (Q.get(ytd_block) or {}).get(key)
-    prior = ((Q.get("prior_year") or {}).get(ytd_block) or {}).get(key)
-    return ttm_value(annual, current, prior, annual_end, q_end)
-
-
-def _ttm_flow(D: dict, Q: dict | None, block: str, key: str):
-    return _ttm(D, Q, block, key).value
-
-
 def build_dashboard(
     D: dict,
     Q: dict | None = None,
@@ -251,18 +234,18 @@ def build_dashboard(
     market_cap_last = market_cap_meta[last] if market_cap_meta else None
     market_cap_current = price_value * shares_last if price_value and shares_last else market_cap_last
     pe_current = compute_pe(price_value, eps[last])
-    ttm_net_result = _ttm(D, Q, "income", "net_income")
+    ttm_net_result = ttm_from_reports(D, Q, "income", "net_income")
     ttm_net = ttm_net_result.value
     ttm_eps = eps_from_net(ttm_net, shares_last)
     if ttm_eps is None:
-        ttm_eps = _ttm_flow(D, Q, "income", "eps_diluted")
+        ttm_eps = ttm_from_reports(D, Q, "income", "eps_diluted").value
     pe_ttm = compute_pe(price_value, ttm_eps)
-    ttm_ebit_result = _ttm(D, Q, "income", "operating_income")
-    ttm_da_result = _ttm(D, Q, "cashflow", "depreciation_amortization")
+    ttm_ebit_result = ttm_from_reports(D, Q, "income", "operating_income")
+    ttm_da_result = ttm_from_reports(D, Q, "cashflow", "depreciation_amortization")
     ebitda_ttm = compute_ebitda(ttm_ebit_result.value, ttm_da_result.value)
-    ttm_cfo_result = _ttm(D, Q, "cashflow", "cfo")
-    ttm_capex_result = _ttm(D, Q, "cashflow", "capex")
-    ttm_fcf_result = _ttm(D, Q, "cashflow", "fcf")
+    ttm_cfo_result = ttm_from_reports(D, Q, "cashflow", "cfo")
+    ttm_capex_result = ttm_from_reports(D, Q, "cashflow", "capex")
+    ttm_fcf_result = ttm_from_reports(D, Q, "cashflow", "fcf")
     ttm_fcf = compute_fcf(ttm_cfo_result.value, ttm_capex_result.value)
     if ttm_fcf is None:
         ttm_fcf = ttm_fcf_result.value

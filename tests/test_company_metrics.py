@@ -111,32 +111,32 @@ def test_missing_inputs_return_none() -> None:
     assert roic_gross_capital(79.0, None, 50.0) is None
 
 
-def test_company_renderer_uses_canonical_ttm(monkeypatch, tmp_path) -> None:
+def test_company_renderer_uses_canonical_ttm_adapter(monkeypatch, tmp_path) -> None:
     from mag7.render import company as company_render
 
     calls = []
-    original = company_render.ttm_value
+    original = company_render.ttm_from_reports
 
     def spy(*args, **kwargs):
         calls.append(args)
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(company_render, "ttm_value", spy)
+    monkeypatch.setattr(company_render, "ttm_from_reports", spy)
     company_render.render("AAPL", out_path=tmp_path / "aapl.html")
     assert calls
 
 
-def test_comparison_uses_canonical_ttm(monkeypatch) -> None:
+def test_comparison_uses_canonical_ttm_adapter(monkeypatch) -> None:
     from mag7.analytics import compare
 
     calls = []
-    original = compare.ttm_value
+    original = compare.ttm_from_reports
 
     def spy(*args, **kwargs):
         calls.append(args)
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(compare, "ttm_value", spy)
+    monkeypatch.setattr(compare, "ttm_from_reports", spy)
     compare.build_comparison()
     assert calls
 
@@ -148,3 +148,32 @@ def test_latest_shares_uses_the_newer_report() -> None:
     assert latest_shares(100.0, 90.0, "2026-09-26", "2026-12-31") == 90.0
     assert latest_shares(100.0, None, "2026-09-26", "2026-12-31") == 100.0
     assert latest_shares(100.0, -1.0, "2026-09-26", "2026-12-31") == 100.0
+
+
+def test_ttm_from_reports_uses_last_non_none_annual_point() -> None:
+    from mag7.analytics.company_metrics import ttm_from_reports
+
+    annual = {
+        "fiscal_year_ends": ["2026-09-30"],
+        "income": {"net_income": [10.0, 20.0, None]},
+    }
+    quarter = {
+        "latest_10q": {"end": "2026-12-31"},
+        "ytd_income": {"net_income": 5.0},
+        "prior_year": {"ytd_income": {"net_income": 2.0}},
+    }
+    result = ttm_from_reports(annual, quarter, "income", "net_income")
+    assert result.value == pytest.approx(23.0, rel=1e-9, abs=1e-6)
+    assert result.basis == "TTM"
+
+
+def test_ttm_from_reports_without_quarter_uses_fy() -> None:
+    from mag7.analytics.company_metrics import ttm_from_reports
+
+    annual = {
+        "fiscal_year_ends": ["2026-09-30"],
+        "income": {"net_income": [10.0, 20.0, None]},
+    }
+    result = ttm_from_reports(annual, None, "income", "net_income")
+    assert result.value == pytest.approx(20.0, rel=1e-9, abs=1e-6)
+    assert result.basis == "FY"

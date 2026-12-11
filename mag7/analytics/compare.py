@@ -32,7 +32,7 @@ from mag7.analytics.company_metrics import (
     pe,
     last_value,
     roic_gross_capital,
-    ttm_value,
+    ttm_from_reports,
 )
 from mag7.analytics.metrics import pct, safe_div
 from mag7.config import get_company
@@ -67,22 +67,6 @@ def _load_price(ticker: str) -> dict:
         return {}
 
 
-def _ttm(fy: dict, q: dict | None, block: str, key: str):
-    annual = last_value(fy.get(block, {}).get(key, []))
-    annual_end = fy["fiscal_year_ends"][-1]
-    if not q:
-        return ttm_value(annual, None, None, annual_end, None)
-    q_end = q.get("latest_10q", {}).get("end")
-    ytd_block = "ytd_income" if block == "income" else "ytd_cashflow"
-    current = (q.get(ytd_block) or {}).get(key)
-    prior = ((q.get("prior_year") or {}).get(ytd_block) or {}).get(key)
-    return ttm_value(annual, current, prior, annual_end, q_end)
-
-
-def _ttm_flow(fy: dict, q: dict | None, block: str, key: str):
-    return _ttm(fy, q, block, key).value
-
-
 def _ttm_window(fy: dict, q: dict | None, company, fallback: bool = False) -> str:
     annual = fy["fiscal_years"][-1]
     if not q:
@@ -108,19 +92,19 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     annual_end = fy["fiscal_year_ends"][-1]
     q_end = q.get("latest_10q", {}).get("end") if q else None
 
-    revenue = _ttm_flow(fy, q, "income", "revenue")
-    gross = _ttm_flow(fy, q, "income", "gross_profit")
-    operating = _ttm_flow(fy, q, "income", "operating_income")
-    net = _ttm_flow(fy, q, "income", "net_income")
-    cfo = _ttm_flow(fy, q, "cashflow", "cfo")
-    capex = _ttm_flow(fy, q, "cashflow", "capex")
+    revenue = ttm_from_reports(fy, q, "income", "revenue").value
+    gross = ttm_from_reports(fy, q, "income", "gross_profit").value
+    operating = ttm_from_reports(fy, q, "income", "operating_income").value
+    net = ttm_from_reports(fy, q, "income", "net_income").value
+    cfo = ttm_from_reports(fy, q, "cashflow", "cfo").value
+    capex = ttm_from_reports(fy, q, "cashflow", "capex").value
     fcf_ttm = fcf(cfo, capex)
     if fcf_ttm is None:
-        fcf_ttm = _ttm_flow(fy, q, "cashflow", "fcf")
-    da = _ttm_flow(fy, q, "cashflow", "depreciation_amortization")
-    sbc = _ttm_flow(fy, q, "cashflow", "share_based_comp")
-    dividends = _ttm_flow(fy, q, "cashflow", "dividends") or 0.0
-    buybacks = _ttm_flow(fy, q, "cashflow", "buybacks") or 0.0
+        fcf_ttm = ttm_from_reports(fy, q, "cashflow", "fcf").value
+    da = ttm_from_reports(fy, q, "cashflow", "depreciation_amortization").value
+    sbc = ttm_from_reports(fy, q, "cashflow", "share_based_comp").value
+    dividends = ttm_from_reports(fy, q, "cashflow", "dividends").value or 0.0
+    buybacks = ttm_from_reports(fy, q, "cashflow", "buybacks").value or 0.0
 
     balance, balance_date = latest_balance(
         fy["balance"], (q or {}).get("balance"), annual_end, q_end
@@ -173,7 +157,7 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     ev_ttm = enterprise_value(market_cap, net_cash)
     eps_ttm = eps_from_net(net, shares)
     if eps_ttm is None:
-        eps_ttm = _ttm_flow(fy, q, "income", "eps_diluted")
+        eps_ttm = ttm_from_reports(fy, q, "income", "eps_diluted").value
     pe_ttm = pe(price, eps_ttm)
     ev_ebitda_ttm = ev_ebitda(ev_ttm, ebitda_ttm)
     fcf_yield_ttm = fcf_yield(fcf_ttm, market_cap)
@@ -197,14 +181,14 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     fcf_conversion = pct(fcf_ttm, net)
 
     metric_results = {
-        "revenue": _ttm(fy, q, "income", "revenue"),
-        "net_income": _ttm(fy, q, "income", "net_income"),
-        "operating_income": _ttm(fy, q, "income", "operating_income"),
-        "depreciation_amortization": _ttm(
+        "revenue": ttm_from_reports(fy, q, "income", "revenue"),
+        "net_income": ttm_from_reports(fy, q, "income", "net_income"),
+        "operating_income": ttm_from_reports(fy, q, "income", "operating_income"),
+        "depreciation_amortization": ttm_from_reports(
             fy, q, "cashflow", "depreciation_amortization"
         ),
-        "cfo": _ttm(fy, q, "cashflow", "cfo"),
-        "capex": _ttm(fy, q, "cashflow", "capex"),
+        "cfo": ttm_from_reports(fy, q, "cashflow", "cfo"),
+        "capex": ttm_from_reports(fy, q, "cashflow", "capex"),
     }
     metric_basis = {
         "revenue": metric_results["revenue"].basis,

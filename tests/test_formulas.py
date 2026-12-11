@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mag7.analytics.compare import _ttm_flow
+from mag7.analytics.company_metrics import ttm_from_reports
 from mag7.analytics.metrics import cagr, pct, safe_div, yoy
 from mag7.companies.msft.quarterly import build_cashflow_sequence
 from mag7.sec.tags import annual_entries, build_series, pick
@@ -17,7 +17,7 @@ def test_ttm_uses_current_and_prior_ytd() -> None:
         "ytd_income": {"revenue": 30.0},
         "prior_year": {"ytd_income": {"revenue": 20.0}},
     }
-    assert _ttm_flow(fy, q, "income", "revenue") == 110.0
+    assert ttm_from_reports(fy, q, "income", "revenue").value == 110.0
 
 
 def test_ttm_falls_back_to_annual_when_10k_is_newer() -> None:
@@ -27,13 +27,13 @@ def test_ttm_falls_back_to_annual_when_10k_is_newer() -> None:
         "ytd_income": {"revenue": 70.0},
         "prior_year": {"ytd_income": {"revenue": 60.0}},
     }
-    assert _ttm_flow(fy, q, "income", "revenue") == 100.0
+    assert ttm_from_reports(fy, q, "income", "revenue").value == 100.0
 
 
 def test_ttm_falls_back_to_annual_when_prior_ytd_is_missing() -> None:
     fy = {"fiscal_year_ends": ["2025-12-31"], "income": {"revenue": [100.0]}}
     q = {"latest_10q": {"end": "2026-03-31"}, "ytd_income": {"revenue": 30.0}}
-    assert _ttm_flow(fy, q, "income", "revenue") == 100.0
+    assert ttm_from_reports(fy, q, "income", "revenue").value == 100.0
 
 
 def _msft_facts() -> dict:
