@@ -58,7 +58,7 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.9
+- **Version:** 1.0.10
 - **Scope:** 7 companies + Mag7 TTM comparison
 - **Tests:** 101 total; 87 run without SEC caches
 - **Language:** English-only UI and code
@@ -90,6 +90,8 @@ compared against `tests/golden_html.json` instead of being committed.
 | [Publishing and customization](docs/operations.md) | Pages artifact, other hosts, themes and assumptions |
 | [Glossary](GLOSSARY.md) | Canonical metric names and period definitions |
 | [ADRs](docs/adr/) | Two ROIC bases and TTM-primary decisions |
+| [Internal audit](docs/audit/) | Scope, threat model, evidence, findings and release checklist |
+| [Security policy](SECURITY.md) | Supported versions and private vulnerability reporting |
 | [Limitations](docs/limitations.md) | Data caveats, model limits and non-advice notice |
 
 > The README is the entry point; each document contains the detailed reference.

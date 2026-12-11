@@ -14,6 +14,8 @@ Operational guide for coding agents. Human documentation lives in `README.md`; d
 - `README.md` — portfolio entry point and five-minute tour.
 - `docs/` — company snapshots, data sources, architecture, methodology and operations.
 - `CHANGELOG.md` — release history.
+- `SECURITY.md` — vulnerability reporting and security model.
+- `docs/audit/` — internal audit report, threat model and release checklist.
 - `config/companies.yaml` — company registry, balance rows, segment/geography mappings.
 - `.github/workflows/ci.yml` — required checks.
 

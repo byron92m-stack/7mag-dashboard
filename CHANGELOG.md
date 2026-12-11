@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.10 — 2026-12-11
+
+- Added `SECURITY.md` with supported versions, private vulnerability reporting, scope and the
+  security model.
+- Added `docs/audit/` with the December 2026 internal audit, threat model, evidence, findings and
+  a reusable release checklist.
+- The audit records no critical or high findings; low and informational observations are open for
+  the next release cycle.
+- No runtime changes; the published HTML is unchanged.
+
 ## 1.0.9 — 2026-12-11
 
 - Extracted the NVIDIA EVA/WACC, DCF/reverse DCF and Altman models into
