@@ -93,8 +93,8 @@ the FY2027 presentation.
 | Fair value range | $165.25–$220.50 |
 | Upside/downside vs base | +46.1% |
 | Verdict | Undervalued |
-| P/E (FY) | 27.1x |
 | P/E (TTM) | 14.2x |
+| P/E (FY) | 27.1x |
 | EV/EBITDA (FY) | 23.7x |
 | P/FCF (FY) | 33.3x |
 | DCF base (conservative) | $52.22 |

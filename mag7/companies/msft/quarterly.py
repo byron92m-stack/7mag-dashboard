@@ -557,11 +557,15 @@ def main(argv: list[str] | None = None) -> int:
     for key, values in income_all.items():
         q1, q2, q3 = values[0], values[1], values[2]
         annual = annual_income[key][0]
-        q4_income[key] = (
-            annual - (q1 + q2 + q3)
-            if all(v is not None for v in (q1, q2, q3, annual))
-            else None
-        )
+        if key == "shares_diluted":
+            # Weighted-average shares are not additive across periods.
+            q4_income[key] = annual
+        else:
+            q4_income[key] = (
+                annual - (q1 + q2 + q3)
+                if all(v is not None for v in (q1, q2, q3, annual))
+                else None
+            )
 
     income = {
         key: [values[1], values[2], q4_income[key], values[3]]

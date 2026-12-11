@@ -22,7 +22,7 @@ to open the dashboards.
 ## What this demonstrates
 
 - **Data engineering:** SEC XBRL extraction, normalization, caching, provenance and validation.
-- **Financial analysis:** TTM windows, margins, FCF, ROIC (EVA and gross-capital definitions),
+- **Financial analysis:** TTM windows, margins, FCF, ROIC (EVA, net capital) and ROIC (comparison, gross capital),
   Rule of 40, relative valuation, DCF and reverse DCF.
 - **Software engineering:** typed Python, shared adapter base, golden tests, hash manifests and CI.
 - **Security and operations:** no PII or secrets, declared SEC contact, `pip-audit`, `gitleaks`,
@@ -58,9 +58,9 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.6
+- **Version:** 1.0.7
 - **Scope:** 7 companies + Mag7 TTM comparison
-- **Tests:** 81 total; 67 run without SEC caches
+- **Tests:** 84 total; 70 run without SEC caches
 - **Language:** English-only UI and code
 - **Data:** latest available 10-K/10-Q per company; prices are a Nasdaq snapshot, not real time
 - **Deployment:** GitHub Pages from an Actions artifact
@@ -122,7 +122,7 @@ helpers and renderer are shared.
 | Financial statements | Five-year income statement, balance sheet and cash-flow statement |
 | Latest quarter | Income statement, balance sheet, cash flow, margins and YoY comparison |
 | Segments and geography | Company-specific revenue mix, validated against consolidated totals |
-| Ratios and returns | Margins, ROE, ROA, ROIC (EVA and gross capital), liquidity, leverage and efficiency |
+| Ratios and returns | Margins, ROE, ROA, ROIC (EVA, net capital) and ROIC (comparison, gross capital), liquidity, leverage and efficiency |
 | Valuation | Market cap, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and a valuation range |
 | Thesis | Strengths, weaknesses, risks and opportunities per company |
 | Comparison | TTM ranking, Rule of 40, net cash, ROIC (comparison, gross capital) and a conclusion matrix |
@@ -145,8 +145,8 @@ Full setup, SEC fetch, validation and the quarterly update runbook: [Getting sta
 
 | Command | What it checks |
 |---|---|
-| `make test` | 67 tests without SEC caches |
-| `make test-full` | 81 tests including SEC extraction |
+| `make test` | 70 tests without SEC caches |
+| `make test-full` | 84 tests including SEC extraction |
 | `make check` | Tests + full build + `tests/golden_html.json` |
 | CI | Tests, `pip-audit`, gitleaks, build and hash check |
 | Deploy Pages | `make check` then publishes `_site/` as an artifact |

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.7 — 2026-12-10
+
+- Comparison valuation cells now show `(FY)` when a metric falls back to FY, and the basis
+  table lists `FY fallbacks`.
+- `metric_basis` / `fallback_metrics` now cover `ev_ebitda_ttm`, `fcf_yield_ttm` and the
+  other displayed valuation metrics.
+- Remaining labels now use canonical names: landing page, README, comparison prose and the
+  NVIDIA relative-valuation rows.
+- Fixed Microsoft Q4 derived weighted-average shares, which could be negative because share
+  counts are not additive across periods.
+
 ## 1.0.6 — 2026-12-10
 
 - Fixed code-review findings on v1.0.5: the comparison TTM window now names the correct

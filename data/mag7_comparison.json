@@ -61,7 +61,9 @@
         "net_income": "TTM",
         "operating_income": "TTM",
         "ebitda_ttm": "TTM",
+        "ev_ebitda_ttm": "TTM",
         "fcf_ttm": "TTM",
+        "fcf_yield_ttm": "TTM",
         "pe_ttm": "TTM",
         "roic_gross_capital": "TTM"
       },
@@ -194,7 +196,9 @@
         "net_income": "FY",
         "operating_income": "FY",
         "ebitda_ttm": "FY",
+        "ev_ebitda_ttm": "FY",
         "fcf_ttm": "FY",
+        "fcf_yield_ttm": "FY",
         "pe_ttm": "FY",
         "roic_gross_capital": "FY"
       },
@@ -327,7 +331,9 @@
         "net_income": "TTM",
         "operating_income": "TTM",
         "ebitda_ttm": "TTM",
+        "ev_ebitda_ttm": "TTM",
         "fcf_ttm": "TTM",
+        "fcf_yield_ttm": "TTM",
         "pe_ttm": "TTM",
         "roic_gross_capital": "TTM"
       },
@@ -460,7 +466,9 @@
         "net_income": "TTM",
         "operating_income": "TTM",
         "ebitda_ttm": "TTM",
+        "ev_ebitda_ttm": "TTM",
         "fcf_ttm": "TTM",
+        "fcf_yield_ttm": "TTM",
         "pe_ttm": "TTM",
         "roic_gross_capital": "TTM"
       },
@@ -593,7 +601,9 @@
         "net_income": "TTM",
         "operating_income": "TTM",
         "ebitda_ttm": "TTM",
+        "ev_ebitda_ttm": "TTM",
         "fcf_ttm": "TTM",
+        "fcf_yield_ttm": "TTM",
         "pe_ttm": "TTM",
         "roic_gross_capital": "TTM"
       },
@@ -726,7 +736,9 @@
         "net_income": "TTM",
         "operating_income": "TTM",
         "ebitda_ttm": "TTM",
+        "ev_ebitda_ttm": "TTM",
         "fcf_ttm": "TTM",
+        "fcf_yield_ttm": "TTM",
         "pe_ttm": "TTM",
         "roic_gross_capital": "TTM"
       },
@@ -859,7 +871,9 @@
         "net_income": "TTM",
         "operating_income": "TTM",
         "ebitda_ttm": "TTM",
+        "ev_ebitda_ttm": "TTM",
         "fcf_ttm": "TTM",
+        "fcf_yield_ttm": "TTM",
         "pe_ttm": "TTM",
         "roic_gross_capital": "TTM"
       },

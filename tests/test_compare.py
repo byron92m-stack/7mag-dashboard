@@ -89,3 +89,33 @@ def test_valuation_shows_fy_secondary() -> None:
     assert googl["ev_ebitda_fy"] is not None
     assert googl["fcf_yield_fy"] is not None
     assert googl["pe_fy"] != googl["pe_ttm"]
+
+
+def test_comparison_exposes_basis_and_fallbacks() -> None:
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    expected = {
+        "revenue",
+        "net_income",
+        "operating_income",
+        "ebitda_ttm",
+        "ev_ebitda_ttm",
+        "fcf_ttm",
+        "fcf_yield_ttm",
+        "pe_ttm",
+        "roic_gross_capital",
+    }
+    for company in companies.values():
+        assert expected <= set(company["metric_basis"])
+        assert isinstance(company["fallback_metrics"], list)
+    assert companies["AAPL"]["metric_basis"]["pe_ttm"] == "FY"
+    assert companies["GOOGL"]["metric_basis"]["pe_ttm"] == "TTM"
+
+
+def test_quarterly_diluted_shares_are_positive() -> None:
+    import json
+    from mag7.paths import quarters_path
+
+    for ticker in ("AAPL", "AMZN", "GOOGL", "META", "MSFT", "NVDA", "TSLA"):
+        quarters = json.loads(quarters_path(ticker).read_text(encoding="utf-8"))
+        for value in quarters["income"]["shares_diluted"]:
+            assert value is None or value > 0, f"{ticker}: {value}"

@@ -197,6 +197,72 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     rule40 = (growth_q + fcf_margin) if growth_q is not None and fcf_margin is not None else None
     fcf_conversion = pct(fcf_ttm, net)
 
+    metric_results = {
+        "revenue": _ttm(fy, q, "income", "revenue"),
+        "net_income": _ttm(fy, q, "income", "net_income"),
+        "operating_income": _ttm(fy, q, "income", "operating_income"),
+        "depreciation_amortization": _ttm(
+            fy, q, "cashflow", "depreciation_amortization"
+        ),
+        "cfo": _ttm(fy, q, "cashflow", "cfo"),
+        "capex": _ttm(fy, q, "cashflow", "capex"),
+    }
+    metric_basis = {
+        "revenue": metric_results["revenue"].basis,
+        "net_income": metric_results["net_income"].basis,
+        "operating_income": metric_results["operating_income"].basis,
+        "ebitda_ttm": (
+            "TTM"
+            if metric_results["operating_income"].basis == "TTM"
+            and metric_results["depreciation_amortization"].basis == "TTM"
+            else "FY"
+        ),
+        "ev_ebitda_ttm": (
+            "TTM"
+            if metric_results["operating_income"].basis == "TTM"
+            and metric_results["depreciation_amortization"].basis == "TTM"
+            else "FY"
+        ),
+        "fcf_ttm": (
+            "TTM"
+            if metric_results["cfo"].basis == "TTM"
+            and metric_results["capex"].basis == "TTM"
+            else "FY"
+        ),
+        "fcf_yield_ttm": (
+            "TTM"
+            if metric_results["cfo"].basis == "TTM"
+            and metric_results["capex"].basis == "TTM"
+            else "FY"
+        ),
+        "pe_ttm": metric_results["net_income"].basis,
+        "roic_gross_capital": metric_results["operating_income"].basis,
+    }
+    fallback_metrics = sorted(
+        name
+        for name, is_fallback in {
+            "revenue": metric_results["revenue"].fallback,
+            "net_income": metric_results["net_income"].fallback,
+            "operating_income": metric_results["operating_income"].fallback,
+            "ebitda_ttm": (
+                metric_results["operating_income"].fallback
+                or metric_results["depreciation_amortization"].fallback
+            ),
+            "ev_ebitda_ttm": (
+                metric_results["operating_income"].fallback
+                or metric_results["depreciation_amortization"].fallback
+            ),
+            "fcf_ttm": (
+                metric_results["cfo"].fallback or metric_results["capex"].fallback
+            ),
+            "fcf_yield_ttm": (
+                metric_results["cfo"].fallback or metric_results["capex"].fallback
+            ),
+            "pe_ttm": metric_results["net_income"].fallback,
+            "roic_gross_capital": metric_results["operating_income"].fallback,
+        }.items()
+        if is_fallback
+    )
     profile = narratives.get(ticker, {})
     return {
         "ticker": ticker,
@@ -210,33 +276,9 @@ def _build_company(ticker: str, narratives: dict) -> dict:
             "annual": fy.get("filings", {}),
             "latest_10q": q.get("latest_10q", {}),
         },
-        "ttm_window": _ttm_window(fy, q, company, _ttm(fy, q, "income", "net_income").fallback),
-        "metric_basis": {
-            "revenue": _ttm(fy, q, "income", "revenue").basis,
-            "net_income": _ttm(fy, q, "income", "net_income").basis,
-            "operating_income": _ttm(fy, q, "income", "operating_income").basis,
-            "ebitda_ttm": (
-                "TTM"
-                if _ttm(fy, q, "income", "operating_income").basis == "TTM"
-                and _ttm(fy, q, "cashflow", "depreciation_amortization").basis == "TTM"
-                else "FY"
-            ),
-            "fcf_ttm": _ttm(fy, q, "cashflow", "cfo").basis,
-            "pe_ttm": _ttm(fy, q, "income", "net_income").basis,
-            "roic_gross_capital": _ttm(fy, q, "income", "operating_income").basis,
-        },
-        "fallback_metrics": sorted(
-            {
-                key
-                for key, result in {
-                    "revenue": _ttm(fy, q, "income", "revenue"),
-                    "net_income": _ttm(fy, q, "income", "net_income"),
-                    "operating_income": _ttm(fy, q, "income", "operating_income"),
-                    "fcf_ttm": _ttm(fy, q, "cashflow", "cfo"),
-                }.items()
-                if result.fallback
-            }
-        ),
+        "ttm_window": _ttm_window(fy, q, company, bool(fallback_metrics)),
+        "metric_basis": metric_basis,
+        "fallback_metrics": fallback_metrics,
         "revenue": revenue,
         "gross_profit": gross,
         "operating_income": operating,

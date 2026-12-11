@@ -168,3 +168,8 @@ def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
     assert "ROIC (comparison, gross capital)" in comparison
     assert "FCF yield (TTM)" in comparison
     assert "(FY " in comparison
+
+
+def test_comparison_basis_table_lists_fallbacks(built_html: dict[str, Path]) -> None:
+    comparison = (built_html["mag7_comparison.html"]).read_text(encoding="utf-8")
+    assert "FY fallbacks" in comparison

@@ -28,11 +28,15 @@ def _fmt_money(v) -> str:
     return fmt_b(v)
 
 
-def _fmt_dual(primary, secondary, formatter) -> str:
-    """TTM primary with an explicit FY secondary when the values differ."""
+def _fmt_metric(company: dict, key: str, formatter) -> str:
+    """Render a metric with its basis and, when TTM, its FY secondary."""
+    primary = company.get(key)
     if primary is None:
         return "—"
     text = formatter(primary)
+    if (company.get("metric_basis") or {}).get(key) == "FY":
+        return f"{text} (FY)"
+    secondary = company.get(key.replace("_ttm", "_fy"))
     if secondary is not None and secondary != primary:
         text += f" (FY {formatter(secondary)})"
     return text
@@ -380,9 +384,9 @@ def build_html(report: dict) -> str:
                 fmt_pct(c["roe"]),
                 fmt_pct(c["roic_gross_capital"]),
                 _fmt_money(c["net_cash"]),
-                fmt_x(c["pe_ttm"], 1),
-                fmt_x(c["ev_ebitda_ttm"], 1),
-                fmt_pct(c["fcf_yield_ttm"]),
+                _fmt_metric(c, "pe_ttm", lambda v: fmt_x(v, 1)),
+                _fmt_metric(c, "ev_ebitda_ttm", lambda v: fmt_x(v, 1)),
+                _fmt_metric(c, "fcf_yield_ttm", fmt_pct),
                 fmt_pct(c["rule40"]),
             ]
         )
@@ -416,9 +420,9 @@ def build_html(report: dict) -> str:
                 f"${c['price']:,.2f}" if c.get("price") else "—",
                 c.get("price_date", ""),
                 _fmt_money(c["market_cap"]),
-                _fmt_dual(c["pe_ttm"], c.get("pe_fy"), lambda v: fmt_x(v, 1)),
-                _fmt_dual(c["ev_ebitda_ttm"], c.get("ev_ebitda_fy"), lambda v: fmt_x(v, 1)),
-                _fmt_dual(c["fcf_yield_ttm"], c.get("fcf_yield_fy"), fmt_pct),
+                _fmt_metric(c, "pe_ttm", lambda v: fmt_x(v, 1)),
+                _fmt_metric(c, "ev_ebitda_ttm", lambda v: fmt_x(v, 1)),
+                _fmt_metric(c, "fcf_yield_ttm", fmt_pct),
                 fmt_pct(c["dividend_yield"]),
                 fmt_pct(c["net_cash_to_market_cap"]),
             ]
@@ -436,11 +440,12 @@ def build_html(report: dict) -> str:
             c.get("quarter_latest") or "—",
             c["ttm_window"],
             c["balance_date"],
+            ", ".join(c.get("fallback_metrics") or []) or "—",
         ]
         for c in companies
     ]
     table_basis = _table(
-        ["Ticker", "Latest 10-K", "Latest 10-Q", "TTM basis", "Period end"],
+        ["Ticker", "Latest 10-K", "Latest 10-Q", "TTM basis", "Period end", "FY fallbacks"],
         basis_rows,
         "table-basis",
     )
@@ -543,7 +548,7 @@ def build_html(report: dict) -> str:
 </div>
 <div class="note">
   <b>Profitability:</b> the best operating margins are {_join(top_op, 'operating_margin', fmt_pct)}.
-  On ROIC (comparison, gross capital), the leaders are {_join(top_roic, 'roic_gross_capital', fmt_pct)}. ROIC uses
+  On ROIC (comparison, gross capital), the leaders are {_join(top_roic, 'roic_gross_capital', fmt_pct)}. ROIC (comparison, gross capital) uses
   equity + total debt, without netting cash, so that cash-rich companies do not
   appear artificially above the rest.
 </div>

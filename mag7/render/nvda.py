@@ -1224,15 +1224,15 @@ def build_dashboard(
 
     rel_rows = []
     for label, multiple, implied in [
-        ("P/E", 35, pe_values[1]),
-        ("P/E", 40, pe_values[2]),
-        ("P/E", 45, pe_values[3]),
-        ("EV/EBITDA", 30, ev_values[1]),
-        ("EV/EBITDA", 35, ev_values[2]),
-        ("EV/EBITDA", 40, ev_values[3]),
-        ("P/FCF", 40, pfcf_values[1]),
-        ("P/FCF", 45, pfcf_values[2]),
-        ("P/FCF", 50, pfcf_values[3]),
+        ("P/E (FY)", 35, pe_values[1]),
+        ("P/E (FY)", 40, pe_values[2]),
+        ("P/E (FY)", 45, pe_values[3]),
+        ("EV/EBITDA (FY)", 30, ev_values[1]),
+        ("EV/EBITDA (FY)", 35, ev_values[2]),
+        ("EV/EBITDA (FY)", 40, ev_values[3]),
+        ("P/FCF (FY)", 40, pfcf_values[1]),
+        ("P/FCF (FY)", 45, pfcf_values[2]),
+        ("P/FCF (FY)", 50, pfcf_values[3]),
     ]:
         rel_rows.append(
             [
