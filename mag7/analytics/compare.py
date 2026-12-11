@@ -125,7 +125,6 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     balance, balance_date = latest_balance(
         fy["balance"], (q or {}).get("balance"), annual_end, q_end
     )
-    get_balance = balance.get
     cash = balance.get("cash")
     debt_current = balance.get("debt_current") or 0.0
     debt_noncurrent = balance.get("debt_noncurrent") or 0.0
