@@ -110,6 +110,11 @@
       2.84,
       2.01,
       2.02
+    ],
+    "shares_diluted": [
+      14810356000,
+      14725873000,
+      14714676000
     ]
   },
   "balance": {
@@ -324,7 +329,8 @@
     "pretax_income": 123102000000,
     "income_tax": 21638000000,
     "net_income": 101464000000,
-    "eps_diluted": 6.88
+    "eps_diluted": 6.88,
+    "shares_diluted": 14750302000
   },
   "ytd_cashflow": {
     "cfo": 116996000000,
@@ -352,7 +358,8 @@
       "pretax_income": 28031000000,
       "income_tax": 4597000000,
       "net_income": 23434000000,
-      "eps_diluted": 1.57
+      "eps_diluted": 1.57,
+      "shares_diluted": 14948179000
     },
     "balance": {
       "cash": 36269000000,
@@ -398,7 +405,8 @@
       "pretax_income": 99925000000,
       "income_tax": 15381000000,
       "net_income": 84544000000,
-      "eps_diluted": 5.62
+      "eps_diluted": 5.62,
+      "shares_diluted": 15051726000
     },
     "ytd_cashflow": {
       "cfo": 81754000000,

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.6 — 2026-12-10
+
+- Fixed code-review findings on v1.0.5: the comparison TTM window now names the correct
+  prior YTD period, the comparison CLI reads `fcf_ttm`, and FCF is computed as CFO − capex
+  before using a stored fallback.
+- TTM EPS and market capitalization now use the latest reported diluted share count
+  (10-Q when newer than the 10-K).
+- The comparison valuation table shows TTM primary with an explicit FY secondary for
+  P/E, EV/EBITDA and FCF yield.
+- NVIDIA valuation labels state their FY basis and use the latest share count; ROIC remains
+  `ROIC (EVA, net capital)`.
+- FY fallbacks are labelled visibly, and the comparison payload exposes `metric_basis`,
+  `fallback_metrics`, `pe_fy`, `ev_ebitda_fy` and `fcf_yield_fy`.
+
 ## 1.0.5 — 2026-12-10
 
 - Added `mag7/analytics/company_metrics.py` as the canonical derived-metric

@@ -15,14 +15,16 @@
 - **EV (TTM)**: market capitalization − net cash at the balance date.
 - **EV/EBITDA (TTM)**: EV (TTM) / EBITDA (TTM).
 - **FCF yield (TTM)**: FCF (TTM) / market capitalization.
-- **P/E (TTM)**: price / (net income TTM / diluted shares).
-- **P/E (FY)**: price / diluted EPS from the latest 10-K.
+- **P/E (TTM)**: price / (net income TTM / latest reported diluted shares).
+- **P/E (FY)**: price / diluted EPS from the latest 10-K, shown as the secondary reference.
 - **NOPAT**: operating income × (1 − 21%).
 - **ROIC (comparison, gross capital)**: NOPAT TTM / (equity + total debt). Cash is not netted.
 - **ROIC (EVA, net capital)**: the NVIDIA EVA model definition, using invested capital net of cash and marketable securities. It is deliberately different from the comparison definition.
 
 ## Data fields
 
-- `basis`: `TTM` or `FY`.
-- `window`: the period description used for the metric.
+- `metric_basis`: per-metric map of `TTM` or `FY`.
+- `ttm_window`: the periods used in the TTM calculation.
+- `fallback_metrics`: metrics that fell back to FY because a TTM leg was missing.
 - `balance_date`: the date of the balance sheet used for net cash and EV.
+- `pe_ttm` / `pe_fy`, `ev_ebitda_ttm` / `ev_ebitda_fy`, `fcf_yield_ttm` / `fcf_yield_fy`: comparison payload pairs; TTM is primary and FY is the secondary reference.

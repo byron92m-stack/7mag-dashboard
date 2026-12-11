@@ -26,15 +26,17 @@ from mag7.analytics.company_metrics import (
     fcf,
     fcf_yield,
     latest_balance,
+    latest_shares,
     net_cash as compute_net_cash,
     nopat,
     pe,
+    last_value,
     roic_gross_capital,
     ttm_value,
 )
 from mag7.analytics.metrics import pct, safe_div
 from mag7.config import get_company
-from mag7.normalize.periods import fiscal_year_label, quarter_label
+from mag7.normalize.periods import fiscal_year_label
 
 TICKERS = ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA"]
 NARRATIVES_PATH = paths.CONFIG_PATH.parent / "narratives.yaml"
@@ -65,17 +67,8 @@ def _load_price(ticker: str) -> dict:
         return {}
 
 
-def _last(seq):
-    if not seq:
-        return None
-    for value in reversed(seq):
-        if value is not None:
-            return value
-    return None
-
-
 def _ttm(fy: dict, q: dict | None, block: str, key: str):
-    annual = _last(fy.get(block, {}).get(key, []))
+    annual = last_value(fy.get(block, {}).get(key, []))
     annual_end = fy["fiscal_year_ends"][-1]
     if not q:
         return ttm_value(annual, None, None, annual_end, None)
@@ -90,7 +83,7 @@ def _ttm_flow(fy: dict, q: dict | None, block: str, key: str):
     return _ttm(fy, q, block, key).value
 
 
-def _ttm_window(fy: dict, q: dict | None, company) -> str:
+def _ttm_window(fy: dict, q: dict | None, company, fallback: bool = False) -> str:
     annual = fy["fiscal_years"][-1]
     if not q:
         return f"{annual} (10-K)"
@@ -100,10 +93,11 @@ def _ttm_window(fy: dict, q: dict | None, company) -> str:
     current = q.get("ytd", {}).get("label", "YTD actual")
     prior_end = q.get("prior_year_q3", {}).get("end")
     if prior_end:
-        prior = quarter_label(prior_end, company.fiscal_year_end_month)
+        period = f"{current.split()[0]} {fiscal_year_label(prior_end, company.fiscal_year_end_month)}"
     else:
-        prior = "prior YTD"
-    return f"{annual} + {current} − {prior}"
+        period = "prior YTD"
+    suffix = " (TTM unavailable)" if fallback else ""
+    return f"{annual} + {current} − {period}{suffix}"
 
 
 def _build_company(ticker: str, narratives: dict) -> dict:
@@ -111,22 +105,23 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     fy = json.loads(paths.annual_path(ticker).read_text(encoding="utf-8"))
     q = json.loads(paths.quarters_path(ticker).read_text(encoding="utf-8"))
 
+    annual_end = fy["fiscal_year_ends"][-1]
+    q_end = q.get("latest_10q", {}).get("end") if q else None
+
     revenue = _ttm_flow(fy, q, "income", "revenue")
     gross = _ttm_flow(fy, q, "income", "gross_profit")
     operating = _ttm_flow(fy, q, "income", "operating_income")
     net = _ttm_flow(fy, q, "income", "net_income")
     cfo = _ttm_flow(fy, q, "cashflow", "cfo")
     capex = _ttm_flow(fy, q, "cashflow", "capex")
-    fcf = _ttm_flow(fy, q, "cashflow", "fcf")
-    if fcf is None and cfo is not None and capex is not None:
-        fcf = cfo - capex
+    fcf_ttm = fcf(cfo, capex)
+    if fcf_ttm is None:
+        fcf_ttm = _ttm_flow(fy, q, "cashflow", "fcf")
     da = _ttm_flow(fy, q, "cashflow", "depreciation_amortization")
     sbc = _ttm_flow(fy, q, "cashflow", "share_based_comp")
     dividends = _ttm_flow(fy, q, "cashflow", "dividends") or 0.0
     buybacks = _ttm_flow(fy, q, "cashflow", "buybacks") or 0.0
 
-    annual_end = fy["fiscal_year_ends"][-1]
-    q_end = q.get("latest_10q", {}).get("end") if q else None
     balance, balance_date = latest_balance(
         fy["balance"], (q or {}).get("balance"), annual_end, q_end
     )
@@ -134,7 +129,11 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     cash = balance.get("cash")
     debt_current = balance.get("debt_current") or 0.0
     debt_noncurrent = balance.get("debt_noncurrent") or 0.0
-    total_debt = balance.get("total_debt") or (debt_current + debt_noncurrent)
+    total_debt = balance.get("total_debt") or (
+        debt_current
+        + debt_noncurrent
+        + (balance.get("commercial_paper") or 0.0)
+    )
     net_cash = compute_net_cash(balance)
     securities = None
     if cash is not None and total_debt is not None and net_cash is not None:
@@ -154,9 +153,11 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         n = len(annual_revenue) - 1
         cagr_5y = ((annual_revenue[-1] / annual_revenue[0]) ** (1 / n) - 1) * 100
 
-    shares = _last(fy.get("meta", {}).get("shares_diluted", [])) or _last(
+    annual_shares = last_value(fy.get("meta", {}).get("shares_diluted", [])) or last_value(
         fy.get("meta", {}).get("shares_outstanding", [])
     )
+    quarter_shares = last_value((q or {}).get("income", {}).get("shares_diluted", []))
+    shares = latest_shares(annual_shares, quarter_shares, annual_end, q_end)
     price_data = _load_price(ticker)
     price = price_data.get("price")
     market_cap = price * shares if price and shares else None
@@ -164,22 +165,37 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     gross_margin = pct(gross, revenue)
     operating_margin = pct(operating, revenue)
     net_margin = pct(net, revenue)
-    fcf_margin = pct(fcf, revenue)
+    fcf_margin = pct(fcf_ttm, revenue)
     roe = pct(net, equity)
     roa = pct(net, assets)
     invested = (equity or 0.0) + (total_debt or 0.0)
     roic_gross = roic_gross_capital(nopat(operating), equity, total_debt)
     ebitda_ttm = ebitda(operating, da)
     ev_ttm = enterprise_value(market_cap, net_cash)
-    pe_ttm = pe(price, eps_from_net(net, shares))
+    eps_ttm = eps_from_net(net, shares)
+    if eps_ttm is None:
+        eps_ttm = _ttm_flow(fy, q, "income", "eps_diluted")
+    pe_ttm = pe(price, eps_ttm)
     ev_ebitda_ttm = ev_ebitda(ev_ttm, ebitda_ttm)
-    fcf_yield_ttm = fcf_yield(fcf, market_cap)
+    fcf_yield_ttm = fcf_yield(fcf_ttm, market_cap)
+    ebitda_fy = ebitda(
+        last_value(fy.get("income", {}).get("operating_income", [])),
+        last_value(fy.get("cashflow", {}).get("depreciation_amortization", [])),
+    )
+    fcf_fy = fcf(
+        last_value(fy.get("cashflow", {}).get("cfo", [])),
+        last_value(fy.get("cashflow", {}).get("capex", [])),
+    )
+    if fcf_fy is None:
+        fcf_fy = last_value(fy.get("cashflow", {}).get("fcf", []))
+    pe_fy = pe(price, last_value(fy.get("income", {}).get("eps_diluted", [])))
+    ev_ebitda_fy = ev_ebitda(ev_ttm, ebitda_fy)
+    fcf_yield_fy = fcf_yield(fcf_fy, market_cap)
     dividend_yield = pct(dividends, market_cap)
     net_cash_to_market_cap = pct(net_cash, market_cap)
     net_debt_ebitda = safe_div(-net_cash, ebitda_ttm) if net_cash is not None and ebitda_ttm else None
-    eps_ttm = eps_from_net(net, shares)
     rule40 = (growth_q + fcf_margin) if growth_q is not None and fcf_margin is not None else None
-    fcf_conversion = pct(fcf, net)
+    fcf_conversion = pct(fcf_ttm, net)
 
     profile = narratives.get(ticker, {})
     return {
@@ -194,14 +210,40 @@ def _build_company(ticker: str, narratives: dict) -> dict:
             "annual": fy.get("filings", {}),
             "latest_10q": q.get("latest_10q", {}),
         },
-        "ttm_window": _ttm_window(fy, q, company),
+        "ttm_window": _ttm_window(fy, q, company, _ttm(fy, q, "income", "net_income").fallback),
+        "metric_basis": {
+            "revenue": _ttm(fy, q, "income", "revenue").basis,
+            "net_income": _ttm(fy, q, "income", "net_income").basis,
+            "operating_income": _ttm(fy, q, "income", "operating_income").basis,
+            "ebitda_ttm": (
+                "TTM"
+                if _ttm(fy, q, "income", "operating_income").basis == "TTM"
+                and _ttm(fy, q, "cashflow", "depreciation_amortization").basis == "TTM"
+                else "FY"
+            ),
+            "fcf_ttm": _ttm(fy, q, "cashflow", "cfo").basis,
+            "pe_ttm": _ttm(fy, q, "income", "net_income").basis,
+            "roic_gross_capital": _ttm(fy, q, "income", "operating_income").basis,
+        },
+        "fallback_metrics": sorted(
+            {
+                key
+                for key, result in {
+                    "revenue": _ttm(fy, q, "income", "revenue"),
+                    "net_income": _ttm(fy, q, "income", "net_income"),
+                    "operating_income": _ttm(fy, q, "income", "operating_income"),
+                    "fcf_ttm": _ttm(fy, q, "cashflow", "cfo"),
+                }.items()
+                if result.fallback
+            }
+        ),
         "revenue": revenue,
         "gross_profit": gross,
         "operating_income": operating,
         "net_income": net,
         "cfo": cfo,
         "capex": capex,
-        "fcf_ttm": fcf,
+        "fcf_ttm": fcf_ttm,
         "da": da,
         "sbc": sbc,
         "dividends": dividends,
@@ -231,6 +273,9 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "net_cash_to_market_cap": net_cash_to_market_cap,
         "net_debt_ebitda": net_debt_ebitda,
         "eps_ttm": eps_ttm,
+        "pe_fy": pe_fy,
+        "ev_ebitda_fy": ev_ebitda_fy,
+        "fcf_yield_fy": fcf_yield_fy,
         "rule40": rule40,
         "fcf_conversion": fcf_conversion,
         "price": price,
@@ -282,7 +327,7 @@ def build_comparison() -> dict:
             "Each annual JSON stores the original 10-K accession and filing date; the quarterly JSON stores the latest 10-Q.",
             "The balance sheet uses the latest available quarter (or the 10-K for AAPL).",
             "Market cap = closing/last-sale price × diluted shares from the latest report.",
-            "ROIC = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital; cash is not netted to avoid distortions at cash-rich companies.",
+            "ROIC (comparison, gross capital) = EBIT TTM × (1 − 21%) / (equity + total debt), on gross capital; cash is not netted to avoid distortions at cash-rich companies.",
             "Net cash = cash + short-term investments and marketable securities − total financial debt (current + non-current + commercial paper). Strategic non-marketable investments are excluded.",
             "Rule of 40 = latest-quarter revenue growth + TTM FCF margin.",
             "Multiples are references and do not adjust for extraordinary items; GOOGL/AMZN/META include investment gains in some periods.",
@@ -301,7 +346,7 @@ def main() -> int:
             f"{company['ticker']:<6} revenue={company['revenue']/1e9:8.1f}B "
             f"growth={company['growth_q']:6.1f}% "
             f"op_margin={company['operating_margin']:6.1f}% "
-            f"fcf={company['fcf']/1e9:8.1f}B"
+            f"fcf={company['fcf_ttm']/1e9:8.1f}B"
         )
     return 0
 

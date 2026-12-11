@@ -27,6 +27,8 @@ from mag7.analytics.company_metrics import (
     fcf as compute_fcf,
     fcf_yield as compute_fcf_yield,
     latest_balance,
+    latest_shares,
+    last_value,
     net_cash as compute_net_cash,
     pe as compute_pe,
     ttm_value,
@@ -242,23 +244,28 @@ def build_dashboard(
     last = len(years) - 1
     price_value = price.get("price")
     shares_diluted = meta.get("shares_diluted") or meta.get("shares_outstanding") or []
-    shares_last = shares_diluted[last] if shares_diluted else None
+    annual_shares = last_value(shares_diluted)
+    quarter_shares = last_value((Q or {}).get("income", {}).get("shares_diluted", []))
+    shares_last = latest_shares(annual_shares, quarter_shares, ends[-1], q_end)
     market_cap_meta = meta.get("market_cap") or []
     market_cap_last = market_cap_meta[last] if market_cap_meta else None
     market_cap_current = price_value * shares_last if price_value and shares_last else market_cap_last
     pe_current = compute_pe(price_value, eps[last])
-    ttm_net = _ttm_flow(D, Q, "income", "net_income")
+    ttm_net_result = _ttm(D, Q, "income", "net_income")
+    ttm_net = ttm_net_result.value
     ttm_eps = eps_from_net(ttm_net, shares_last)
+    if ttm_eps is None:
+        ttm_eps = _ttm_flow(D, Q, "income", "eps_diluted")
     pe_ttm = compute_pe(price_value, ttm_eps)
-    ttm_ebit = _ttm_flow(D, Q, "income", "operating_income")
-    ttm_da = _ttm_flow(D, Q, "cashflow", "depreciation_amortization")
-    ebitda_ttm = compute_ebitda(ttm_ebit, ttm_da)
-    ttm_fcf = _ttm_flow(D, Q, "cashflow", "fcf")
+    ttm_ebit_result = _ttm(D, Q, "income", "operating_income")
+    ttm_da_result = _ttm(D, Q, "cashflow", "depreciation_amortization")
+    ebitda_ttm = compute_ebitda(ttm_ebit_result.value, ttm_da_result.value)
+    ttm_cfo_result = _ttm(D, Q, "cashflow", "cfo")
+    ttm_capex_result = _ttm(D, Q, "cashflow", "capex")
+    ttm_fcf_result = _ttm(D, Q, "cashflow", "fcf")
+    ttm_fcf = compute_fcf(ttm_cfo_result.value, ttm_capex_result.value)
     if ttm_fcf is None:
-        ttm_fcf = compute_fcf(
-            _ttm_flow(D, Q, "cashflow", "cfo"),
-            _ttm_flow(D, Q, "cashflow", "capex"),
-        )
+        ttm_fcf = ttm_fcf_result.value
     ev_current = enterprise_value(market_cap_current, net_cash[last])
     ev_ttm = enterprise_value(market_cap_current, latest_net_cash)
     ev_ebitda = compute_ev_ebitda(ev_current, ebitda[last])
@@ -266,6 +273,17 @@ def build_dashboard(
     fcf_yield = compute_fcf_yield(fcf[last], market_cap_current)
     fcf_yield_ttm = compute_fcf_yield(ttm_fcf, market_cap_current)
     div_yield = pct(dividends[last], market_cap_current) if market_cap_current and dividends[last] else None
+    pe_ttm_label = "P/E (FY, TTM unavailable)" if ttm_net_result.fallback else "P/E (TTM)"
+    ev_ebitda_ttm_label = (
+        "EV/EBITDA (FY, TTM unavailable)"
+        if ttm_ebit_result.fallback or ttm_da_result.fallback
+        else "EV/EBITDA (TTM)"
+    )
+    fcf_yield_ttm_label = (
+        "FCF yield (FY, TTM unavailable)"
+        if ttm_cfo_result.fallback or ttm_capex_result.fallback
+        else "FCF yield (TTM)"
+    )
 
     figs: dict[str, go.Figure] = {}
 
@@ -645,7 +663,7 @@ def build_dashboard(
   <div class="kpi"><div class="label">Diluted EPS</div><div class="value">{fmt_eps(eps[last])}</div><div class="delta">{fmt_signed(eps_growth[last], 1, "%")} vs prior year</div></div>
   <div class="kpi green"><div class="label">FCF {years[last]}</div><div class="value">{fmt_b(fcf[last])}</div><div class="delta">FCF margin {fmt_pct(fcf_margin[last])}</div></div>
   <div class="kpi green"><div class="label">Net cash {balance_date}</div><div class="value">{fmt_b(latest_net_cash)}</div><div class="delta">FY {years[last]}: {fmt_b(net_cash[last])} · debt {fmt_b(total_debt[last])}</div></div>
-  <div class="kpi orange"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{('P/E (TTM) ' + fmt_x(pe_ttm, 1)) if pe_ttm else 'Price not available'}</div></div>
+  <div class="kpi orange"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{(pe_ttm_label + ' ' + fmt_x(pe_ttm, 1)) if pe_ttm else 'Price not available'}</div></div>
 </div>
 """
 
@@ -656,8 +674,8 @@ def build_dashboard(
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Current price</div><div class="value">${price_value:,.2f}</div><div class="delta">{price.get('as_of','')} · {price.get('source','CSV')}</div></div>
     <div class="kpi green"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{f'{shares_last/1e9:,.2f}B' if shares_last else '—'} diluted shares</div></div>
-    <div class="kpi green"><div class="label">P/E (TTM)</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">FY {years[last]}: {fmt_x(pe_current, 1)} · EPS (TTM) {fmt_eps(ttm_eps)}</div></div>
-    <div class="kpi green"><div class="label">FCF yield (TTM)</div><div class="value">{fmt_pct(fcf_yield_ttm)}</div><div class="delta">FY {years[last]}: {fmt_pct(fcf_yield)} · Div {fmt_pct(div_yield)}</div></div>
+    <div class="kpi green"><div class="label">{pe_ttm_label}</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">FY {years[last]}: {fmt_x(pe_current, 1)} · EPS (TTM) {fmt_eps(ttm_eps)}</div></div>
+    <div class="kpi green"><div class="label">{fcf_yield_ttm_label}</div><div class="value">{fmt_pct(fcf_yield_ttm)}</div><div class="delta">FY {years[last]}: {fmt_pct(fcf_yield)} · Div {fmt_pct(div_yield)}</div></div>
   </div>
   {_table(["Metric", "Value"], [
       ["Price", f"${price_value:,.2f}"],
@@ -667,13 +685,13 @@ def build_dashboard(
       ["Net cash " + balance_date, fmt_b(latest_net_cash)],
       ["Balance date", balance_date],
       ["Enterprise value (TTM)", fmt_b(ev_ttm)],
-      ["P/E (TTM)", fmt_x(pe_ttm, 1)],
+      [pe_ttm_label, fmt_x(pe_ttm, 1)],
       ["P/E (FY)", fmt_x(pe_current, 1)],
       ["EPS (TTM)", fmt_eps(ttm_eps)],
       ["EPS (FY)", fmt_eps(eps[last])],
-      ["EV/EBITDA (TTM)", fmt_x(ev_ebitda_ttm, 1)],
+      [ev_ebitda_ttm_label, fmt_x(ev_ebitda_ttm, 1)],
       ["EV/EBITDA (FY)", fmt_x(ev_ebitda, 1)],
-      ["FCF yield (TTM)", fmt_pct(fcf_yield_ttm)],
+      [fcf_yield_ttm_label, fmt_pct(fcf_yield_ttm)],
       ["FCF yield (FY)", fmt_pct(fcf_yield)],
       ["Dividend yield", fmt_pct(div_yield)],
   ], "table-valuation")}

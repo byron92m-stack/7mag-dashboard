@@ -19,6 +19,7 @@ from plotly.offline import get_plotlyjs
 from plotly.subplots import make_subplots
 
 from mag7 import paths
+from mag7.analytics.company_metrics import latest_shares, last_value
 from mag7.analytics.metrics import (
     cagr,
     fmt_b,
@@ -125,6 +126,13 @@ def build_dashboard(
     debt_average = arr("meta", "debt_average")
     shares = arr("meta", "shares_outstanding")
     shares_diluted = arr("meta", "shares_diluted")
+    q_end = (Q.get("latest_10q") or {}).get("end") if Q else None
+    current_shares = latest_shares(
+        shares_diluted[-1],
+        last_value((Q or {}).get("income", {}).get("shares_diluted", [])),
+        D["fiscal_year_ends"][-1],
+        q_end,
+    )
 
     SEGMENT_LABELS = [
         "Data Center",
@@ -171,8 +179,8 @@ def build_dashboard(
         price_date = "implied"
         price_source = "EntityPublicFloat / diluted shares (stale)"
     current_market_cap = (
-        current_price * shares_diluted[-1]
-        if current_price is not None and shares_diluted[-1]
+        current_price * current_shares
+        if current_price is not None and current_shares
         else None
     )
 
@@ -290,16 +298,14 @@ def build_dashboard(
     pe_current = safe_div(current_price, eps[-1])
     ttm_net = net[-1]
     ttm_eps = eps[-1]
-    if Q:
-        q_end = (Q.get("latest_10q") or {}).get("end")
-        if q_end and D["fiscal_year_ends"][-1] < q_end:
-            qy = Q.get("ytd_income") or {}
-            qp = (Q.get("prior_year") or {}).get("ytd_income") or {}
-            if qy.get("net_income") is not None and qp.get("net_income") is not None:
-                ttm_net = (net[-1] or 0) + qy["net_income"] - qp["net_income"]
-            if qy.get("eps_diluted") is not None and qp.get("eps_diluted") is not None:
-                ttm_eps = (eps[-1] or 0) + qy["eps_diluted"] - qp["eps_diluted"]
-    ttm_eps = safe_div(ttm_net, shares_diluted[-1]) or ttm_eps
+    if Q and q_end and D["fiscal_year_ends"][-1] < q_end:
+        qy = Q.get("ytd_income") or {}
+        qp = (Q.get("prior_year") or {}).get("ytd_income") or {}
+        if qy.get("net_income") is not None and qp.get("net_income") is not None:
+            ttm_net = (net[-1] or 0) + qy["net_income"] - qp["net_income"]
+        if qy.get("eps_diluted") is not None and qp.get("eps_diluted") is not None:
+            ttm_eps = (eps[-1] or 0) + qy["eps_diluted"] - qp["eps_diluted"]
+    ttm_eps = safe_div(ttm_net, current_shares) or ttm_eps
     pe_ttm_current = safe_div(current_price, ttm_eps)
     ev_current = safe_add(safe_sub(current_market_cap, cash_sec[-1]), total_debt[-1])
     ev_ebitda_current = safe_div(ev_current, ebitda[-1])
@@ -865,7 +871,7 @@ def build_dashboard(
     figs["chart11"] = f
 
     # 12. Valuation football field
-    val_labels = ["DCF bear–bull", "P/E 35–45x", "EV/EBITDA 30–40x", "Fair value range"]
+    val_labels = ["DCF bear–bull", "P/E (FY) 35–45x", "EV/EBITDA (FY) 30–40x", "Fair value range"]
     val_lows = [dcf_bear, pe_values[1], ev_values[1], fair_low]
     val_highs = [dcf_bull, pe_values[3], ev_values[3], fair_high]
     f = go.Figure()
@@ -1142,7 +1148,7 @@ def build_dashboard(
         ["Export controls / China", "High", "High", "🔴 Critical", "31% of revenue outside the US (10-K); advanced-chip restrictions"],
         ["AI capex cyclicality", "Medium", "Very High", "🟠 High", f"FY2026 growth {fmt_pct(rev_growth[-1])}, tied to hyperscalers"],
         ["Competition (AMD, ASICs, Intel)", "High", "Medium", "🟠 High", "High margins attract competition"],
-        ["Valuation and expectations", "Medium", "High", "🟠 High", f"P/E {fmt_x(pe_current, 1)}; market cap {fmt_b(current_market_cap)}"],
+        ["Valuation and expectations", "Medium", "High", "🟠 High", f"P/E (FY) {fmt_x(pe_current, 1)}; market cap {fmt_b(current_market_cap)}"],
         ["Inventory and commitments", "Medium", "Medium", "🟡 Moderate", f"DIO {fmt_days(dio[-1])} days; inventory {fmt_b(inventory[-1])}"],
         ["Taiwan geopolitics", "Medium", "Very High", "🔴 Critical", "Supply chain concentrated in Taiwan"],
         ["Roadmap execution", "Medium", "High", "🟠 High", "Blackwell/Rubin transition and supply capacity"],
@@ -1206,12 +1212,12 @@ def build_dashboard(
         ["Fair value base", fmt_price(fair_base)],
         ["Fair value range", f"{fmt_price(fair_low)} – {fmt_price(fair_high)}"],
         ["Upside/downside vs base", fmt_signed(upside_base, 1, "%")],
-        ["P/E TTM", fmt_x(pe_ttm_current, 1)],
-        ["P/E (FY2026)", fmt_x(pe_current, 1)],
+        ["P/E (TTM)", fmt_x(pe_ttm_current, 1)],
+        ["P/E (FY)", fmt_x(pe_current, 1)],
         ["Net income TTM", fmt_b(ttm_net)],
-        ["EV/EBITDA (FY2026)", fmt_x(ev_ebitda_current, 1)],
-        ["P/FCF (FY2026)", fmt_x(p_fcf_current, 1)],
-        ["FCF yield", fmt_pct(fcf_yield_current)],
+        ["EV/EBITDA (FY)", fmt_x(ev_ebitda_current, 1)],
+        ["P/FCF (FY)", fmt_x(p_fcf_current, 1)],
+        ["FCF yield (FY)", fmt_pct(fcf_yield_current)],
         ["Verdict", verdict],
     ]
     table_val = table(["Metric", "Value"], val_rows, "table-val")
@@ -1813,9 +1819,9 @@ li { margin: 4px 0; }
   <div class="kpi green"><div class="label">Gross Margin</div><div class="value">{fmt_pct(gm26)}</div><div class="delta">Operating margin {fmt_pct(op_margin[-1])}</div></div>
   <div class="kpi green"><div class="label">ROE</div><div class="value">{fmt_pct(roe26)}</div><div class="delta">ROIC (EVA, net capital) {fmt_pct(roic[-1])}</div></div>
   <div class="kpi green"><div class="label">Debt / EBITDA</div><div class="value">{fmt_x(debt_ebitda26)}</div><div class="delta">Net cash {fmt_b(net_cash26)}</div></div>
-  <div class="kpi green"><div class="label">FY2026 EVA</div><div class="value">{fmt_b(eva26)}</div><div class="delta">ROIC−WACC spread {fmt_signed(spread26, 1, " pp")}</div></div>
+  <div class="kpi green"><div class="label">FY2026 EVA</div><div class="value">{fmt_b(eva26)}</div><div class="delta">ROIC (EVA, net capital) − WACC spread {fmt_signed(spread26, 1, " pp")}</div></div>
   <div class="kpi orange"><div class="label">Data Center</div><div class="value">{fmt_pct(dc_share26)}</div><div class="delta">of total revenue</div></div>
-  <div class="kpi orange"><div class="label">P/E TTM</div><div class="value">{fmt_x(pe_ttm_current, 1)}</div><div class="delta">FY2026: {fmt_x(pe_current, 1)} · current market cap {fmt_b(current_market_cap)}</div></div>
+  <div class="kpi orange"><div class="label">P/E (TTM)</div><div class="value">{fmt_x(pe_ttm_current, 1)}</div><div class="delta">FY2026: {fmt_x(pe_current, 1)} · current market cap {fmt_b(current_market_cap)}</div></div>
 </div>
 
 <div class="tabs" role="tablist" aria-label="Dashboard sections">
@@ -1951,7 +1957,7 @@ li { margin: 4px 0; }
   {table_dcf}
   <h3>Reverse DCF — what the current price implies</h3>
   {table_reverse}
-  <div class="note"><b>How to read this:</b> the relative valuation is the primary range (35–45x P/E, 30–40x EV/EBITDA). The central fair value is {fmt_price(fair_base)}; the low end {fmt_price(fair_low)} is the margin-of-safety reference. The DCF is a conservative 10-year FCFF model with margin compression and a 13.8% WACC; it is a downside anchor, not the base target. {valuation_position} To justify it at a 13.8% WACC, terminal growth would need to be about {fmt_pct(reverse_g)} forever, or the WACC would need to be about {fmt_pct(reverse_wacc)} at 3% terminal growth.</div>
+  <div class="note"><b>How to read this:</b> the relative valuation is the primary range (35–45x P/E (FY), 30–40x EV/EBITDA (FY)). The central fair value is {fmt_price(fair_base)}; the low end {fmt_price(fair_low)} is the margin-of-safety reference. The DCF is a conservative 10-year FCFF model with margin compression and a 13.8% WACC; it is a downside anchor, not the base target. {valuation_position} To justify it at a 13.8% WACC, terminal growth would need to be about {fmt_pct(reverse_g)} forever, or the WACC would need to be about {fmt_pct(reverse_wacc)} at 3% terminal growth.</div>
   <div class="note"><b>Q3 FY2027 note:</b> the multiples use FY2026 EPS, EBITDA and FCF. The 9M FY2027 run-rate is materially higher, so the relative valuation is conservative; the Q3 FY2027 tab shows the updated metrics.</div>
   <div class="alert"><b>Not investment advice.</b> This is an independent, model-based analysis for educational purposes. Valuations are highly sensitive to growth, margins, WACC and terminal assumptions. Do your own research.</div>
 </div>

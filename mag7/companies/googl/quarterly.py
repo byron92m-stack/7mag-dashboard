@@ -126,6 +126,17 @@ def build_income(facts: dict, ends: list[str], days=(80, 100)) -> dict:
     tax = series(facts, ["IncomeTaxExpenseBenefit"], ends, True, days=days)
     net = series(facts, ["NetIncomeLoss"], ends, True, days=days)
     eps = series(facts, ["EarningsPerShareDiluted"], ends, True, "USD/shares", days)
+    shares = series(
+        facts,
+        [
+            "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "WeightedAverageNumberOfSharesOutstandingBasic",
+        ],
+        ends,
+        True,
+        "shares",
+        days,
+    )
     pretax = [
         p if p is not None else ((n + t) if n is not None and t is not None else None)
         for p, n, t in zip(pretax, net, tax)
@@ -144,6 +155,7 @@ def build_income(facts: dict, ends: list[str], days=(80, 100)) -> dict:
         "income_tax": tax,
         "net_income": net,
         "eps_diluted": eps,
+        "shares_diluted": shares,
     }
 
 
@@ -356,7 +368,7 @@ def build_cashflow(
     cff = flow(["NetCashProvidedByUsedInFinancingActivities"])
     dividends = flow(["PaymentsOfDividends", "DividendsCommonStockCash"])
     buybacks = flow(["PaymentsForRepurchaseOfCommonStock"])
-    da = flow(["DepreciationDepletionAndAmortization"])
+    da = flow(["DepreciationDepletionAndAmortization", "Depreciation"])
     sbc = flow(["ShareBasedCompensation"])
     change = flow(
         [

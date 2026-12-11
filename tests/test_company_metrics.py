@@ -91,14 +91,14 @@ def test_ebitda_fcf_eps_and_multiples() -> None:
     assert eps_from_net(120.0, 40.0) == 3.0
     assert pe(60.0, 3.0) == 20.0
     assert enterprise_value(500.0, 50.0) == 450.0
-    assert ev_ebitda(450.0, 120.0) == pytest.approx(3.75)
-    assert fcf_yield(110.0, 500.0) == pytest.approx(22.0)
+    assert ev_ebitda(450.0, 120.0) == pytest.approx(3.75, rel=1e-9)
+    assert fcf_yield(110.0, 500.0) == pytest.approx(22.0, rel=1e-9)
 
 
 def test_roic_gross_capital_uses_nopat_and_total_capital() -> None:
     # NOPAT = 100 * 0.79 = 79; capital = 200 + 50 = 250.
     assert nopat(100.0) == 79.0
-    assert roic_gross_capital(79.0, 200.0, 50.0) == pytest.approx(31.6)
+    assert roic_gross_capital(79.0, 200.0, 50.0) == pytest.approx(31.6, rel=1e-9)
 
 
 def test_missing_inputs_return_none() -> None:
@@ -139,3 +139,12 @@ def test_comparison_uses_canonical_ttm(monkeypatch) -> None:
     monkeypatch.setattr(compare, "ttm_value", spy)
     compare.build_comparison()
     assert calls
+
+
+def test_latest_shares_uses_the_newer_report() -> None:
+    from mag7.analytics.company_metrics import latest_shares
+
+    assert latest_shares(100.0, 90.0, "2026-09-26", "2026-06-27") == 100.0
+    assert latest_shares(100.0, 90.0, "2026-09-26", "2026-12-31") == 90.0
+    assert latest_shares(100.0, None, "2026-09-26", "2026-12-31") == 100.0
+    assert latest_shares(100.0, -1.0, "2026-09-26", "2026-12-31") == 100.0

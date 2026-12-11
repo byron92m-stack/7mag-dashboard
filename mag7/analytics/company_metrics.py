@@ -22,13 +22,26 @@ class TTMValue:
     fallback: bool = False
 
 
-def _last(value):
+def last_value(value):
+    """Return the last non-None value of a series (or the scalar itself)."""
     if isinstance(value, (list, tuple)):
         for item in reversed(value):
             if item is not None:
                 return item
         return None
     return value
+
+
+def latest_shares(
+    annual_shares: float | None,
+    quarter_shares: float | None,
+    annual_end: str,
+    quarter_end: str | None,
+) -> float | None:
+    """Use the latest reported diluted count: 10-Q if newer, otherwise 10-K."""
+    if quarter_shares is not None and quarter_shares > 0 and quarter_end and annual_end < quarter_end:
+        return quarter_shares
+    return annual_shares
 
 
 def ttm_value(
@@ -65,31 +78,28 @@ def latest_balance(
         quarter_balance and quarter_end and annual_end < quarter_end
     )
     block = quarter_balance if use_quarter else annual_balance
-    flat = {key: _last(value) for key, value in block.items()}
-    if use_quarter:
-        for key, value in annual_balance.items():
-            flat.setdefault(key, _last(value))
+    flat = {key: last_value(value) for key, value in block.items()}
     return flat, (quarter_end if use_quarter else annual_end)
 
 
 def net_cash(balance: Mapping[str, object]) -> float | None:
-    cash = _last(balance.get("cash"))
+    cash = last_value(balance.get("cash"))
     if cash is None:
         return None
     if balance.get("marketable_total") is not None:
-        securities = _last(balance.get("marketable_total")) or 0.0
+        securities = last_value(balance.get("marketable_total")) or 0.0
     else:
         securities = (
-            (_last(balance.get("marketable_securities_current")) or 0.0)
-            + (_last(balance.get("marketable_securities_noncurrent")) or 0.0)
+            (last_value(balance.get("marketable_securities_current")) or 0.0)
+            + (last_value(balance.get("marketable_securities_noncurrent")) or 0.0)
+            + (last_value(balance.get("short_term_investments")) or 0.0)
         )
-    securities += _last(balance.get("short_term_investments")) or 0.0
-    debt = _last(balance.get("total_debt"))
+    debt = last_value(balance.get("total_debt"))
     if debt is None:
         debt = (
-            (_last(balance.get("debt_current")) or 0.0)
-            + (_last(balance.get("debt_noncurrent")) or 0.0)
-            + (_last(balance.get("commercial_paper")) or 0.0)
+            (last_value(balance.get("debt_current")) or 0.0)
+            + (last_value(balance.get("debt_noncurrent")) or 0.0)
+            + (last_value(balance.get("commercial_paper")) or 0.0)
         )
     return cash + securities - debt
 

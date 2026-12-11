@@ -158,8 +158,13 @@ def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
 
     nvda = (built_html["nvda_dashboard.html"]).read_text(encoding="utf-8")
     assert "ROIC (EVA, net capital)" in nvda
+    assert "P/E (TTM)" in nvda
+    assert "P/E (FY)" in nvda
+    assert "EV/EBITDA (FY)" in nvda
+    assert "FCF yield (FY)" in nvda
 
     comparison = (built_html["mag7_comparison.html"]).read_text(encoding="utf-8")
     assert "P/E (TTM)" in comparison
     assert "ROIC (comparison, gross capital)" in comparison
     assert "FCF yield (TTM)" in comparison
+    assert "(FY " in comparison

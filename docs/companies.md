@@ -93,10 +93,10 @@ the FY2027 presentation.
 | Fair value range | $165.25–$220.50 |
 | Upside/downside vs base | +46.1% |
 | Verdict | Undervalued |
-| P/E (FY2026) | 27.1x |
-| P/E (TTM) | 14.4x |
-| EV/EBITDA (FY) | 24.0x |
-| P/FCF (FY2026) | 33.7x |
+| P/E (FY) | 27.1x |
+| P/E (TTM) | 14.2x |
+| EV/EBITDA (FY) | 23.7x |
+| P/FCF (FY) | 33.3x |
 | DCF base (conservative) | $52.22 |
 
 The dashboard reads `data/nvda_price.csv`. Refresh the price with
@@ -142,7 +142,7 @@ Europe **$127.6B**, Greater China **$82.4B**, Japan **$30.9B**, Rest of Asia Pac
 Nine-month FY2026 totals: revenue **$364.4B**, net income **$101.5B**, free cash flow **$110.2B**.
 The Q4 FY2026 quarter is reported in the 10-K; the next 10-Q will be Q1 FY2027 (December 2026).
 
-**Market snapshot:** price **$350.39** (2026-12-10), market cap **~$5.16T**, P/E **39.0x**,
+**Market snapshot:** price **$350.39** (2026-12-10), market cap **~$5.16T**, P/E (TTM) **39.0x**,
 FCF yield (TTM) **2.6%**. Multiples are reference values, not investment advice.
 
 ---
@@ -226,7 +226,7 @@ Geography: US **$67.7B**, EMEA **$32.7B**, Asia Pacific **$19.9B**, Americas ex-
 > income and net margin are not comparable with operating results. The quarterly tab shows both
 > metrics; operating margin is the cleanest reference.
 
-**Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.33T**, P/E (TTM) **14.1x**
+**Market snapshot:** price **$272.42** (2026-12-10), market cap **~$3.37T**, P/E (TTM) **14.3x**
 (FY2025 **25.2x**).
 Multiples are reference values, not investment advice.
 
@@ -272,7 +272,7 @@ advertising **$19.6B**, subscriptions **$14.0B**, physical stores **$5.7B**, oth
 > stable reference. In addition, at the end of Q3 FY2026 Amazon moves to **net debt** because of
 > heavy AI capex.
 
-**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.70T**, P/E (TTM) **20.1x**
+**Market snapshot:** price **$249.69** (2026-12-10), market cap **~$2.73T**, P/E (TTM) **20.2x**
 (FY2025 **34.8x**).
 Multiples are reference values, not investment advice.
 
@@ -356,11 +356,11 @@ FY2025 segments: Automotive **$82.1B**, Energy Generation & Storage **$12.8B**.
 Q3 FY2026 segments: Automotive **$25.2B**, Energy Generation & Storage **$2.9B**.
 Geography: United States **$12.5B**, China **$5.2B**, Other countries **$10.3B**.
 
-> **Note:** Tesla's P/E is very high (~381x TTM, ~322x FY2025) because earnings are depressed
+> **Note:** Tesla's P/E is very high (~382x TTM, ~322x FY2025) because earnings are depressed
 > relative to a ~$1.2T market cap. Multiples are references, not recommendations. The dashboard
 > separates Automotive and Energy; services and other revenue are included inside Automotive.
 
-**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E (TTM) **380.8x**
+**Market snapshot:** price **$347.35** (2026-12-10), market cap **~$1.23T**, P/E (TTM) **382.2x**
 (FY2025 **321.6x**).
 Multiples are reference values, not investment advice.
 
@@ -376,9 +376,9 @@ Multiples are reference values, not investment advice.
 - Seven tabs: summary, comparison table, growth and margins, cash and balance, valuation, thesis
   (strengths, weaknesses, risks, opportunities) and conclusions.
 - Ten charts: TTM revenue, growth vs operating margin, margins, FCF, net cash, ROE/ROIC (comparison, gross capital), P/E (TTM),
-  EV/EBITDA, FCF yield (TTM) and Rule of 40.
+  EV/EBITDA (TTM), FCF yield (TTM) and Rule of 40.
 - Master table with TTM revenue, quarterly growth, gross/operating/net margins, FCF, FCF margin,
-  ROE, ROIC, net cash, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and Rule of 40.
+  ROE, ROIC (comparison, gross capital), net cash, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and Rule of 40.
 - A card per company with its short thesis and a dynamic “Read” commentary generated from the metrics.
 - Cross-company conclusions plus a matrix with the main strength, weakness, risk and opportunity
   of each company.
@@ -396,7 +396,7 @@ Multiples are reference values, not investment advice.
   − total financial debt (current + non-current + commercial paper). Strategic non-marketable
   investments and long-term equity stakes that are not marketable are excluded.
 - **Rule of 40** = latest-quarter revenue growth + TTM FCF margin.
-- TSLA's P/E (~381x TTM) is not directly comparable: TTM earnings are depressed relative to its
+- TSLA's P/E (~382x TTM) is not directly comparable: TTM earnings are depressed relative to its
   market cap. It is shown as a reference, not as a valuation conclusion.
 - GOOGL, AMZN and META include gains on investments in some periods; the comparison does not
   adjust for those extraordinary items.
@@ -419,11 +419,11 @@ Outputs `data/mag7_comparison.json` and `mag7_comparison.html`. The qualitative 
   liabilities, Tesla's total equity including redeemable NCI, or Alphabet's deferred taxes).
 - Each annual JSON includes a `filings` block with the original 10-K accession and filing date for
   every fiscal year; the quarterly JSON keeps the latest 10-Q accession and document.
-- Company dashboards show **P/E (TTM)** next to **P/E (FY)**, and the comparison uses TTM only.
+- Company dashboards and the comparison show **P/E (TTM)** next to **P/E (FY)**, and EV/EBITDA and FCF yield keep the FY value as a secondary reference.
 - Net cash follows one definition across tenants: cash + short-term investments + marketable
   securities − total financial debt (current + non-current + commercial paper). Strategic
   non-marketable and long-term investments are excluded.
-- Tests cover validation honesty, net-cash definitions, ROIC on gross capital, CLI dispatch, and the
+- Tests cover validation honesty, net-cash definitions, ROIC (comparison, gross capital), CLI dispatch, and the
   SEC contact guard. `pytest -m "not raw"` runs in CI without SEC caches.
 
 ---

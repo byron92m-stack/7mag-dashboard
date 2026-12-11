@@ -132,6 +132,12 @@
       4.27,
       4.799999999999999,
       4.92
+    ],
+    "shares_diluted": [
+      7460000000,
+      7445000000,
+      -14918000000,
+      7446000000
     ]
   },
   "balance": {
@@ -415,7 +421,8 @@
     "pretax_income": 45953000000,
     "income_tax": 9324000000,
     "net_income": 36629000000,
-    "eps_diluted": 4.92
+    "eps_diluted": 4.92,
+    "shares_diluted": 7446000000
   },
   "ytd_cashflow": {
     "cfo": 58000000000,
@@ -425,7 +432,7 @@
     "cff": -16640000000,
     "dividends": 7279000000,
     "buybacks": 4379000000,
-    "depreciation_amortization": null,
+    "depreciation_amortization": 11100000000,
     "share_based_comp": 3134000000,
     "change_in_cash": -654000000
   },
@@ -443,7 +450,8 @@
       "pretax_income": 34301000000,
       "income_tax": 6554000000,
       "net_income": 27747000000,
-      "eps_diluted": 3.72
+      "eps_diluted": 3.72,
+      "shares_diluted": 7466000000
     },
     "balance": {
       "cash": 28849000000,
@@ -494,7 +502,8 @@
       "pretax_income": 34301000000,
       "income_tax": 6554000000,
       "net_income": 27747000000,
-      "eps_diluted": 3.72
+      "eps_diluted": 3.72,
+      "shares_diluted": 7466000000
     },
     "ytd_cashflow": {
       "cfo": 45057000000,
@@ -504,7 +513,7 @@
       "cff": -11799000000,
       "dividends": 6762000000,
       "buybacks": 5650000000,
-      "depreciation_amortization": null,
+      "depreciation_amortization": 7100000000,
       "share_based_comp": 2983000000,
       "change_in_cash": -1393000000
     }

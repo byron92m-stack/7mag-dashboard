@@ -106,7 +106,7 @@ def test_roic_uses_gross_capital() -> None:
         assert company["invested_capital"] == pytest.approx(expected, abs=1)
         if company["roic_gross_capital"] is not None:
             nopat = (company["operating_income"] or 0) * 0.79
-            assert company["roic_gross_capital"] == pytest.approx(nopat / expected * 100, rel=1e-6)
+            assert company["roic_gross_capital"] == pytest.approx(nopat / expected * 100, rel=1e-9)
 
 
 def test_comparison_net_cash_matches_company_balance() -> None:
@@ -129,15 +129,15 @@ def test_known_net_cash_and_roic_values() -> None:
         "META": -1.220,
     }
     roic = {
-        "AAPL": 64.9673,
-        "NVDA": 63.1631,
-        "MSFT": 25.4789,
-        "GOOGL": 15.4306,
-        "AMZN": 10.3849,
-        "META": 17.6125,
-        "TSLA": 2.7543,
+        "AMZN": 10.384898977621537,
+        "AAPL": 64.96731077396932,
+        "GOOGL": 15.430649759166421,
+        "NVDA": 63.16312028277438,
+        "MSFT": 25.478940295262753,
+        "META": 17.61250368622825,
+        "TSLA": 2.7543354926970585,
     }
     for ticker, expected in net_cash_b.items():
-        assert companies[ticker]["net_cash"] / 1e9 == pytest.approx(expected, abs=0.01)
+        assert companies[ticker]["net_cash"] == pytest.approx(expected * 1e9, abs=1)
     for ticker, expected in roic.items():
-        assert companies[ticker]["roic_gross_capital"] == pytest.approx(expected, rel=1e-4)
+        assert companies[ticker]["roic_gross_capital"] == pytest.approx(expected, rel=1e-9)

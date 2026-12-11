@@ -34,10 +34,10 @@ def test_ttm_formulas_for_known_companies() -> None:
     report = build_comparison()
     companies = {company["ticker"]: company for company in report["companies"]}
     # AAPL uses the FY2026 10-K directly; the others add current YTD minus prior YTD.
-    assert companies["AAPL"]["revenue"] == pytest.approx(478_834_000_000, rel=1e-6)
-    assert companies["NVDA"]["revenue"] == pytest.approx(361_784_000_000, rel=1e-3)
-    assert companies["AMZN"]["revenue"] == pytest.approx(797_500_000_000, rel=1e-3)
-    assert companies["MSFT"]["revenue"] == pytest.approx(346_400_000_000, rel=1e-3)
+    assert companies["AAPL"]["revenue"] == pytest.approx(478_834_000_000, rel=1e-9)
+    assert companies["NVDA"]["revenue"] == pytest.approx(361_808_000_000, rel=1e-9)
+    assert companies["AMZN"]["revenue"] == pytest.approx(797_455_000_000, rel=1e-9)
+    assert companies["MSFT"]["revenue"] == pytest.approx(346_445_000_000, rel=1e-9)
     assert companies["AMZN"]["fcf_ttm"] < 0
 
 
@@ -59,3 +59,33 @@ def test_render_can_skip_data_write(tmp_path: Path) -> None:
     before = data_path.read_bytes()
     render(tmp_path / "compare.html", write_data=False)
     assert data_path.read_bytes() == before
+
+
+def test_ttm_window_and_metric_basis_are_explicit() -> None:
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    assert "9M FY2025" in companies["AMZN"]["ttm_window"]
+    assert "Q1 FY2026" in companies["MSFT"]["ttm_window"]
+    assert "Q3 FY2025" not in companies["AMZN"]["ttm_window"]
+    assert companies["AMZN"]["metric_basis"]["revenue"] == "TTM"
+    assert companies["AAPL"]["metric_basis"]["revenue"] == "FY"
+    assert companies["AMZN"]["fallback_metrics"] == []
+
+
+def test_eps_uses_the_latest_diluted_share_count() -> None:
+    import json
+    from mag7.paths import quarters_path, annual_path
+
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    nvda_q = json.loads(quarters_path("NVDA").read_text(encoding="utf-8"))
+    aapl_fy = json.loads(annual_path("AAPL").read_text(encoding="utf-8"))
+    assert companies["NVDA"]["shares_diluted"] == nvda_q["income"]["shares_diluted"][-1]
+    assert companies["AAPL"]["shares_diluted"] == aapl_fy["meta"]["shares_diluted"][-1]
+
+
+def test_valuation_shows_fy_secondary() -> None:
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    googl = companies["GOOGL"]
+    assert googl["pe_fy"] is not None
+    assert googl["ev_ebitda_fy"] is not None
+    assert googl["fcf_yield_fy"] is not None
+    assert googl["pe_fy"] != googl["pe_ttm"]

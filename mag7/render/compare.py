@@ -28,6 +28,16 @@ def _fmt_money(v) -> str:
     return fmt_b(v)
 
 
+def _fmt_dual(primary, secondary, formatter) -> str:
+    """TTM primary with an explicit FY secondary when the values differ."""
+    if primary is None:
+        return "—"
+    text = formatter(primary)
+    if secondary is not None and secondary != primary:
+        text += f" (FY {formatter(secondary)})"
+    return text
+
+
 CSS = """
 :root {
   --primary: #7c3aed;
@@ -287,7 +297,7 @@ def build_html(report: dict) -> str:
     f.add_trace(
         go.Bar(x=tickers, y=[c.get("roic_gross_capital") for c in companies], name="ROIC (comparison, gross capital)", marker_color="#7c3aed")
     )
-    f.update_layout(**_layout("ROE vs ROIC (TTM)"), barmode="group")
+    f.update_layout(**_layout("ROE vs ROIC (comparison, gross capital)"), barmode="group")
     f.update_yaxes(ticksuffix="%")
     figs["chart6"] = f
 
@@ -406,9 +416,9 @@ def build_html(report: dict) -> str:
                 f"${c['price']:,.2f}" if c.get("price") else "—",
                 c.get("price_date", ""),
                 _fmt_money(c["market_cap"]),
-                fmt_x(c["pe_ttm"], 1),
-                fmt_x(c["ev_ebitda_ttm"], 1),
-                fmt_pct(c["fcf_yield_ttm"]),
+                _fmt_dual(c["pe_ttm"], c.get("pe_fy"), lambda v: fmt_x(v, 1)),
+                _fmt_dual(c["ev_ebitda_ttm"], c.get("ev_ebitda_fy"), lambda v: fmt_x(v, 1)),
+                _fmt_dual(c["fcf_yield_ttm"], c.get("fcf_yield_fy"), fmt_pct),
                 fmt_pct(c["dividend_yield"]),
                 fmt_pct(c["net_cash_to_market_cap"]),
             ]
@@ -474,7 +484,7 @@ def build_html(report: dict) -> str:
     <div class="mini"><div class="label">Revenue TTM</div><div class="value">{_fmt_money(c['revenue'])}</div></div>
     <div class="mini"><div class="label">Qtr growth</div><div class="value">{fmt_signed(c['growth_q'], 1, '%')}</div></div>
     <div class="mini"><div class="label">Op. margin</div><div class="value">{fmt_pct(c['operating_margin'])}</div></div>
-    <div class="mini"><div class="label">FCF TTM</div><div class="value">{_fmt_money(c['fcf_ttm'])}</div></div>
+    <div class="mini"><div class="label">FCF (TTM)</div><div class="value">{_fmt_money(c['fcf_ttm'])}</div></div>
     <div class="mini"><div class="label">Net cash</div><div class="value">{_fmt_money(c['net_cash'])}</div></div>
     <div class="mini"><div class="label">P/E (TTM)</div><div class="value">{fmt_x(c['pe_ttm'], 1)}</div></div>
   </div>
@@ -533,7 +543,7 @@ def build_html(report: dict) -> str:
 </div>
 <div class="note">
   <b>Profitability:</b> the best operating margins are {_join(top_op, 'operating_margin', fmt_pct)}.
-  On ROIC over gross capital, the leaders are {_join(top_roic, 'roic_gross_capital', fmt_pct)}. ROIC uses
+  On ROIC (comparison, gross capital), the leaders are {_join(top_roic, 'roic_gross_capital', fmt_pct)}. ROIC uses
   equity + total debt, without netting cash, so that cash-rich companies do not
   appear artificially above the rest.
 </div>
@@ -634,7 +644,7 @@ def build_html(report: dict) -> str:
     <div class="card"><div class="plot" data-fig="chart6"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><div class="plot" data-fig="chart4"></div></div>
-  <div class="note">Net cash = cash + short-term investments + marketable securities (current and non-current) − total financial debt (current + non-current + commercial paper). Strategic non-marketable investments are excluded. Negative FCF does not necessarily imply a fragile balance sheet if the company has net cash and access to financing. ROIC is calculated on gross capital (equity + debt) and shown for reference.</div>
+  <div class="note">Net cash = cash + short-term investments + marketable securities (current and non-current) − total financial debt (current + non-current + commercial paper). Strategic non-marketable investments are excluded. Negative FCF does not necessarily imply a fragile balance sheet if the company has net cash and access to financing. ROIC (comparison, gross capital) is calculated on gross capital (equity + debt) and shown for reference.</div>
 </div>
 
 <div id="tab-valuation" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-valuation" aria-hidden="true">
