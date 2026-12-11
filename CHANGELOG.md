@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.11 — 2026-12-11
+
+- Labeled the NVIDIA DCF as using a FY2026 actual revenue base. FY2027E is explicitly not used in
+  the DCF to avoid double counting the projected year; the KPI, table, reverse DCF and methodology
+  now state the base.
+- Added `shares_as_of` to the comparison payload, basis table and both the generic and NVIDIA
+  valuation tables.
+- Exposed the prior-year 10-Q filing in the comparison payload as `filings.prior_year_10q`.
+- Fixed the generic dashboard basis labels: AAPL now shows `P/E (FY)`, `EV/EBITDA (FY)` and
+  `FCF yield (FY)` consistently with the comparison, and duplicate FY rows are omitted.
+- Included non-current marketable securities in EVA invested capital when present. NVDA's current
+  value is zero, so published values are unchanged.
+- Labeled Altman's market-based Z as `EntityPublicFloat` and corrected the
+  `implied_terminal_growth` docstring.
+- Added the independent financial review and disposition to `docs/audit/`, and updated the
+  methodology, data-sources and limitations notes.
+
 ## 1.0.10 — 2026-12-11
 
 - Added `SECURITY.md` with supported versions, private vulnerability reporting, scope and the

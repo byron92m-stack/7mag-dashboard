@@ -440,12 +440,21 @@ def build_html(report: dict) -> str:
             c.get("quarter_latest") or "—",
             c["ttm_window"],
             c["balance_date"],
+            c.get("shares_as_of", "—"),
             ", ".join(c.get("fallback_metrics") or []) or "—",
         ]
         for c in companies
     ]
     table_basis = _table(
-        ["Ticker", "Latest 10-K", "Latest 10-Q", "TTM basis", "Period end", "FY fallbacks"],
+        [
+            "Ticker",
+            "Latest 10-K",
+            "Latest 10-Q",
+            "TTM basis",
+            "Balance date",
+            "Shares as of",
+            "FY fallbacks",
+        ],
         basis_rows,
         "table-basis",
     )

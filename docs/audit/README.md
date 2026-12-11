@@ -20,7 +20,8 @@ repository; it is not a third-party certification.
 
 | Document | Purpose |
 |---|---|
-| [2026-12-internal-audit.md](2026-12-internal-audit.md) | Audit report for `v1.0.9` (`24498dd`) |
+| [2026-12-internal-audit.md](2026-12-internal-audit.md) | Internal audit for `v1.0.9` (`24498dd`) |
+| [2026-12-financial-review.md](2026-12-financial-review.md) | Independent financial review of `v1.0.10` and disposition |
 | [threat-model.md](threat-model.md) | Assets, trust boundaries, threats and controls |
 | [checklist.md](checklist.md) | Reusable release audit checklist and commands |
 
@@ -63,5 +64,8 @@ full audit at least quarterly and after any security-relevant change.
 ## Current status
 
 - **Audited release:** `v1.0.9` (`24498dd`), 2026-12-11.
-- **Result:** no critical or high findings; low/informational observations recorded in the report.
+- **Post-audit review:** `v1.0.10` (`22227ff`); F-01 high DCF base-year disclosure resolved in
+  `v1.0.11`. See the financial review addendum.
+- **Result:** internal audit found no critical or high findings; the financial review addendum
+  records one high finding, now resolved.
 - **Published site:** all nine HTML files matched the local SHA256 values at audit time.

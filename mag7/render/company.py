@@ -28,6 +28,7 @@ from mag7.analytics.company_metrics import (
     fcf_yield as compute_fcf_yield,
     latest_balance,
     latest_shares,
+    latest_shares_date,
     last_value,
     net_cash as compute_net_cash,
     pe as compute_pe,
@@ -152,6 +153,12 @@ def _load_price(path: Path | None) -> dict:
         return {}
 
 
+def _basis_label(name: str, basis: str, fallback: bool) -> str:
+    if basis == "TTM":
+        return f"{name} (TTM)"
+    return f"{name} (FY, TTM unavailable)" if fallback else f"{name} (FY)"
+
+
 def build_dashboard(
     D: dict,
     Q: dict | None = None,
@@ -230,6 +237,7 @@ def build_dashboard(
     annual_shares = last_value(shares_diluted)
     quarter_shares = last_value((Q or {}).get("income", {}).get("shares_diluted", []))
     shares_last = latest_shares(annual_shares, quarter_shares, ends[-1], q_end)
+    shares_as_of = latest_shares_date(ends[-1], q_end, quarter_shares)
     market_cap_meta = meta.get("market_cap") or []
     market_cap_last = market_cap_meta[last] if market_cap_meta else None
     market_cap_current = price_value * shares_last if price_value and shares_last else market_cap_last
@@ -256,16 +264,38 @@ def build_dashboard(
     fcf_yield = compute_fcf_yield(fcf[last], market_cap_current)
     fcf_yield_ttm = compute_fcf_yield(ttm_fcf, market_cap_current)
     div_yield = pct(dividends[last], market_cap_current) if market_cap_current and dividends[last] else None
-    pe_ttm_label = "P/E (FY, TTM unavailable)" if ttm_net_result.fallback else "P/E (TTM)"
-    ev_ebitda_ttm_label = (
-        "EV/EBITDA (FY, TTM unavailable)"
-        if ttm_ebit_result.fallback or ttm_da_result.fallback
-        else "EV/EBITDA (TTM)"
+    ev_basis = (
+        "TTM"
+        if ttm_ebit_result.basis == "TTM" and ttm_da_result.basis == "TTM"
+        else "FY"
     )
-    fcf_yield_ttm_label = (
-        "FCF yield (FY, TTM unavailable)"
-        if ttm_cfo_result.fallback or ttm_capex_result.fallback
-        else "FCF yield (TTM)"
+    fcf_basis = (
+        "TTM"
+        if ttm_cfo_result.basis == "TTM" and ttm_capex_result.basis == "TTM"
+        else "FY"
+    )
+    pe_ttm_label = _basis_label(
+        "P/E", ttm_net_result.basis, ttm_net_result.fallback
+    )
+    ev_ebitda_ttm_label = _basis_label(
+        "EV/EBITDA",
+        ev_basis,
+        ttm_ebit_result.fallback or ttm_da_result.fallback,
+    )
+    fcf_yield_ttm_label = _basis_label(
+        "FCF yield",
+        fcf_basis,
+        ttm_cfo_result.fallback or ttm_capex_result.fallback,
+    )
+    pe_delta = (
+        f"FY {years[last]}: {fmt_x(pe_current, 1)} · EPS (TTM) {fmt_eps(ttm_eps)}"
+        if ttm_net_result.basis == "TTM"
+        else f"Latest 10-K basis · EPS (FY) {fmt_eps(eps[last])}"
+    )
+    fcf_delta = (
+        f"FY {years[last]}: {fmt_pct(fcf_yield)} · Div {fmt_pct(div_yield)}"
+        if fcf_basis == "TTM"
+        else f"Latest 10-K basis · Div {fmt_pct(div_yield)}"
     )
 
     figs: dict[str, go.Figure] = {}
@@ -652,33 +682,41 @@ def build_dashboard(
 
     valuation_note = ""
     if price_value:
+        valuation_rows = [
+            ["Price", f"${price_value:,.2f}"],
+            ["Date / source", f"{price.get('as_of','')} · {price.get('source','CSV')}"],
+            ["Diluted shares", f"{shares_last/1e9:,.2f}B" if shares_last else "—"],
+            ["Shares as of", shares_as_of],
+            ["Market cap", fmt_b(market_cap_current)],
+            ["Net cash " + balance_date, fmt_b(latest_net_cash)],
+            ["Balance date", balance_date],
+            ["Enterprise value (TTM)", fmt_b(ev_ttm)],
+            [pe_ttm_label, fmt_x(pe_ttm, 1)],
+        ]
+        if ttm_net_result.basis == "TTM":
+            valuation_rows.append(["P/E (FY)", fmt_x(pe_current, 1)])
+        valuation_rows += [
+            ["EPS (TTM)", fmt_eps(ttm_eps)],
+            ["EPS (FY)", fmt_eps(eps[last])],
+            [ev_ebitda_ttm_label, fmt_x(ev_ebitda_ttm, 1)],
+        ]
+        if ev_basis == "TTM":
+            valuation_rows.append(["EV/EBITDA (FY)", fmt_x(ev_ebitda, 1)])
+        valuation_rows.append([fcf_yield_ttm_label, fmt_pct(fcf_yield_ttm)])
+        if fcf_basis == "TTM":
+            valuation_rows.append(["FCF yield (FY)", fmt_pct(fcf_yield)])
+        valuation_rows.append(["Dividend yield", fmt_pct(div_yield)])
+
         valuation_note = f"""
   <h2>Market valuation</h2>
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Current price</div><div class="value">${price_value:,.2f}</div><div class="delta">{price.get('as_of','')} · {price.get('source','CSV')}</div></div>
-    <div class="kpi green"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{f'{shares_last/1e9:,.2f}B' if shares_last else '—'} diluted shares</div></div>
-    <div class="kpi green"><div class="label">{pe_ttm_label}</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">FY {years[last]}: {fmt_x(pe_current, 1)} · EPS (TTM) {fmt_eps(ttm_eps)}</div></div>
-    <div class="kpi green"><div class="label">{fcf_yield_ttm_label}</div><div class="value">{fmt_pct(fcf_yield_ttm)}</div><div class="delta">FY {years[last]}: {fmt_pct(fcf_yield)} · Div {fmt_pct(div_yield)}</div></div>
+    <div class="kpi green"><div class="label">Market cap</div><div class="value">{fmt_b(market_cap_current)}</div><div class="delta">{f'{shares_last/1e9:,.2f}B' if shares_last else '—'} diluted shares as of {shares_as_of}</div></div>
+    <div class="kpi green"><div class="label">{pe_ttm_label}</div><div class="value">{fmt_x(pe_ttm, 1)}</div><div class="delta">{pe_delta}</div></div>
+    <div class="kpi green"><div class="label">{fcf_yield_ttm_label}</div><div class="value">{fmt_pct(fcf_yield_ttm)}</div><div class="delta">{fcf_delta}</div></div>
   </div>
-  {_table(["Metric", "Value"], [
-      ["Price", f"${price_value:,.2f}"],
-      ["Date / source", f"{price.get('as_of','')} · {price.get('source','CSV')}"],
-      ["Diluted shares", f"{shares_last/1e9:,.2f}B" if shares_last else "—"],
-      ["Market cap", fmt_b(market_cap_current)],
-      ["Net cash " + balance_date, fmt_b(latest_net_cash)],
-      ["Balance date", balance_date],
-      ["Enterprise value (TTM)", fmt_b(ev_ttm)],
-      [pe_ttm_label, fmt_x(pe_ttm, 1)],
-      ["P/E (FY)", fmt_x(pe_current, 1)],
-      ["EPS (TTM)", fmt_eps(ttm_eps)],
-      ["EPS (FY)", fmt_eps(eps[last])],
-      [ev_ebitda_ttm_label, fmt_x(ev_ebitda_ttm, 1)],
-      ["EV/EBITDA (FY)", fmt_x(ev_ebitda, 1)],
-      [fcf_yield_ttm_label, fmt_pct(fcf_yield_ttm)],
-      ["FCF yield (FY)", fmt_pct(fcf_yield)],
-      ["Dividend yield", fmt_pct(div_yield)],
-  ], "table-valuation")}
-  <div class="note">Reference multiples, not investment advice. TTM is primary; FY is shown for reference. Market cap uses price × diluted shares. Net cash uses the latest reported balance and equals cash + short-term investments + marketable securities (current and non-current) − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
+  {_table(["Metric", "Value"], valuation_rows, "table-valuation")}
+  <div class="note">Reference multiples, not investment advice. TTM is primary when a newer 10-Q exists; otherwise the FY basis is shown. Market cap uses price × diluted shares as of the stated date. Net cash uses the latest reported balance and equals cash + short-term investments + marketable securities (current and non-current) − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
 """
     else:
         valuation_note = (

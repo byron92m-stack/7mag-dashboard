@@ -53,6 +53,11 @@
           "filed": "2026-10-30",
           "accn": "0001018724-26-000040",
           "document": "amzn-20260930.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-09-30",
+          "filed": "2025-10-31",
+          "accn": "0001018724-25-000123"
         }
       },
       "ttm_window": "FY2025 + 9M FY2026 − 9M FY2025",
@@ -113,6 +118,7 @@
       "price_date": "2026-12-10",
       "price_source": "Nasdaq last sale",
       "shares_diluted": 10929000000,
+      "shares_as_of": "2026-09-30",
       "market_cap": 2728862010000.0,
       "summary": "AWS and advertising support profitability, while retail and AI capex pressure FCF; the balance sheet has moved to net debt.",
       "strengths": [
@@ -188,6 +194,11 @@
           "filed": "2026-07-31",
           "accn": "0000320193-26-000020",
           "document": "aapl-20260627.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-06-28",
+          "filed": "2025-08-01",
+          "accn": "0000320193-25-000073"
         }
       },
       "ttm_window": "FY2026 (10-K)",
@@ -248,6 +259,7 @@
       "price_date": "2026-12-10",
       "price_source": "Nasdaq last sale",
       "shares_diluted": 14720306000,
+      "shares_as_of": "2026-09-26",
       "market_cap": 5157848019340.0,
       "summary": "Hardware and services ecosystem with enormous cash generation and net cash; more mature growth and exposure to iPhone and China.",
       "strengths": [
@@ -323,6 +335,11 @@
           "filed": "2026-10-29",
           "accn": "0001652044-26-000084",
           "document": "goog-20260930.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-09-30",
+          "filed": "2025-10-30",
+          "accn": "0001652044-25-000091"
         }
       },
       "ttm_window": "FY2025 + 9M FY2026 − 9M FY2025",
@@ -383,6 +400,7 @@
       "price_date": "2026-12-10",
       "price_source": "Nasdaq last sale",
       "shares_diluted": 12368000000,
+      "shares_as_of": "2026-09-30",
       "market_cap": 3369290560000.0,
       "summary": "Search and advertising engine with Google Cloud accelerating and net cash; regulation and AI disruption of search are the key risks.",
       "strengths": [
@@ -458,6 +476,11 @@
           "filed": "2026-12-09",
           "accn": "0001045810-26-000101",
           "document": "nvda-20261025.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-10-26",
+          "filed": "2025-11-19",
+          "accn": "0001045810-25-000230"
         }
       },
       "ttm_window": "FY2026 + 9M FY2027 − 9M FY2026",
@@ -518,6 +541,7 @@
       "price_date": "2026-12-09",
       "price_source": "Nasdaq close",
       "shares_diluted": 24186000000,
+      "shares_as_of": "2026-10-25",
       "market_cap": 3214561260000.0,
       "summary": "AI accelerator leader with exceptional margins and net cash, but with extreme Data Center concentration and supply-chain sensitivity.",
       "strengths": [
@@ -593,6 +617,11 @@
           "filed": "2026-10-28",
           "accn": "0001193125-26-436133",
           "document": "msft-20260930.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-09-30",
+          "filed": "2025-10-29",
+          "accn": "0001193125-25-256321"
         }
       },
       "ttm_window": "FY2026 + Q1 FY2027 (3M) − Q1 FY2026",
@@ -653,6 +682,7 @@
       "price_date": "2026-12-10",
       "price_source": "Nasdaq last sale",
       "shares_diluted": 7446000000,
+      "shares_as_of": "2026-09-30",
       "market_cap": 3421288080000.0,
       "summary": "Cloud and recurring software with solid margins; AI capex and the OpenAI relationship are the main points to watch.",
       "strengths": [
@@ -728,6 +758,11 @@
           "filed": "2026-10-22",
           "accn": "0001628280-26-066773",
           "document": "meta-20260930.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-09-30",
+          "filed": "2025-10-30",
+          "accn": "0001628280-25-047240"
         }
       },
       "ttm_window": "FY2025 + 9M FY2026 − 9M FY2025",
@@ -788,6 +823,7 @@
       "price_date": "2026-12-10",
       "price_source": "Nasdaq last sale",
       "shares_diluted": 2573000000,
+      "shares_as_of": "2026-09-30",
       "market_cap": 1658066930000.0,
       "summary": "Very high-margin advertising machine with net cash; Reality Labs keeps losing money and AI capex is intensive.",
       "strengths": [
@@ -863,6 +899,11 @@
           "filed": "2026-10-22",
           "accn": "0001628280-26-066775",
           "document": "tsla-20260930.htm"
+        },
+        "prior_year_10q": {
+          "end": "2025-09-30",
+          "filed": "2025-10-23",
+          "accn": "0001628280-25-045968"
         }
       },
       "ttm_window": "FY2025 + 9M FY2026 − 9M FY2025",
@@ -923,6 +964,7 @@
       "price_date": "2026-12-10",
       "price_source": "Nasdaq last sale",
       "shares_diluted": 3541000000,
+      "shares_as_of": "2026-09-30",
       "market_cap": 1229966350000.0,
       "summary": "EV brand and energy growth, but automotive margins under pressure and a demanding valuation against depressed earnings.",
       "strengths": [

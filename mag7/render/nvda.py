@@ -20,7 +20,11 @@ from plotly.subplots import make_subplots
 
 from mag7 import paths
 from mag7.analytics.altman import AltmanInputs, altman_z
-from mag7.analytics.company_metrics import latest_shares, last_value
+from mag7.analytics.company_metrics import (
+    latest_shares,
+    latest_shares_date,
+    last_value,
+)
 from mag7.analytics.dcf import (
     DCF_SCENARIOS,
     DcfInputs,
@@ -90,6 +94,7 @@ def build_dashboard(
 
     cash = arr("balance", "cash")
     mkt_cur = arr("balance", "marketable_securities_current")
+    mkt_ncur = D["balance"].get("marketable_securities_noncurrent", [None] * N)
     ar = arr("balance", "accounts_receivable")
     inventory = arr("balance", "inventory")
     other_ca = arr("balance", "other_current_assets")
@@ -136,11 +141,12 @@ def build_dashboard(
     shares = arr("meta", "shares_outstanding")
     shares_diluted = arr("meta", "shares_diluted")
     q_end = (Q.get("latest_10q") or {}).get("end") if Q else None
+    q_shares = last_value((Q or {}).get("income", {}).get("shares_diluted", []))
     current_shares = latest_shares(
-        shares_diluted[-1],
-        last_value((Q or {}).get("income", {}).get("shares_diluted", [])),
-        D["fiscal_year_ends"][-1],
-        q_end,
+        shares_diluted[-1], q_shares, D["fiscal_year_ends"][-1], q_end
+    )
+    current_shares_date = latest_shares_date(
+        D["fiscal_year_ends"][-1], q_end, q_shares
     )
 
     SEGMENT_LABELS = [
@@ -162,7 +168,9 @@ def build_dashboard(
     # ---------- Derived metrics ----------
     ebitda = [safe_add(e, d) for e, d in zip(ebit, da)]
     total_debt = [safe_add(a, b) for a, b in zip(debt_cur, debt_ncur)]
-    cash_sec = [safe_add(c, m) for c, m in zip(cash, mkt_cur)]
+    cash_sec = [
+        safe_add(safe_add(c, m), n) for c, m, n in zip(cash, mkt_cur, mkt_ncur)
+    ]
     net_debt = [safe_sub(d, cs) for d, cs in zip(total_debt, cash_sec)]
     net_cash = [safe_sub(cs, d) for d, cs in zip(total_debt, cash_sec)]
     fcf = [safe_sub(o, c) for o, c in zip(cfo, capex)]
@@ -1168,6 +1176,8 @@ def build_dashboard(
         ["Fair value base", fmt_price(fair_base)],
         ["Fair value range", f"{fmt_price(fair_low)} – {fmt_price(fair_high)}"],
         ["Upside/downside vs base", fmt_signed(upside_base, 1, "%")],
+        ["Diluted shares", f"{current_shares/1e9:.2f}B"],
+        ["Shares as of", current_shares_date],
         ["P/E (TTM)", fmt_x(pe_ttm_current, 1)],
         ["P/E (FY)", fmt_x(pe_current, 1)],
         ["Net income TTM", fmt_b(ttm_net)],
@@ -1907,7 +1917,7 @@ li { margin: 4px 0; }
     <div class="kpi"><div class="label">Current Price</div><div class="value">{fmt_price(current_price)}</div><div class="delta">{price_date} · {price_source}</div></div>
     <div class="kpi green"><div class="label">Fair Value Base</div><div class="value">{fmt_price(fair_base)}</div><div class="delta">Range {fmt_price(fair_low)} – {fmt_price(fair_high)}</div></div>
     <div class="kpi orange"><div class="label">Verdict</div><div class="value">{verdict}</div><div class="delta">vs base {fmt_signed(upside_base, 1, "%")}</div></div>
-    <div class="kpi red"><div class="label">DCF Base</div><div class="value">{fmt_price(dcf_base)}</div><div class="delta">Conservative FCFF</div></div>
+    <div class="kpi red"><div class="label">DCF Base (FY2026 actual)</div><div class="value">{fmt_price(dcf_base)}</div><div class="delta">10-year FCFF · FY2026 actual base</div></div>
   </div>
   <div class="card"><div id="chart12"></div></div>
   <h3>Valuation summary</h3>
@@ -1915,10 +1925,12 @@ li { margin: 4px 0; }
   <h3>Relative valuation</h3>
   {table_rel}
   <h3>DCF scenarios</h3>
+  <div class="note"><b>DCF base:</b> FY2026 actual revenue {fmt_b(revenue[-1])}. FY2027E is not used as the DCF starting point to avoid double counting the projected year.</div>
   {table_dcf}
   <h3>Reverse DCF — what the current price implies</h3>
+  <div class="note">The reverse solvers use the same FY2026 actual base as the scenarios above.</div>
   {table_reverse}
-  <div class="note"><b>How to read this:</b> the relative valuation is the primary range (35–45x P/E (FY), 30–40x EV/EBITDA (FY)). The central fair value is {fmt_price(fair_base)}; the low end {fmt_price(fair_low)} is the margin-of-safety reference. The DCF is a conservative 10-year FCFF model with margin compression and a 13.8% WACC; it is a downside anchor, not the base target. {valuation_position} To justify it at a 13.8% WACC, terminal growth would need to be about {fmt_pct(reverse_g)} forever, or the WACC would need to be about {fmt_pct(reverse_wacc)} at 3% terminal growth.</div>
+  <div class="note"><b>How to read this:</b> the relative valuation is the primary range (35–45x P/E (FY), 30–40x EV/EBITDA (FY)). The central fair value is {fmt_price(fair_base)}; the low end {fmt_price(fair_low)} is the margin-of-safety reference. The DCF is a conservative 10-year FCFF model starting from FY2026 actual revenue, with margin compression and a 13.8% WACC; it is a downside anchor, not the base target. {valuation_position} To justify it at a 13.8% WACC, terminal growth would need to be about {fmt_pct(reverse_g)} forever, or the WACC would need to be about {fmt_pct(reverse_wacc)} at 3% terminal growth.</div>
   <div class="note"><b>Q3 FY2027 note:</b> the multiples use FY2026 EPS, EBITDA and FCF. The 9M FY2027 run-rate is materially higher, so the relative valuation is conservative; the Q3 FY2027 tab shows the updated metrics.</div>
   <div class="alert"><b>Not investment advice.</b> This is an independent, model-based analysis for educational purposes. Valuations are highly sensitive to growth, margins, WACC and terminal assumptions. Do your own research.</div>
 </div>
@@ -1932,13 +1944,13 @@ li { margin: 4px 0; }
   <h3>Methodologies applied</h3>
   <ul>
     <li>Ratio and trend analysis FY2022–FY2026.</li>
-    <li>Altman Z-Score: {fmt_num(z_book[-1])} on book equity and {fmt_num(z_market[-1])} on market capitalization (safe zone in both cases).</li>
+    <li>Altman Z-Score: {fmt_num(z_book[-1])} on book equity and {fmt_num(z_market[-1])} on EntityPublicFloat (FY2026 Q2 market value) (safe zone in both cases).</li>
     <li>WACC and market capitalization sensitivity analysis.</li>
     <li>Stress testing of the AI capex cycle and revenue concentration.</li>
     <li>Covenant analysis: Debt/EBITDA, ICR and liquidity.</li>
     <li>Probability × Impact matrix and mitigation plan.</li>
   </ul>
-  <div class="note">Altman Z is calibrated for manufacturers; NVDA is asset-light and its market cap is far above book value, so the market-based Z is not very informative. The book-equity Z is shown as a conservative reference.</div>
+  <div class="note">Altman Z is calibrated for manufacturers; NVDA is asset-light and its market cap is far above book value, so the market-based Z is not very informative. The market-based Z uses EntityPublicFloat (the latest market value in the dataset), not the current price; the book-equity Z is shown as a conservative reference.</div>
 </div>
 
 <!-- TAB: FORECAST -->

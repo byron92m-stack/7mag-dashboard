@@ -105,6 +105,22 @@ def latest_balance(
     return flat, (quarter_end if use_quarter else annual_end)
 
 
+def latest_shares_date(
+    annual_end: str,
+    quarter_end: str | None,
+    quarter_shares: float | None,
+) -> str:
+    """Return the report date of the share count selected by ``latest_shares``."""
+    if (
+        quarter_shares is not None
+        and quarter_shares > 0
+        and quarter_end
+        and annual_end < quarter_end
+    ):
+        return quarter_end
+    return annual_end
+
+
 def net_cash(balance: Mapping[str, object]) -> float | None:
     cash = last_value(balance.get("cash"))
     if cash is None:

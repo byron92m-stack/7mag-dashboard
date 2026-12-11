@@ -27,6 +27,7 @@ from mag7.analytics.company_metrics import (
     fcf_yield,
     latest_balance,
     latest_shares,
+    latest_shares_date,
     net_cash as compute_net_cash,
     nopat,
     pe,
@@ -141,6 +142,7 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     )
     quarter_shares = last_value((q or {}).get("income", {}).get("shares_diluted", []))
     shares = latest_shares(annual_shares, quarter_shares, annual_end, q_end)
+    shares_as_of = latest_shares_date(annual_end, q_end, quarter_shares)
     price_data = _load_price(ticker)
     price = price_data.get("price")
     market_cap = price * shares if price and shares else None
@@ -258,6 +260,7 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "filings": {
             "annual": fy.get("filings", {}),
             "latest_10q": q.get("latest_10q", {}),
+            "prior_year_10q": q.get("prior_year_q3", {}),
         },
         "ttm_window": _ttm_window(fy, q, company, bool(fallback_metrics)),
         "metric_basis": metric_basis,
@@ -307,6 +310,7 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "price_date": price_data.get("as_of", ""),
         "price_source": price_data.get("source", ""),
         "shares_diluted": shares,
+        "shares_as_of": shares_as_of,
         "market_cap": market_cap,
         "summary": profile.get("summary", ""),
         "strengths": profile.get("strengths", []),

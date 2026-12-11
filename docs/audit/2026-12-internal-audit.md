@@ -9,12 +9,18 @@
 | Audit date | 2026-12-11 |
 | Auditor | Maintainer-run internal review, AI-assisted, with CI evidence |
 | Package version | `v1.0.10` (documentation and security policy only; runtime code unchanged from `v1.0.9`) |
-| Result | No critical or high findings; 3 low and 5 informational observations |
+| Result | Internal audit: no critical or high findings. Post-audit financial review: 1 high finding (F-01), resolved by disclosure. |
+
+> **Post-audit addendum (2026-12-11).** An independent financial review of `v1.0.10` found F-01, a
+> high-severity DCF base-year disclosure issue, plus medium/low observations. See
+> [2026-12-financial-review.md](2026-12-financial-review.md). The original audit below did not
+> cover that review; the high finding is recorded and resolved in the addendum.
 
 ## Executive summary
 
 The audited release is a static, public dashboard with a Python data pipeline, committed normalized
-JSON, generated HTML and GitHub Actions deployment. The review found no critical or high issues.
+JSON, generated HTML and GitHub Actions deployment. The internal audit found no critical or high issues. The later independent financial review found
+one high-severity DCF base-year disclosure issue (F-01), recorded in the addendum above.
 
 The strongest controls are the pinned runtime dependencies, `pip-audit` and `gitleaks` in CI,
 GitHub Actions pinned by commit SHA, least-privilege workflow permissions, deterministic builds,

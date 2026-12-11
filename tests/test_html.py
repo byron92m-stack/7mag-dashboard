@@ -148,13 +148,21 @@ def test_agents_md_stays_short_and_links_readme() -> None:
 
 
 def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
+    googl = (built_html["googl_dashboard.html"]).read_text(encoding="utf-8")
+    assert "P/E (TTM)" in googl
+    assert "P/E (FY)" in googl
+    assert "EV/EBITDA (TTM)" in googl
+    assert "EV/EBITDA (FY)" in googl
+    assert "FCF yield (TTM)" in googl
+    assert "FCF yield (FY)" in googl
+
     aapl = (built_html["aapl_dashboard.html"]).read_text(encoding="utf-8")
-    assert "P/E (TTM)" in aapl
     assert "P/E (FY)" in aapl
-    assert "EV/EBITDA (TTM)" in aapl
+    assert "P/E (TTM)" not in aapl
     assert "EV/EBITDA (FY)" in aapl
-    assert "FCF yield (TTM)" in aapl
+    assert "EV/EBITDA (TTM)" not in aapl
     assert "FCF yield (FY)" in aapl
+    assert "FCF yield (TTM)" not in aapl
 
     nvda = (built_html["nvda_dashboard.html"]).read_text(encoding="utf-8")
     assert "ROIC (EVA, net capital)" in nvda
@@ -173,3 +181,20 @@ def test_valuation_labels_state_the_basis(built_html: dict[str, Path]) -> None:
 def test_comparison_basis_table_lists_fallbacks(built_html: dict[str, Path]) -> None:
     comparison = (built_html["mag7_comparison.html"]).read_text(encoding="utf-8")
     assert "FY fallbacks" in comparison
+
+
+def test_share_dates_and_dcf_base_are_visible(built_html: dict[str, Path]) -> None:
+    aapl = (built_html["aapl_dashboard.html"]).read_text(encoding="utf-8")
+    assert "Shares as of" in aapl
+    assert "2026-09-26" in aapl
+
+    nvda = (built_html["nvda_dashboard.html"]).read_text(encoding="utf-8")
+    assert "DCF Base (FY2026 actual)" in nvda
+    assert "DCF base:" in nvda
+    assert "FY2027E is not used" in nvda
+    assert "Shares as of" in nvda
+    assert "2026-10-25" in nvda
+    assert "EntityPublicFloat (FY2026 Q2 market value)" in nvda
+
+    comparison = (built_html["mag7_comparison.html"]).read_text(encoding="utf-8")
+    assert "Shares as of" in comparison

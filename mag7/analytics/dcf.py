@@ -93,7 +93,10 @@ def implied_terminal_growth(
     inputs: DcfInputs,
     assumptions: DcfAssumptions,
 ) -> float | None:
-    """Solve for the terminal growth rate implied by ``target`` (in percent)."""
+    """Solve for the terminal growth rate implied by the target price per share.
+
+    The return value is a percentage.
+    """
     if target is None:
         return None
     low, high = 0.0, assumptions.wacc - 1e-4

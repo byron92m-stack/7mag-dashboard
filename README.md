@@ -58,9 +58,9 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.10
+- **Version:** 1.0.11
 - **Scope:** 7 companies + Mag7 TTM comparison
-- **Tests:** 101 total; 87 run without SEC caches
+- **Tests:** 104 total; 90 run without SEC caches
 - **Language:** English-only UI and code
 - **Data:** latest available 10-K/10-Q per company; prices are a Nasdaq snapshot, not real time
 - **Deployment:** GitHub Pages from an Actions artifact
@@ -147,8 +147,8 @@ Full setup, SEC fetch, validation and the quarterly update runbook: [Getting sta
 
 | Command | What it checks |
 |---|---|
-| `make test` | 87 tests without SEC caches |
-| `make test-full` | 101 tests including SEC extraction |
+| `make test` | 90 tests without SEC caches |
+| `make test-full` | 104 tests including SEC extraction |
 | `make check` | Tests + full build + `tests/golden_html.json` |
 | CI | Tests, `pip-audit`, gitleaks, build and hash check |
 | Deploy Pages | `make check` then publishes `_site/` as an artifact |

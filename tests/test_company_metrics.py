@@ -177,3 +177,12 @@ def test_ttm_from_reports_without_quarter_uses_fy() -> None:
     result = ttm_from_reports(annual, None, "income", "net_income")
     assert result.value == pytest.approx(20.0, rel=1e-9, abs=1e-6)
     assert result.basis == "FY"
+
+
+def test_latest_shares_date_matches_the_selected_count() -> None:
+    from mag7.analytics.company_metrics import latest_shares_date
+
+    assert latest_shares_date("2026-09-26", "2026-06-27", 90.0) == "2026-09-26"
+    assert latest_shares_date("2026-09-26", "2026-12-31", 90.0) == "2026-12-31"
+    assert latest_shares_date("2026-09-26", "2026-12-31", None) == "2026-09-26"
+    assert latest_shares_date("2026-09-26", "2026-12-31", -1.0) == "2026-09-26"

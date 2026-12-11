@@ -97,7 +97,7 @@ the FY2027 presentation.
 | P/E (FY) | 27.1x |
 | EV/EBITDA (FY) | 23.7x |
 | P/FCF (FY) | 33.3x |
-| DCF base (conservative) | $52.22 |
+| DCF base (FY2026 actual, conservative) | $52.22 |
 
 The dashboard reads `data/nvda_price.csv`. Refresh the price with
 `.venv/bin/python fetch_nvda_price.py`; the committed CSV keeps the HTML build offline and
@@ -142,7 +142,7 @@ Europe **$127.6B**, Greater China **$82.4B**, Japan **$30.9B**, Rest of Asia Pac
 Nine-month FY2026 totals: revenue **$364.4B**, net income **$101.5B**, free cash flow **$110.2B**.
 The Q4 FY2026 quarter is reported in the 10-K; the next 10-Q will be Q1 FY2027 (December 2026).
 
-**Market snapshot:** price **$350.39** (2026-12-10), market cap **~$5.16T**, P/E (TTM) **39.0x**,
+**Market snapshot:** price **$350.39** (2026-12-10), market cap **~$5.16T**, P/E (FY) **39.0x**,
 FCF yield (TTM) **2.6%**. Multiples are reference values, not investment advice.
 
 ---
@@ -419,7 +419,7 @@ Outputs `data/mag7_comparison.json` and `mag7_comparison.html`. The qualitative 
   liabilities, Tesla's total equity including redeemable NCI, or Alphabet's deferred taxes).
 - Each annual JSON includes a `filings` block with the original 10-K accession and filing date for
   every fiscal year; the quarterly JSON keeps the latest 10-Q accession and document.
-- Company dashboards and the comparison show **P/E (TTM)** next to **P/E (FY)**, and EV/EBITDA and FCF yield keep the FY value as a secondary reference.
+- Company dashboards and the comparison show **P/E (TTM)** when a newer 10-Q exists and **P/E (FY)** when the latest 10-K is the newest report; EV/EBITDA and FCF yield keep the FY value as a secondary reference.
 - Net cash follows one definition across tenants: cash + short-term investments + marketable
   securities − total financial debt (current + non-current + commercial paper). Strategic
   non-marketable and long-term investments are excluded.

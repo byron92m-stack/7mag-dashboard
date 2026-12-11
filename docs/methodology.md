@@ -31,8 +31,10 @@ cash pile. This is intentional in the NVIDIA EVA model. The Mag7 comparison uses
 
 ### DCF
 
-The NVIDIA DCF projects revenue and FCFF for ten years, using the Bear/Base/Bull growth and margin
-vectors in `mag7.analytics.dcf`. Each year uses:
+The NVIDIA DCF projects revenue and FCFF for ten years from **FY2026 actual revenue**, using the
+Bear/Base/Bull growth and margin vectors in `mag7.analytics.dcf`. FY2027E is not used as the
+starting point because the first DCF year already applies a growth rate; using the forecast would
+double count the projected year. Each year uses:
 
 - `NOPAT = revenue × operating margin × (1 − 21%)`
 - `FCFF = NOPAT + D&A − capex − Δworking capital`
@@ -40,17 +42,19 @@ vectors in `mag7.analytics.dcf`. Each year uses:
 - `Terminal value = FCFF × (1 + g) / (WACC − g)`
 - `Value per share = (PV of FCFF + net cash) / diluted shares`
 
-The reverse solvers return the terminal growth or WACC implied by the current price. A non-positive
-share count returns no per-share value, and an invalid target returns no implied rate.
+The reverse solvers return the terminal growth or WACC implied by the current price on the same
+FY2026 actual base. A non-positive share count returns no per-share value, and an invalid target
+returns no implied rate.
 
 ### Altman Z-Score
 
 `Z = 1.2 × (working capital / total assets) + 1.4 × (retained earnings / total assets)
 + 3.3 × (EBIT / total assets) + 0.6 × (equity / total liabilities) + 1.0 × (revenue / total assets)`
 
-The dashboard reports the Z-Score using **book equity** (conservative) and **market capitalization**.
-The original model is calibrated for manufacturers; NVIDIA is asset-light and its market cap is far
-above book value, so the market-based Z is not very informative.
+The dashboard reports the Z-Score using **book equity** (conservative) and **EntityPublicFloat**
+(the latest market value in the dataset, from the second fiscal quarter). The original model is
+calibrated for manufacturers; NVIDIA is asset-light and its market cap is far above book value, so
+the market-based Z is not very informative.
 
 ### Segment revenue
 

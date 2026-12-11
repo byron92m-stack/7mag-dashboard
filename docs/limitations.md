@@ -78,6 +78,14 @@ Data caveats, model limits and non-advice notice. Back to [README](../README.md)
   “Other assets” in FY2022–FY2024 and separate in FY2025–FY2026.
 - The embedded plotly.js version depends on the pinned Plotly version (`7.1.0`). Changing the
   dependency changes the HTML hash and may change chart rendering.
+- Cash-flow reconciliation allows small differences between `CFO + CFI + CFF` and the change in
+  cash. Not every adapter stores an explicit `fx_effect`, so FX and rounding can explain the gap.
+- Price snapshots are per-company files and can be one trading day apart. The date is shown next to
+  each price; the dashboard does not claim a single synchronized close.
+- The comparison payload exposes the prior-year 10-Q accession as `filings.prior_year_10q`; the
+  normalized `prior_year` block itself stores values only.
+- Altman's market-based Z uses `EntityPublicFloat` (the latest market value in the dataset), not
+  the current price. The book-equity Z is the conservative reference.
 - The valuation uses the committed price snapshots (`data/nvda_price.csv`, `data/aapl_price.csv`).
   Refresh them manually with `python -m mag7 price NVDA` / `python -m mag7 price AAPL`; the
   dashboards do not fetch live prices at render time.

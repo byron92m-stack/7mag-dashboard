@@ -9,6 +9,8 @@ SEC endpoints, fiscal calendars, provenance and optional market-cap overrides. B
 - **Latest quarter:** the Q3 FY2027 10-Q filed on 2026-12-09 (accession
   `0001045810-26-000101`, period ended 2026-10-25). The quarterly script also derives Q2 and Q3
   cash flow from the 6M and 9M year-to-date figures, because 10-Qs report cash flow cumulatively.
+  The comparison payload exposes the prior-year 10-Q accession and filing date through
+  `filings.prior_year_10q` (sourced from `prior_year_q3`).
 - **Segment revenue (annual):** XBRL instances of NVIDIA's 10-K filings, using the
   `ProductOrServiceAxis` dimension (`DataCenterMember`, `GamingMember`,
   `ProfessionalVisualizationMember`, `AutomotiveMember`, `OEMAndOtherMember`).

@@ -71,4 +71,4 @@ Credit will be given in the release notes unless the reporter prefers to remain 
 
 ---
 
-Last reviewed: 2026-12-11 against `v1.0.9` (`24498dd`).
+Last reviewed: 2026-12-11 against `v1.0.11`.

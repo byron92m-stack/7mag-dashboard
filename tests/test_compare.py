@@ -119,3 +119,18 @@ def test_quarterly_diluted_shares_are_positive() -> None:
         quarters = json.loads(quarters_path(ticker).read_text(encoding="utf-8"))
         for value in quarters["income"]["shares_diluted"]:
             assert value is None or value > 0, f"{ticker}: {value}"
+
+
+def test_share_dates_and_prior_filing_are_exposed() -> None:
+    import json
+    from mag7.paths import annual_path, quarters_path
+
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    nvda_q = json.loads(quarters_path("NVDA").read_text(encoding="utf-8"))
+    aapl_fy = json.loads(annual_path("AAPL").read_text(encoding="utf-8"))
+    assert companies["NVDA"]["shares_as_of"] == nvda_q["latest_10q"]["end"]
+    assert companies["AAPL"]["shares_as_of"] == aapl_fy["fiscal_year_ends"][-1]
+    assert (
+        companies["NVDA"]["filings"]["prior_year_10q"]["accn"]
+        == nvda_q["prior_year_q3"]["accn"]
+    )
