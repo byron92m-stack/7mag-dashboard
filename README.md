@@ -58,9 +58,9 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.8
+- **Version:** 1.0.9
 - **Scope:** 7 companies + Mag7 TTM comparison
-- **Tests:** 86 total; 72 run without SEC caches
+- **Tests:** 101 total; 87 run without SEC caches
 - **Language:** English-only UI and code
 - **Data:** latest available 10-K/10-Q per company; prices are a Nasdaq snapshot, not real time
 - **Deployment:** GitHub Pages from an Actions artifact
@@ -71,7 +71,7 @@ compared against `tests/golden_html.json` instead of being committed.
 | Path | What lives there |
 |---|---|
 | `mag7/companies/` | Company adapters, shared SEC/fiscal base, Nasdaq prices |
-| `mag7/analytics/` | Canonical derived metrics and the TTM comparison model |
+| `mag7/analytics/` | Canonical metrics, EVA/DCF/Altman models and the TTM comparison model |
 | `mag7/render/` | Plotly renderers: NVDA custom, generic company, Mag7 comparison |
 | `config/` | Company registry, balance rows, segment maps and narratives |
 | `tests/` | Golden JSON, formula/edge cases, HTML language/ARIA and hash manifest |
@@ -145,8 +145,8 @@ Full setup, SEC fetch, validation and the quarterly update runbook: [Getting sta
 
 | Command | What it checks |
 |---|---|
-| `make test` | 72 tests without SEC caches |
-| `make test-full` | 86 tests including SEC extraction |
+| `make test` | 87 tests without SEC caches |
+| `make test-full` | 101 tests including SEC extraction |
 | `make check` | Tests + full build + `tests/golden_html.json` |
 | CI | Tests, `pip-audit`, gitleaks, build and hash check |
 | Deploy Pages | `make check` then publishes `_site/` as an artifact |

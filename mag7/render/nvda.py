@@ -19,7 +19,16 @@ from plotly.offline import get_plotlyjs
 from plotly.subplots import make_subplots
 
 from mag7 import paths
+from mag7.analytics.altman import AltmanInputs, altman_z
 from mag7.analytics.company_metrics import latest_shares, last_value
+from mag7.analytics.dcf import (
+    DCF_SCENARIOS,
+    DcfInputs,
+    dcf_per_share,
+    implied_terminal_growth,
+    implied_wacc,
+)
+from mag7.analytics.eva import EvaInputs, build_eva
 from mag7.analytics.metrics import (
     cagr,
     fmt_b,
@@ -184,11 +193,27 @@ def build_dashboard(
         else None
     )
 
-    nopat = [e * (1 - TAX) if e is not None else None for e in ebit]
-    invested_capital = [
-        safe_sub(safe_add(e, d), c) for e, d, c in zip(equity, total_debt, cash_sec)
-    ]
-    roic = [pct(n, ic) for n, ic in zip(nopat, invested_capital)]
+    eva_series = build_eva(
+        EvaInputs(
+            ebit=ebit,
+            equity=equity,
+            total_debt=total_debt,
+            cash_and_securities=cash_sec,
+            market_value=market_value,
+            interest_expense=interest,
+            average_debt=avg_debt,
+            cost_of_equity=KE,
+            tax_rate=TAX,
+        )
+    )
+    nopat = eva_series.nopat
+    invested_capital = eva_series.invested_capital
+    roic = eva_series.roic_net_capital
+    wacc = eva_series.wacc
+    kd_pct = eva_series.cost_of_debt
+    capital_charge = eva_series.capital_charge
+    eva = eva_series.eva
+    spread = eva_series.spread
 
     component_sum = []
     for i in range(N):
@@ -209,44 +234,20 @@ def build_dashboard(
         for d, o, l in zip(debt_ncur, operating_lease_liab, other_liab_tag)
     ]
 
-    wacc: list[float | None] = []
-    kd_pct: list[float | None] = []
+    z_book: list[float | None] = []
+    z_market: list[float | None] = []
     for i in range(N):
-        e = market_value[i]
-        d = total_debt[i]
-        if e is None or d is None or interest[i] is None or avg_debt[i] is None:
-            wacc.append(None)
-            kd_pct.append(None)
-            continue
-        kd = interest[i] / avg_debt[i] * (1 - TAX) if avg_debt[i] else 0.0
-        kd_pct.append(kd * 100)
-        v = e + d
-        wacc.append(((e / v) * KE + (d / v) * kd) * 100 if v else KE * 100)
-
-    eva = [
-        n - (w / 100) * ic if n is not None and w is not None and ic is not None else None
-        for n, w, ic in zip(nopat, wacc, invested_capital)
-    ]
-    spread = [r - w if r is not None and w is not None else None for r, w in zip(roic, wacc)]
-
-
-    def altman_z(i: int, equity_value: float | None) -> float | None:
-        ta, tl, ca, cl = total_assets[i], total_liabilities[i], current_assets[i], current_liabilities[i]
-        re, eb, rev = retained[i], ebit[i], revenue[i]
-        if None in (ta, tl, ca, cl, re, eb, rev, equity_value) or ta == 0 or tl == 0:
-            return None
-        wc = ca - cl
-        return (
-            1.2 * (wc / ta)
-            + 1.4 * (re / ta)
-            + 3.3 * (eb / ta)
-            + 0.6 * (equity_value / tl)
-            + 1.0 * (rev / ta)
+        altman_inputs = AltmanInputs(
+            total_assets=total_assets[i],
+            total_liabilities=total_liabilities[i],
+            current_assets=current_assets[i],
+            current_liabilities=current_liabilities[i],
+            retained_earnings=retained[i],
+            ebit=ebit[i],
+            revenue=revenue[i],
         )
-
-
-    z_book = [altman_z(i, equity[i]) for i in range(N)]
-    z_market = [altman_z(i, market_value[i]) for i in range(N)]
+        z_book.append(altman_z(altman_inputs, equity[i]))
+        z_market.append(altman_z(altman_inputs, market_value[i]))
 
     # ---------- Ratios ----------
     current_ratio = [safe_div(a, b) for a, b in zip(current_assets, current_liabilities)]
@@ -347,46 +348,16 @@ def build_dashboard(
     upside_low = pct(fair_low - current_price, current_price) if current_price else None
     upside_high = pct(fair_high - current_price, current_price) if current_price else None
 
-    DCF_GROWTH = [0.18, 0.15, 0.12, 0.10, 0.08, 0.06, 0.05, 0.04, 0.035, 0.03]
-    DCF_MARGINS = [0.58, 0.56, 0.55, 0.54, 0.53, 0.52, 0.51, 0.50, 0.50, 0.50]
-    DCF_SCENARIOS = {
-        "Bear": dict(
-            growth=[0.15, 0.10, 0.08, 0.06, 0.04, 0.03, 0.025, 0.02, 0.02, 0.02],
-            margins=[0.55, 0.52, 0.50, 0.48, 0.46, 0.45, 0.44, 0.43, 0.42, 0.42],
-            wacc=0.145,
-            g=0.025,
-        ),
-        "Base": dict(growth=DCF_GROWTH, margins=DCF_MARGINS, wacc=0.138, g=0.030),
-        "Bull": dict(
-            growth=[0.22, 0.20, 0.17, 0.14, 0.11, 0.08, 0.06, 0.05, 0.04, 0.03],
-            margins=[0.60, 0.59, 0.58, 0.57, 0.56, 0.55, 0.54, 0.53, 0.52, 0.52],
-            wacc=0.125,
-            g=0.035,
-        ),
+    dcf_inputs = DcfInputs(
+        revenue=revenue[-1],
+        tax_rate=TAX,
+        net_cash=net_cash[-1],
+        shares=shares_diluted[-1],
+    )
+    dcf_values = {
+        name: dcf_per_share(dcf_inputs, scenario)
+        for name, scenario in DCF_SCENARIOS.items()
     }
-
-
-    def dcf_per_share(growth, margins, wacc, g):
-        if wacc <= g:
-            return float("inf")
-        rev = revenue[-1]
-        pv = 0.0
-        fcff = 0.0
-        for i, (growth_i, margin_i) in enumerate(zip(growth, margins), 1):
-            prev = rev
-            rev *= 1 + growth_i
-            nopat_i = rev * margin_i * (1 - TAX)
-            da_i = rev * 0.015
-            capex_i = rev * 0.03
-            dnwc_i = (rev - prev) * 0.12
-            fcff = nopat_i + da_i - capex_i - dnwc_i
-            pv += fcff / (1 + wacc) ** i
-        terminal = fcff * (1 + g) / (wacc - g)
-        pv += terminal / (1 + wacc) ** len(growth)
-        return (pv + net_cash[-1]) / shares_diluted[-1]
-
-
-    dcf_values = {name: dcf_per_share(**params) for name, params in DCF_SCENARIOS.items()}
     dcf_bear = dcf_values["Bear"]
     dcf_base = dcf_values["Base"]
     dcf_bull = dcf_values["Bull"]
@@ -405,32 +376,17 @@ def build_dashboard(
         valuation_position = "The current price is inside the relative range and above the DCF downside anchor."
 
 
-    def solve_terminal_growth(target, wacc):
-        # Gordon growth is only defined for g < WACC; the value goes to infinity
-        # as g approaches WACC, so the root always lies below this upper bound.
-        lo, hi = 0.0, wacc - 1e-4
-        for _ in range(100):
-            mid = (lo + hi) / 2
-            if dcf_per_share(DCF_GROWTH, DCF_MARGINS, wacc, mid) < target:
-                lo = mid
-            else:
-                hi = mid
-        return (lo + hi) / 2 * 100
-
-
-    def solve_wacc(target, g):
-        lo, hi = 0.03, 0.25
-        for _ in range(80):
-            mid = (lo + hi) / 2
-            if dcf_per_share(DCF_GROWTH, DCF_MARGINS, mid, g) > target:
-                lo = mid
-            else:
-                hi = mid
-        return (lo + hi) / 2 * 100
-
-
-    reverse_g = solve_terminal_growth(current_price, 0.138) if current_price else None
-    reverse_wacc = solve_wacc(current_price, 0.03) if current_price else None
+    base_scenario = DCF_SCENARIOS["Base"]
+    reverse_g = (
+        implied_terminal_growth(current_price, dcf_inputs, base_scenario)
+        if current_price
+        else None
+    )
+    reverse_wacc = (
+        implied_wacc(current_price, dcf_inputs, base_scenario)
+        if current_price
+        else None
+    )
 
     # ---------- Forecast FY2027 ----------
     # Updated base: 9M FY2027 actuals + estimated Q4 FY2027 (+5% QoQ). If
@@ -1124,7 +1080,7 @@ def build_dashboard(
     eva_headers = ["Year", "EBIT", "NOPAT", "Invested capital", "WACC", "Capital charge", "EVA", "ROIC (EVA, net capital)", "Spread"]
     eva_rows = []
     for i, year in enumerate(YEARS):
-        charge = (wacc[i] / 100) * invested_capital[i] if wacc[i] is not None and invested_capital[i] is not None else None
+        charge = capital_charge[i]
         eva_rows.append(
             [
                 year,
@@ -1249,9 +1205,14 @@ def build_dashboard(
     )
 
     dcf_meta = {
-        "Bear": ("15% → 2%", "55% → 42%", 14.5, 2.5, dcf_bear),
-        "Base": ("18% → 3%", "58% → 50%", 13.8, 3.0, dcf_base),
-        "Bull": ("22% → 3%", "60% → 52%", 12.5, 3.5, dcf_bull),
+        name: (
+            f"{int(scenario.growth[0] * 100)}% → {int(scenario.terminal_growth * 100)}%",
+            f"{round(scenario.margins[0] * 100)}% → {round(scenario.margins[-1] * 100)}%",
+            scenario.wacc * 100,
+            scenario.terminal_growth * 100,
+            dcf_values[name],
+        )
+        for name, scenario in DCF_SCENARIOS.items()
     }
     dcf_rows = []
     for scenario, (growth_path, margin_path, wacc_value, terminal_g, value) in dcf_meta.items():

@@ -20,6 +20,9 @@
 - **NOPAT**: operating income × (1 − 21%).
 - **ROIC (comparison, gross capital)**: NOPAT TTM / (equity + total debt). Cash is not netted.
 - **ROIC (EVA, net capital)**: the NVIDIA EVA model definition, using invested capital net of cash and marketable securities. It is deliberately different from the comparison definition.
+- **EVA**: `NOPAT − WACC × invested capital`; the capital charge is `WACC × invested capital`.
+- **DCF**: ten-year FCFF projection plus a Gordon terminal value, divided by diluted shares after adding net cash. A non-positive share count returns no per-share value.
+- **Altman Z-Score**: `1.2 × working capital / assets + 1.4 × retained earnings / assets + 3.3 × EBIT / assets + 0.6 × equity / liabilities + 1.0 × revenue / assets`.
 
 ## Data fields
 

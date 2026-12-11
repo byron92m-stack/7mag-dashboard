@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.9 — 2026-12-11
+
+- Extracted the NVIDIA EVA/WACC, DCF/reverse DCF and Altman models into
+  `mag7/analytics/eva.py`, `dcf.py` and `altman.py`.
+- The renderer now only maps normalized data into the model inputs and renders the
+  results; the EVA capital charge comes from `EvaSeries` and the DCF table derives
+  its assumptions from `DCF_SCENARIOS`.
+- Added unit tests with independent worked examples, NVDA known-good regression tests
+  and a wiring test that the renderer calls the extracted models.
+- Updated the architecture map, methodology and glossary. Published HTML is unchanged.
+
 ## 1.0.8 — 2026-12-11
 
 - Centralized TTM period selection in `company_metrics.ttm_from_reports`, removing the

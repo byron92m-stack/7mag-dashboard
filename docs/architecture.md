@@ -53,6 +53,9 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── analytics/
 │   │   ├── metrics.py      Pure ratio and formatting helpers
 │   │   ├── company_metrics.py  Canonical TTM/valuation metrics
+│   │   ├── eva.py          EVA, WACC and net-capital ROIC model
+│   │   ├── dcf.py          DCF scenarios and reverse DCF solvers
+│   │   ├── altman.py       Altman Z-Score model
 │   │   └── compare.py      TTM model for the seven-company comparison
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
@@ -68,6 +71,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── test_tsla.py        Tesla golden tests
 │   ├── test_compare.py     Mag7 TTM comparison tests
 │   ├── test_company_metrics.py  Canonical metric tests
+│   ├── test_nvda_models.py  EVA/DCF/Altman unit and NVDA regression tests
 │   ├── test_html.py        HTML language, ARIA and hash-manifest checks
 │   ├── golden_html.json    SHA256 manifest for generated dashboards
 │   ├── test_cli.py         CLI dispatch and SEC contact guard
@@ -136,6 +140,8 @@ The data layer needs only the Python standard library plus **PyYAML**; the rende
   renderer used by the other six tenants; `mag7.render.compare` builds the cross-company TTM view.
 - `mag7.analytics.company_metrics` owns TTM period selection via `ttm_from_reports`; renderers
   must not reimplement the FY + current YTD − prior YTD rule.
+- `mag7.analytics.eva`, `dcf` and `altman` own the reusable valuation models; `render.nvda` only
+  maps normalized data into their inputs and renders the results.
 - `mag7.analytics.compare` owns the comparison model, derived ratios and the combined portfolio view.
 - The legacy top-level scripts remain as thin wrappers, so existing commands and the published
   GitHub Pages build keep working.
