@@ -31,6 +31,11 @@ def price_path(ticker: str) -> Path:
     return DATA_DIR / f"{ticker.lower()}_price.csv"
 
 
+def market_path(ticker: str) -> Path:
+    """Committed third-party market estimates and historical prices."""
+    return DATA_DIR / f"{ticker.lower()}_market.json"
+
+
 def dashboard_path(ticker: str) -> Path:
     """Default self-contained HTML output, published at the repository root."""
     return ROOT / f"{ticker.lower()}_dashboard.html"

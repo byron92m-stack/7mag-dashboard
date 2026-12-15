@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price test test-full hashes check update
+.PHONY: list fetch-nvda fetch-aapl fetch-msft fetch-googl fetch-amzn fetch-meta fetch-tsla fetch build compare validate price market test test-full hashes check update
 
 list:
 	$(PYTHON) -m mag7 list
@@ -66,6 +66,15 @@ price:
 	$(PYTHON) -m mag7 price META
 	$(PYTHON) -m mag7 price TSLA
 
+market:
+	$(PYTHON) -m mag7 market NVDA
+	$(PYTHON) -m mag7 market AAPL
+	$(PYTHON) -m mag7 market MSFT
+	$(PYTHON) -m mag7 market GOOGL
+	$(PYTHON) -m mag7 market AMZN
+	$(PYTHON) -m mag7 market META
+	$(PYTHON) -m mag7 market TSLA
+
 test:
 	$(PYTHON) -m pytest -q -m "not raw"
 
@@ -81,6 +90,7 @@ check: test build
 update:
 	@test -n "$(TICKER)" || (echo "Usage: make update TICKER=AAPL"; exit 1)
 	$(PYTHON) -m mag7 fetch $(TICKER) --refresh
+	$(PYTHON) -m mag7 market $(TICKER)
 	$(PYTHON) -m mag7 validate $(TICKER)
 	$(MAKE) build
 	$(PYTHON) tools/update_golden_hashes.py

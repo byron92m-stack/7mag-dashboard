@@ -67,6 +67,14 @@ The remaining cosmetic observation from the `v1.0.11` verification is resolved i
 no longer shows a duplicate `EPS (TTM)` row when the latest report is the 10-K. Companies with a
 newer 10-Q still show both `EPS (TTM)` and `EPS (FY)`. No metric changed.
 
+## Post-addendum market estimates
+
+Forward P/E, 5Y median P/E and YTD were added later as a separate third-party market snapshot
+(`data/*_market.json`) from Nasdaq endpoints. They are labelled “Market estimates (third-party)”,
+keep source and as-of fields, and do not enter the SEC-reported TTM/FY tables or the DCF. Consensus
+EPS is not company guidance and can differ across providers; the 5Y window and price-return YTD
+definition are documented in `docs/limitations.md`.
+
 ## Residual risk
 
 The DCF remains a FY2026-based downside anchor. It is not a current-price valuation, and the

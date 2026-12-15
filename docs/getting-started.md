@@ -206,9 +206,10 @@ export SEC_USER_AGENT="Your Name your@email.com"
 make update TICKER=AAPL
 ```
 
-`make update` forces a fresh SEC download, validates the tenant, rebuilds all dashboards and the
-comparison, refreshes `tests/golden_html.json`, and runs the full test suite. Review the data diff
-before committing:
+`make update` forces a fresh SEC download, refreshes the third-party market snapshot, validates the
+tenant, rebuilds all dashboards and the comparison, refreshes `tests/golden_html.json`, and runs the
+full test suite. Run `make price` first if you also want a fresh close, then `make market`. Review
+the data diff before committing:
 
 ```bash
 git diff -- data/ tests/golden_html.json

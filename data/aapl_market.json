@@ -1,0 +1,68 @@
+{
+  "ticker": "AAPL",
+  "price_as_of": "2026-12-10",
+  "price": 350.39,
+  "price_source": "Nasdaq last sale",
+  "forward": {
+    "fy": "FY2027E",
+    "fiscal_end_label": "Sep 2027",
+    "fiscal_year_end": "2027-09-30",
+    "eps": 9.45,
+    "analysts": 13,
+    "source": "Nasdaq analyst earnings forecast"
+  },
+  "forward_pe": 37.0783,
+  "pe_history": [
+    {
+      "fy": "FY2022",
+      "fiscal_year_end": "2022-09-24",
+      "price_date": "2022-09-23",
+      "close": 150.43,
+      "eps": 6.11,
+      "pe": 24.6203
+    },
+    {
+      "fy": "FY2023",
+      "fiscal_year_end": "2023-09-30",
+      "price_date": "2023-09-29",
+      "close": 171.21,
+      "eps": 6.13,
+      "pe": 27.9299
+    },
+    {
+      "fy": "FY2024",
+      "fiscal_year_end": "2024-09-28",
+      "price_date": "2024-09-27",
+      "close": 227.79,
+      "eps": 6.08,
+      "pe": 37.4655
+    },
+    {
+      "fy": "FY2025",
+      "fiscal_year_end": "2025-09-27",
+      "price_date": "2025-09-26",
+      "close": 255.46,
+      "eps": 7.46,
+      "pe": 34.244
+    },
+    {
+      "fy": "FY2026",
+      "fiscal_year_end": "2026-09-26",
+      "price_date": "2026-09-25",
+      "close": 341.07,
+      "eps": 8.98,
+      "pe": 37.9811
+    }
+  ],
+  "pe_median_5y": 34.244,
+  "pe_median_years_used": 5,
+  "history_source": "Nasdaq historical prices (split-adjusted close)",
+  "ytd": {
+    "as_of": "2026-12-10",
+    "prior_year_end": "2025-12-31",
+    "prior_year_end_date": "2025-12-31",
+    "prior_year_end_close": 271.86,
+    "return_pct": 28.8862
+  },
+  "fetched_at": "2026-12-15"
+}

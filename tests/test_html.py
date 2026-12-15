@@ -202,3 +202,16 @@ def test_share_dates_and_dcf_base_are_visible(built_html: dict[str, Path]) -> No
 
     comparison = (built_html["mag7_comparison.html"]).read_text(encoding="utf-8")
     assert "Shares as of" in comparison
+
+
+def test_market_estimates_are_separate_and_labelled(built_html: dict[str, Path]) -> None:
+    for name in ("aapl_dashboard.html", "nvda_dashboard.html", "mag7_comparison.html"):
+        html = (built_html[name]).read_text(encoding="utf-8")
+        assert "Market estimates (third-party)" in html
+        assert "Forward P/E" in html
+        assert "5Y median P/E" in html
+        assert "YTD price return" in html
+        assert "not SEC XBRL" in html
+    aapl = (built_html["aapl_dashboard.html"]).read_text(encoding="utf-8")
+    assert "Forward P/E (consensus FY2027E)" in aapl
+    assert "Nasdaq analyst earnings forecast" in aapl

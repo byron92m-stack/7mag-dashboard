@@ -98,6 +98,14 @@ def cmd_price(args: argparse.Namespace) -> int:
     return fetch_price(company.ticker)
 
 
+def cmd_market(args: argparse.Namespace) -> int:
+    company = get_company(args.ticker)
+    _require_implemented(company)
+    from mag7.companies.market import fetch_market
+
+    return fetch_market(company.ticker)
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     from mag7.render.compare import render
 
@@ -161,6 +169,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_price = sub.add_parser("price", help="refresh the market price snapshot")
     p_price.add_argument("ticker")
     p_price.set_defaults(func=cmd_price)
+
+    p_market = sub.add_parser(
+        "market", help="refresh consensus forward EPS and historical prices"
+    )
+    p_market.add_argument("ticker")
+    p_market.set_defaults(func=cmd_market)
 
     p_compare = sub.add_parser("compare", help="build the Mag7 TTM comparison dashboard")
     p_compare.add_argument("--output", type=Path, default=paths.comparison_dashboard_path())

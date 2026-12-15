@@ -33,6 +33,7 @@ from mag7.analytics.dcf import (
     implied_wacc,
 )
 from mag7.analytics.eva import EvaInputs, build_eva
+from mag7.render.market import market_note_html, market_rows
 from mag7.analytics.metrics import (
     cagr,
     fmt_b,
@@ -76,6 +77,7 @@ def build_dashboard(
     D: dict,
     Q: dict | None = None,
     price_path: Path | str | None = None,
+    market: dict | None = None,
 ) -> str:
     """Build the full self-contained HTML from normalized datasets."""
     YEARS = D["fiscal_years"]
@@ -1202,6 +1204,11 @@ def build_dashboard(
         ["Verdict", verdict],
     ]
     table_val = table(["Metric", "Value"], val_rows, "table-val")
+    table_market = (
+        table(["Metric", "Value"], market_rows(market), "table-market-estimates")
+        if market
+        else ""
+    )
 
     rel_rows = []
     for label, multiple, implied in [
@@ -1937,6 +1944,9 @@ li { margin: 4px 0; }
   <div class="card"><div id="chart12"></div></div>
   <h3>Valuation summary</h3>
   {table_val}
+  <h3>Market estimates (third-party)</h3>
+  {table_market}
+  {market_note_html() if market else ""}
   <h3>Relative valuation</h3>
   {table_rel}
   <h3>DCF scenarios</h3>
@@ -2088,7 +2098,15 @@ def render(
         if quarters_path.exists()
         else None
     )
-    html = build_dashboard(D, Q, price_path or data_dir / "nvda_price.csv")
+    market_path = data_dir / "nvda_market.json"
+    market = (
+        json.loads(market_path.read_text(encoding="utf-8"))
+        if market_path.exists()
+        else None
+    )
+    html = build_dashboard(
+        D, Q, price_path or data_dir / "nvda_price.csv", market=market
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
     charts = html.count('id="chart')

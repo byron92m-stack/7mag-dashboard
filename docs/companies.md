@@ -379,6 +379,8 @@ Multiples are reference values, not investment advice.
   EV/EBITDA (TTM), FCF yield (TTM) and Rule of 40.
 - Master table with TTM revenue, quarterly growth, gross/operating/net margins, FCF, FCF margin,
   ROE, ROIC (comparison, gross capital), net cash, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and Rule of 40.
+- A “Market estimates (third-party)” table with Forward P/E, Forward FY, 5Y median P/E, YTD price
+  return and price as-of date, sourced from Nasdaq and kept separate from SEC-reported metrics.
 - A card per company with its short thesis and a dynamic “Read” commentary generated from the metrics.
 - Cross-company conclusions plus a matrix with the main strength, weakness, risk and opportunity
   of each company.

@@ -37,6 +37,7 @@ jobs:
         run: |
           for ticker in NVDA AAPL MSFT GOOGL AMZN META TSLA; do
             python -m mag7 fetch "$ticker" --refresh
+            python -m mag7 market "$ticker"
           done
       - name: Rebuild dashboards
         run: make PYTHON=python build
@@ -59,6 +60,7 @@ jobs:
 
             Review:
             - `data/*_fy.json` and `data/*_quarters.json`
+            - `data/*_market.json` (third-party consensus and historical prices)
             - `data/*_price.csv` if prices were refreshed manually
             - `tests/golden_html.json`
 

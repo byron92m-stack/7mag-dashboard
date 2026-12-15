@@ -10,7 +10,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── companies.yaml      Registry: 7 CIKs, fiscal calendars, segment maps
 │   └── narratives.yaml     Qualitative profiles for the Mag7 comparison
 ├── mag7/
-│   ├── cli.py              python -m mag7 list|fetch|build|compare|validate
+│   ├── cli.py              python -m mag7 list|fetch|build|price|market|compare|validate
 │   ├── config.py           Company dataclass + YAML loader
 │   ├── paths.py            Raw, normalized, price and build paths
 │   ├── sec/
@@ -21,6 +21,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── companies/
 │   │   ├── base.py         Shared SEC client, fiscal and quarterly helpers
 │   │   ├── price.py        Shared Nasdaq price fetcher (tenant wrappers)
+│   │   ├── market.py       Consensus EPS and historical price snapshot
 │   │   ├── provenance.py   Accession/filed metadata for annual periods
 │   │   ├── nvda/
 │   │   │   ├── annual.py       NVDA 10-K -> data/nvda_fy.json
@@ -53,6 +54,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── analytics/
 │   │   ├── metrics.py      Pure ratio and formatting helpers
 │   │   ├── company_metrics.py  Canonical TTM/valuation metrics
+│   │   ├── market_metrics.py  Third-party forward P/E, median P/E and YTD
 │   │   ├── eva.py          EVA, WACC and net-capital ROIC model
 │   │   ├── dcf.py          DCF scenarios and reverse DCF solvers
 │   │   ├── altman.py       Altman Z-Score model
@@ -62,6 +64,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   └── render/
 │       ├── nvda.py         NVIDIA-specific self-contained dashboard
 │       ├── company.py      Generic multi-company dashboard (AAPL/MSFT/GOOGL/AMZN/META/TSLA)
+│       ├── market.py       Shared third-party market estimates table helpers
 │       └── compare.py      Mag7 TTM comparison dashboard
 ├── tests/
 │   ├── test_golden.py      NVIDIA golden tests: JSON + hash manifest
@@ -74,6 +77,7 @@ Module map, boundaries and repository layout. Back to [README](../README.md).
 │   ├── test_compare.py     Mag7 TTM comparison tests
 │   ├── test_company_metrics.py  Canonical metric tests
 │   ├── test_nvda_models.py  EVA/DCF/Altman unit and NVDA regression tests
+│   ├── test_market_metrics.py  Market metric and snapshot tests
 │   ├── test_security.py    XSS, XML guard and cache-path security tests
 │   ├── test_html.py        HTML language, ARIA and hash-manifest checks
 │   ├── golden_html.json    SHA256 manifest for generated dashboards

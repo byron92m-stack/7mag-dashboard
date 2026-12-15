@@ -110,3 +110,23 @@ def test_sec_cache_paths_are_sanitized() -> None:
     assert "/" not in _safe_label("../../10q")
     assert "/" not in _safe_filename("../../instance.xml")
     assert _safe_filename("../../instance.xml").endswith("instance.xml")
+
+
+def test_market_estimates_escape_third_party_source() -> None:
+    annual = _load("AAPL", "annual")
+    quarters = _load("AAPL", "quarters")
+    price = {"price": 100.0, "as_of": "2026-12-10", "source": "test"}
+    market = {
+        "price_as_of": "2026-12-10",
+        "forward": {"fy": "FY2027E", "eps": 1.0, "source": PAYLOAD},
+        "forward_pe": 10.0,
+        "pe_median_5y": 20.0,
+        "pe_median_years_used": 5,
+        "pe_history": [{}, {}, {}, {}, {}],
+        "ytd": {"return_pct": 1.0},
+        "history_source": PAYLOAD,
+    }
+    html = build_company_dashboard(
+        annual, quarters, price, get_company("AAPL"), market=market
+    )
+    _assert_escaped(html)

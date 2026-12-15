@@ -23,7 +23,8 @@ to open the dashboards.
 
 - **Data engineering:** SEC XBRL extraction, normalization, caching, provenance and validation.
 - **Financial analysis:** TTM windows, margins, FCF, ROIC (EVA, net capital) and ROIC (comparison, gross capital),
-  Rule of 40, relative valuation, DCF and reverse DCF.
+  Rule of 40, relative valuation, DCF and reverse DCF. Third-party forward P/E, 5Y median P/E and
+  YTD price return are shown separately from the SEC-reported figures.
 - **Software engineering:** typed Python, shared adapter base, golden tests, hash manifests and CI.
 - **Security and operations:** no PII or secrets, declared SEC contact, `pip-audit`, `gitleaks`,
   and GitHub Pages deployed from a build artifact.
@@ -58,11 +59,11 @@ compared against `tests/golden_html.json` instead of being committed.
 
 ## Status
 
-- **Version:** 1.0.14
+- **Version:** 1.1.0
 - **Scope:** 7 companies + Mag7 TTM comparison
-- **Tests:** 112 total; 98 run without SEC caches
+- **Tests:** 127 total; 113 run without SEC caches
 - **Language:** English-only UI and code
-- **Data:** latest available 10-K/10-Q per company; prices are a Nasdaq snapshot, not real time
+- **Data:** latest available 10-K/10-Q per company; prices, consensus EPS and historical closes are third-party Nasdaq snapshots, not real time
 - **Deployment:** GitHub Pages from an Actions artifact
 - **Not investment advice**
 
@@ -125,7 +126,7 @@ helpers and renderer are shared.
 | Latest quarter | Income statement, balance sheet, cash flow, margins and YoY comparison |
 | Segments and geography | Company-specific revenue mix, validated against consolidated totals |
 | Ratios and returns | Margins, ROE, ROA, ROIC (EVA, net capital) and ROIC (comparison, gross capital), liquidity, leverage and efficiency |
-| Valuation | Market cap, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM) and a valuation range |
+| Valuation | Market cap, P/E (TTM), EV/EBITDA (TTM), FCF yield (TTM), a valuation range and third-party market estimates (forward P/E, 5Y median P/E, YTD) |
 | Thesis | Strengths, weaknesses, risks and opportunities per company |
 | Comparison | TTM ranking, Rule of 40, net cash, ROIC (comparison, gross capital) and a conclusion matrix |
 
@@ -147,8 +148,8 @@ Full setup, SEC fetch, validation and the quarterly update runbook: [Getting sta
 
 | Command | What it checks |
 |---|---|
-| `make test` | 98 tests without SEC caches |
-| `make test-full` | 112 tests including SEC extraction |
+| `make test` | 113 tests without SEC caches |
+| `make test-full` | 127 tests including SEC extraction |
 | `make check` | Tests + full build + `tests/golden_html.json` |
 | CI | Tests, `pip-audit`, gitleaks, build and hash check |
 | Deploy Pages | `make check` then publishes `_site/` as an artifact |
