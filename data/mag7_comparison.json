@@ -120,6 +120,19 @@
       "shares_diluted": 10929000000,
       "shares_as_of": "2026-09-30",
       "market_cap": 2728862010000.0,
+      "market": {
+        "as_of": "2026-12-10",
+        "forward_pe": 32.0526,
+        "forward_fy": "FY2026E",
+        "forward_eps": 7.79,
+        "forward_analysts": 11,
+        "pe_median_5y": 45.5643,
+        "pe_median_years_used": 4,
+        "ytd_return_pct": 8.1752,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "AWS and advertising support profitability, while retail and AI capex pressure FCF; the balance sheet has moved to net debt.",
       "strengths": [
         "AWS as the profit and cash engine.",
@@ -261,6 +274,19 @@
       "shares_diluted": 14720306000,
       "shares_as_of": "2026-09-26",
       "market_cap": 5157848019340.0,
+      "market": {
+        "as_of": "2026-12-10",
+        "forward_pe": 37.0783,
+        "forward_fy": "FY2027E",
+        "forward_eps": 9.45,
+        "forward_analysts": 13,
+        "pe_median_5y": 34.244,
+        "pe_median_years_used": 5,
+        "ytd_return_pct": 28.8862,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "Hardware and services ecosystem with enormous cash generation and net cash; more mature growth and exposure to iPhone and China.",
       "strengths": [
         "Brand, ecosystem and customer loyalty.",
@@ -402,6 +428,19 @@
       "shares_diluted": 12368000000,
       "shares_as_of": "2026-09-30",
       "market_cap": 3369290560000.0,
+      "market": {
+        "as_of": "2026-12-10",
+        "forward_pe": 13.8144,
+        "forward_fy": "FY2026E",
+        "forward_eps": 19.72,
+        "forward_analysts": 19,
+        "pe_median_5y": 24.0845,
+        "pe_median_years_used": 5,
+        "ytd_return_pct": -12.9649,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "Search and advertising engine with Google Cloud accelerating and net cash; regulation and AI disruption of search are the key risks.",
       "strengths": [
         "Leadership in search and digital advertising.",
@@ -543,6 +582,19 @@
       "shares_diluted": 24186000000,
       "shares_as_of": "2026-10-25",
       "market_cap": 3214561260000.0,
+      "market": {
+        "as_of": "2026-12-09",
+        "forward_pe": 13.8448,
+        "forward_fy": "FY2027E",
+        "forward_eps": 9.6,
+        "forward_analysts": 19,
+        "pe_median_5y": 51.2866,
+        "pe_median_years_used": 5,
+        "ytd_return_pct": -28.7346,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "AI accelerator leader with exceptional margins and net cash, but with extreme Data Center concentration and supply-chain sensitivity.",
       "strengths": [
         "Leadership in AI accelerators and the CUDA ecosystem.",
@@ -684,6 +736,19 @@
       "shares_diluted": 7446000000,
       "shares_as_of": "2026-09-30",
       "market_cap": 3421288080000.0,
+      "market": {
+        "as_of": "2026-12-10",
+        "forward_pe": 23.0779,
+        "forward_fy": "FY2027E",
+        "forward_eps": 19.91,
+        "forward_analysts": 10,
+        "pe_median_5y": 35.1798,
+        "pe_median_years_used": 5,
+        "ytd_return_pct": -4.9915,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "Cloud and recurring software with solid margins; AI capex and the OpenAI relationship are the main points to watch.",
       "strengths": [
         "Azure and enterprise cloud with recurring revenue.",
@@ -825,6 +890,19 @@
       "shares_diluted": 2573000000,
       "shares_as_of": "2026-09-30",
       "market_cap": 1658066930000.0,
+      "market": {
+        "as_of": "2026-12-10",
+        "forward_pe": 22.244,
+        "forward_fy": "FY2026E",
+        "forward_eps": 28.97,
+        "forward_analysts": 11,
+        "pe_median_5y": 24.4263,
+        "pe_median_years_used": 5,
+        "ytd_return_pct": -2.3754,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "Very high-margin advertising machine with net cash; Reality Labs keeps losing money and AI capex is intensive.",
       "strengths": [
         "Social scale and the advertising engine.",
@@ -966,6 +1044,19 @@
       "shares_diluted": 3541000000,
       "shares_as_of": "2026-09-30",
       "market_cap": 1229966350000.0,
+      "market": {
+        "as_of": "2026-12-10",
+        "forward_pe": 534.3846,
+        "forward_fy": "FY2026E",
+        "forward_eps": 0.65,
+        "forward_analysts": 15,
+        "pe_median_5y": 197.9608,
+        "pe_median_years_used": 5,
+        "ytd_return_pct": -22.7631,
+        "estimates_source": "Nasdaq analyst earnings forecast",
+        "history_source": "Nasdaq historical prices (split-adjusted close)",
+        "fetched_at": "2026-12-15"
+      },
       "summary": "EV brand and energy growth, but automotive margins under pressure and a demanding valuation against depressed earnings.",
       "strengths": [
         "EV brand and vertical integration.",

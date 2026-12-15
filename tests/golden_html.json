@@ -1,10 +1,10 @@
 {
-  "nvda_dashboard.html": "51c1b98574a157a49311a6039ec599a1b2fba174d4607c10d078f7f42515e4d5",
-  "aapl_dashboard.html": "c08e32efe726bfc8da13e3c3f5c3c538baa19fd10a58a6f317bb2864733b0c97",
-  "msft_dashboard.html": "622e9fd677508967d9b6ff1100516eb536085038f4558abf951667413d8605d5",
-  "googl_dashboard.html": "925a444b8767c55e3716727fc17e3acdbc2ae369f795f5c3a80acd28d224e6ef",
-  "amzn_dashboard.html": "c892601d2044fa876650e0d4acd5c34209e86d3da9a32d38ff05b68c8046e3f3",
-  "meta_dashboard.html": "dbfea5c94f5c930153d2ac42d5a6b386079aff181663079b5b5299c117205419",
-  "tsla_dashboard.html": "491897a4c49b651175231eb6ec398ced826bdfe98ed29372697120e454cc2607",
-  "mag7_comparison.html": "af28bf5bbd6a8bea5aaa9c36d51099a2dac0831546df179d41bc6e9cfae7ea76"
+  "nvda_dashboard.html": "0b7acbef1017d5d76af5a112a0e1575caa4ee00a7f88775b657385dba55b810b",
+  "aapl_dashboard.html": "9014b5c371d797d0771f613a7f5b34ca942132585dd525f5b8903f441852e4bc",
+  "msft_dashboard.html": "250ef9603b129d8eaf8e40bc36a4e5e780bdb4a0b29afaed69385696dd10524d",
+  "googl_dashboard.html": "a868b19a9b5646fd4a2abce69dd5713659a6d3b5cd525893fe146e46539ada50",
+  "amzn_dashboard.html": "12e3a1fe12ca103d9f11ccc8d3bddbbf98201267fcc57a2b45cf102372062164",
+  "meta_dashboard.html": "42d152e9cb7e4ab6380f927d9218e5cbe810e28a974f2e458521030fff53eaab",
+  "tsla_dashboard.html": "cfadf563e9526b8b68300aa0f3be04b40a36be80d5cb2929ab41b59d16588476",
+  "mag7_comparison.html": "259b6e920932c4bc8d929a75bf86602b7cf29571ecc97c9229e25a2078cb237d"
 }

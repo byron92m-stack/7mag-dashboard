@@ -114,6 +114,22 @@ central fair value; the low end of the range is the margin-of-safety reference. 
 the football-field chart, DCF scenarios, relative multiples and reverse-DCF table. These are
 model-implied values, not investment advice.
 
+### Market estimates (third-party)
+
+These metrics use Nasdaq market data, not SEC XBRL, and are shown in a separate table:
+
+- **Forward P/E** = current price / consensus EPS for the next unreported fiscal year. The
+  fiscal-year label, number of analysts and source are stored; consensus is not company guidance
+  and can differ across providers.
+- **5Y median P/E** = median of `fiscal-year-end split-adjusted close / diluted EPS` for the last
+  five fiscal years. Non-positive EPS/P/E years are excluded from the median, and the dashboard
+  shows how many years were used. Prices use the last trading day on or before the fiscal-year end.
+- **YTD price return** = current price / prior calendar-year-end close − 1, in percent. It is a
+  price return and excludes dividends.
+
+`price_as_of` is the date of the committed price snapshot; `fetched_at` is the date the market
+snapshot was refreshed. These metrics do not enter the SEC-reported TTM/FY tables or the DCF.
+
 ### Units
 
 - Tables: **USD millions**

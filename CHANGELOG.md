@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — 2026-12-15
+
+- Added a separate third-party market snapshot (`data/{ticker}_market.json`) from Nasdaq:
+  consensus forward EPS, split-adjusted historical closes, prior-year-end close and as-of metadata.
+- Added Forward P/E, 5Y median P/E and YTD price return to the generic company dashboards, the
+  NVDA dashboard and the Mag7 comparison, in a clearly separated “Market estimates (third-party)”
+  section.
+- Added `mag7 market TICKER` and `make market` to refresh the snapshot; `make update` and the SEC
+  refresh workflow now refresh it alongside filings.
+- Added `mag7/analytics/market_metrics.py`, `mag7/companies/market.py`, `mag7/render/market.py`,
+  unit/regression tests, ADR 0003 and documentation of the third-party provenance and limits.
+- No changes to SEC-reported metrics or valuation models; golden HTML hashes were updated for the
+  new market-estimates sections.
+
 ## 1.0.14 — 2026-12-11
 
 Maintenance release for dependency and GitHub Actions updates. No metric, model or dashboard

@@ -134,3 +134,14 @@ def test_share_dates_and_prior_filing_are_exposed() -> None:
         companies["NVDA"]["filings"]["prior_year_10q"]["accn"]
         == nvda_q["prior_year_q3"]["accn"]
     )
+
+
+def test_comparison_exposes_market_estimates() -> None:
+    companies = {c["ticker"]: c for c in build_comparison()["companies"]}
+    nvda = companies["NVDA"]["market"]
+    assert nvda["forward_fy"] == "FY2027E"
+    assert nvda["forward_pe"] == pytest.approx(13.8448, rel=1e-9, abs=1e-6)
+    assert nvda["pe_median_5y"] == pytest.approx(51.2866, rel=1e-9, abs=1e-6)
+    assert nvda["ytd_return_pct"] == pytest.approx(-28.7346, rel=1e-9, abs=1e-6)
+    assert nvda["estimates_source"] == "Nasdaq analyst earnings forecast"
+    assert companies["AMZN"]["market"]["pe_median_years_used"] == 4

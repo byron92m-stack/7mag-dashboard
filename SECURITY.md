@@ -80,4 +80,4 @@ Credit will be given in the release notes unless the reporter prefers to remain 
 
 ---
 
-Last reviewed: 2026-12-11 against `v1.0.13`.
+Last reviewed: 2026-12-15 against `v1.1.0`.

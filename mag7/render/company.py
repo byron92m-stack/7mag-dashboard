@@ -34,6 +34,8 @@ from mag7.analytics.company_metrics import (
     pe as compute_pe,
     ttm_from_reports,
 )
+from mag7.render.market import market_note_html, market_rows
+
 from mag7.analytics.metrics import (
     fmt_b,
     fmt_eps,
@@ -164,6 +166,7 @@ def build_dashboard(
     Q: dict | None = None,
     price: dict | None = None,
     company: Company | None = None,
+    market: dict | None = None,
 ) -> str:
     company = company or get_company(D["ticker"])
     years = D["fiscal_years"]
@@ -682,6 +685,13 @@ def build_dashboard(
 
     valuation_note = ""
     if price_value:
+        market_section = ""
+        if market:
+            market_section = f"""
+  <h2>Market estimates (third-party)</h2>
+  {_table(["Metric", "Value"], market_rows(market), "table-market-estimates")}
+  {market_note_html()}
+"""
         valuation_rows = [
             ["Price", f"${price_value:,.2f}"],
             ["Date / source", f"{price.get('as_of','')} · {price.get('source','CSV')}"],
@@ -718,6 +728,7 @@ def build_dashboard(
   </div>
   {_table(["Metric", "Value"], valuation_rows, "table-valuation")}
   <div class="note">Reference multiples, not investment advice. TTM is primary when a newer 10-Q exists; otherwise the FY basis is shown. Market cap uses price × diluted shares as of the stated date. Net cash uses the latest reported balance and equals cash + short-term investments + marketable securities (current and non-current) − total debt (current + non-current + commercial paper); strategic non-marketable investments are excluded.</div>
+  {market_section}
 """
     else:
         valuation_note = (
@@ -922,7 +933,13 @@ def render(
         else None
     )
     price = _load_price(Path(price_path) if price_path else paths.price_path(company.ticker))
-    html = build_dashboard(D, Q, price, company)
+    market_path = data_dir / f"{company.ticker.lower()}_market.json"
+    market = (
+        json.loads(market_path.read_text(encoding="utf-8"))
+        if market_path.exists()
+        else None
+    )
+    html = build_dashboard(D, Q, price, company, market=market)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
     charts = html.count('id="chart')

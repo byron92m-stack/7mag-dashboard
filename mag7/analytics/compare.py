@@ -147,6 +147,15 @@ def _build_company(ticker: str, narratives: dict) -> dict:
     price = price_data.get("price")
     market_cap = price * shares if price and shares else None
 
+    market_path = paths.market_path(ticker)
+    market_payload = (
+        json.loads(market_path.read_text(encoding="utf-8"))
+        if market_path.exists()
+        else {}
+    )
+    market_forward = market_payload.get("forward") or {}
+    market_ytd = market_payload.get("ytd") or {}
+
     gross_margin = pct(gross, revenue)
     operating_margin = pct(operating, revenue)
     net_margin = pct(net, revenue)
@@ -312,6 +321,19 @@ def _build_company(ticker: str, narratives: dict) -> dict:
         "shares_diluted": shares,
         "shares_as_of": shares_as_of,
         "market_cap": market_cap,
+        "market": {
+            "as_of": market_payload.get("price_as_of"),
+            "forward_pe": market_payload.get("forward_pe"),
+            "forward_fy": market_forward.get("fy"),
+            "forward_eps": market_forward.get("eps"),
+            "forward_analysts": market_forward.get("analysts"),
+            "pe_median_5y": market_payload.get("pe_median_5y"),
+            "pe_median_years_used": market_payload.get("pe_median_years_used"),
+            "ytd_return_pct": market_ytd.get("return_pct"),
+            "estimates_source": market_forward.get("source"),
+            "history_source": market_payload.get("history_source"),
+            "fetched_at": market_payload.get("fetched_at"),
+        },
         "summary": profile.get("summary", ""),
         "strengths": profile.get("strengths", []),
         "weaknesses": profile.get("weaknesses", []),

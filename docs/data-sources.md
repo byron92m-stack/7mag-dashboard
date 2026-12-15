@@ -57,6 +57,25 @@ SEC endpoints, fiscal calendars, provenance and optional market-cap overrides. B
   (Automotive, Energy Generation & Storage); geography uses `StatementGeographicalAxis`
   (US, China, Other countries). Price snapshot: `data/tsla_price.csv`.
 
+## Third-party market estimates and historical prices
+
+`data/{ticker}_market.json` is a separate snapshot for metrics that are not available from SEC
+XBRL. It is fetched from Nasdaq endpoints and committed with provenance:
+
+- **Forward EPS:** Nasdaq analyst earnings forecast, consensus EPS for the next unreported fiscal
+  year (the first forecast year after the latest 10-K fiscal year end). The snapshot stores the
+  fiscal-year label, consensus EPS, number of analysts and source.
+- **Historical prices:** Nasdaq historical closes, split-adjusted. Fiscal-year-end closes are the
+  last trading day on or before each fiscal-year end.
+- **YTD return:** current price snapshot divided by the prior calendar-year-end close, minus 1.
+  This is a price return, not a total return.
+- **As-of fields:** `price_as_of` is the date of the committed price snapshot; `fetched_at` is the
+  date the market snapshot was refreshed. `source` and `history_source` are stored explicitly.
+
+The market snapshot is refreshed with `python -m mag7 market TICKER` or `make market`. The
+`SEC data refresh` workflow also refreshes it. These are third-party estimates and prices, not SEC
+XBRL, and are rendered in a separate “Market estimates (third-party)” section.
+
 ### Fiscal years — NVIDIA
 
 NVIDIA's fiscal year ends in late January:

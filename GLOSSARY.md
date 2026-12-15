@@ -22,6 +22,9 @@
 - **ROIC (EVA, net capital)**: the NVIDIA EVA model definition, using invested capital net of cash and marketable securities. It is deliberately different from the comparison definition.
 - **EVA**: `NOPAT − WACC × invested capital`; the capital charge is `WACC × invested capital`.
 - **DCF**: ten-year FCFF projection plus a Gordon terminal value, divided by diluted shares after adding net cash. A non-positive share count returns no per-share value.
+- **Forward P/E**: current price / consensus EPS for the next unreported fiscal year. Third-party estimate, not SEC XBRL.
+- **5Y median P/E**: median of fiscal-year-end split-adjusted close / diluted EPS over the last five fiscal years; non-positive years are excluded and the count used is shown.
+- **YTD price return**: current price / prior calendar-year-end close − 1; excludes dividends.
 - **Altman Z-Score**: `1.2 × working capital / assets + 1.4 × retained earnings / assets + 3.3 × EBIT / assets + 0.6 × equity / liabilities + 1.0 × revenue / assets`.
 
 ## Data fields
@@ -30,4 +33,5 @@
 - `ttm_window`: the periods used in the TTM calculation.
 - `fallback_metrics`: metrics that fell back to FY because a TTM leg was missing.
 - `balance_date`: the date of the balance sheet used for net cash and EV.
+- `data/*_market.json`: third-party market snapshot with `forward`, `forward_pe`, `pe_history`, `pe_median_5y`, `pe_median_years_used` and `ytd`.
 - `pe_ttm` / `pe_fy`, `ev_ebitda_ttm` / `ev_ebitda_fy`, `fcf_yield_ttm` / `fcf_yield_fy`: comparison payload pairs; TTM is primary and FY is the secondary reference.

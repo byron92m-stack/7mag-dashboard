@@ -18,6 +18,7 @@ from plotly.offline import get_plotlyjs
 from mag7 import paths
 from mag7.analytics.compare import build_comparison
 from mag7.analytics.metrics import fmt_b, fmt_pct, fmt_signed, fmt_x
+from mag7.render.market import market_note_html
 
 
 def _fmt_money(v) -> str:
@@ -435,6 +436,36 @@ def build_html(report: dict) -> str:
         "table-valuation",
     )
 
+    market_rows = []
+    for c in companies:
+        m = c.get("market") or {}
+        median_years = m.get("pe_median_years_used")
+        median_text = fmt_x(m.get("pe_median_5y"), 1)
+        if m.get("pe_median_5y") is not None and median_years:
+            median_text += f" ({median_years}y)"
+        market_rows.append(
+            [
+                c["ticker"],
+                fmt_x(m.get("forward_pe"), 1),
+                m.get("forward_fy") or "—",
+                median_text,
+                fmt_signed(m.get("ytd_return_pct"), 1, "%"),
+                m.get("as_of") or "—",
+            ]
+        )
+    table_market = _table(
+        [
+            "Ticker",
+            "Forward P/E",
+            "Forward FY",
+            "5Y median P/E",
+            "YTD price return",
+            "Price as of",
+        ],
+        market_rows,
+        "table-market-estimates",
+    )
+
     basis_rows = [
         [
             c["ticker"],
@@ -675,6 +706,10 @@ def build_html(report: dict) -> str:
   <h2>Valuation detail</h2>
   {table_valuation}
   <div class="note">Market cap = price × diluted shares from the latest report. P/E (TTM) and EV/EBITDA (TTM) use TTM earnings; they do not adjust for growth, buybacks or extraordinary items.</div>
+  <h2>Market estimates (third-party)</h2>
+  {table_market}
+  <div class="note">Market snapshots fetched {escape(max((c.get("market") or {}).get("fetched_at") or "" for c in companies) or "—")}; price as-of per row.</div>
+  {market_note_html()}
 </div>
 
 <div id="tab-thesis" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-thesis" aria-hidden="true">

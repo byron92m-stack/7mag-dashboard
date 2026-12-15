@@ -96,3 +96,14 @@ Data caveats, model limits and non-advice notice. Back to [README](../README.md)
 - The dashboard is an analytical tool, **not investment advice**.
 
 ---
+
+- Forward P/E uses third-party consensus EPS, not company guidance or SEC XBRL. Consensus can
+  differ by provider; the snapshot stores the source and fetch date. It is not part of the audited
+  SEC dataset.
+- The historical P/E median uses the last five fiscal years available in the annual dataset.
+  A ten-year median is not computed. Non-positive earnings years are excluded; AMZN currently uses
+  four positive years.
+- YTD return is a price return from the prior calendar-year-end close and excludes dividends.
+  Price snapshots can be one trading day apart (NVDA 2026-12-09; others 2026-12-10).
+- Historical prices are split-adjusted Nasdaq closes. They are third-party market data and are not
+  covered by the SEC validation checks.
