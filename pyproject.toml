@@ -5,7 +5,7 @@ description = "Self-contained SEC XBRL financial dashboards for the Magnificent 
 requires-python = ">=3.11"
 dependencies = [
   "plotly==7.2.0",
-  "PyYAML==6.0.4",
+  "PyYAML==6.0.5",
 ]
 
 [tool.pytest.ini_options]
